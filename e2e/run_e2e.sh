@@ -111,6 +111,10 @@ print(d)
   git -C "$PROJ" log --oneline
   "$BEACON" projects register --path "$PROJ" --version "$VERSION" --json
 
+  STEP="1b existing code without requirements -> candidate tree review"
+  echo; echo "===== STEP 1b: $STEP ====="
+  python3 "$E2E_DIR/brownfield_plan_cli.py" --binary "$BEACON"
+
   # ==================================================================
   STEP="2 truth create"
   echo; echo "===== STEP 2: $STEP ====="

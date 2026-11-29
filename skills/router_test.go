@@ -99,6 +99,19 @@ func TestRouterRefusesToGuess(t *testing.T) {
 	}
 }
 
+func TestMissingRequirementsRouteToSourceReconstruction(t *testing.T) {
+	for _, prompt := range []string{
+		"已有功能没有需求树，从代码审查并补齐需求树",
+		"已有代码缺需求，先从实现反推需求",
+		"根据现有代码补齐需求树，再交用户审阅冻结",
+	} {
+		res := Route(prompt)
+		if !res.Hit || res.Skill != "plan" {
+			t.Errorf("%q routed to %+v, want plan", prompt, res)
+		}
+	}
+}
+
 // TestProgressiveMapOrder (AC-004): every skill declares which
 // reference to open first, and the declaration is ordered.
 func TestProgressiveMapOrder(t *testing.T) {

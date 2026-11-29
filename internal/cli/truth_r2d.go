@@ -70,6 +70,10 @@ func newTruthBrainstormCmd() *cobra.Command {
 }
 
 func newTruthCode2TruthCmd() *cobra.Command {
+	return newCode2TruthCmd(false)
+}
+
+func newCode2TruthCmd(planOnly bool) *cobra.Command {
 	var project, feature, version, by string
 	var targets []string
 	var asJSON bool
@@ -90,12 +94,18 @@ func newTruthCode2TruthCmd() *cobra.Command {
 				return err
 			}
 			defer st.Close()
-			if len(targets) == 0 {
-				return fail("code2truth_target_missing", "truth code2truth", "at least one --target is required")
+			targets, err = orchestrator.NormalizeCode2TruthTargets(targets)
+			if err != nil {
+				return err
 			}
 			eng := orchestrator.NewEngine(st)
 			if len(targets) > 1 {
-				v, err := eng.Code2TruthIntakeMulti(project, version, feature, targets, by)
+				var v orchestrator.Code2TruthBatchView
+				if planOnly {
+					v, err = eng.PlanCode2TruthIntakeMulti(project, version, feature, targets, by)
+				} else {
+					v, err = eng.Code2TruthIntakeMulti(project, version, feature, targets, by)
+				}
 				if err != nil {
 					return err
 				}
@@ -107,9 +117,15 @@ func newTruthCode2TruthCmd() *cobra.Command {
 				for _, r := range v.Regions {
 					fmt.Fprintf(out, "  %-24s %s (files=%d claims=%d)\n", r.Slug, r.Target, r.Files, r.Claims)
 				}
+				fmt.Fprintln(out, "next: beacon-go-plan — analyze behavior, reconcile existing IDs and produce a candidate tree + coverage_manifest; user review precedes truth freeze")
 				return nil
 			}
-			v, err := eng.Code2TruthIntake(project, version, feature, targets[0], by)
+			var v orchestrator.Code2TruthView
+			if planOnly {
+				v, err = eng.PlanCode2TruthIntake(project, version, feature, targets[0], by)
+			} else {
+				v, err = eng.Code2TruthIntake(project, version, feature, targets[0], by)
+			}
 			if err != nil {
 				return err
 			}
@@ -117,7 +133,7 @@ func newTruthCode2TruthCmd() *cobra.Command {
 				return printJSON(cmd, v)
 			}
 			out := cmd.OutOrStdout()
-			fmt.Fprintf(out, "package: %s (%s) — draft, candidate only\n", v.Slug, v.Version)
+			fmt.Fprintf(out, "candidate: %s (%s), package_created=%v\n", v.Slug, v.Version, v.PackageCreated)
 			fmt.Fprintf(out, "target:  %s\n", v.TargetRoot)
 			fmt.Fprintf(out, "files:   %d (source %d / test %d / doc %d / skill %d)\n",
 				v.Inventory.FileCount, v.Inventory.Counts["source"], v.Inventory.Counts["test"],
@@ -130,6 +146,7 @@ func newTruthCode2TruthCmd() *cobra.Command {
 			}
 			fmt.Fprintf(out, "tree_mapping: %s\n", v.TreeMapping)
 			fmt.Fprintf(out, "intake:  %s\n", v.IntakeMarkdown)
+			fmt.Fprintln(out, "next: beacon-go-plan — analyze behavior, reconcile existing IDs and produce a candidate tree + coverage_manifest; user review precedes truth freeze")
 			return nil
 		},
 	}
@@ -139,6 +156,17 @@ func newTruthCode2TruthCmd() *cobra.Command {
 	c.Flags().StringArrayVar(&targets, "target", nil, "existing codebase root to scan (repeat for multi-area intake)")
 	c.Flags().StringVar(&by, "by", "cli", "who runs the intake")
 	c.Flags().BoolVar(&asJSON, "json", false, "emit one JSON document")
+	if planOnly {
+		c.Short = "Intake existing code for plan: source evidence and required candidate-tree handoff (no package/tree writes)"
+		c.Long = "Scan existing code, tests and entry points when requirements or tree nodes are missing.\n" +
+			"Write support evidence under .beacon/code2truth/<slug>/ and return the host's\n" +
+			"required source-to-candidate-tree steps. Reuse existing node IDs, distinguish\n" +
+			"observed behavior from defects and proposed improvements, and deliver the\n" +
+			"candidate tree + coverage_manifest for user review before truth freeze.\n" +
+			"The kernel does not run an agent, infer business intent, create a legacy\n" +
+			"package, modify canonical tree nodes, approve content or freeze requirements."
+		c.Flags().Lookup("feature").Usage = "intake slug (does not require or create a feature package)"
+	}
 
 	return c
 }

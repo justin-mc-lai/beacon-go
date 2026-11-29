@@ -14,6 +14,8 @@ plan 的调查与候选结构是输入，不是冻结需求或实现证据。
 
 1. 读取目标、范围取舍、来源与既有树。宿主合并已有节点归属，保留 source refs；
    只就真实目标冲突问用户一个问题并给建议。
+   已有功能缺需求/树而源码可读时，交 `beacon-go-plan` 的 pln-brownfield 反推并补齐候选树，
+   不要求用户先写需求。接回候选、coverage_manifest、缺陷/改进与未知项后再审阅冻结。
 2. 首次建树使用 `beacon plan init`；宿主生成 proposal，使用
    `beacon plan expand` 校验、`beacon plan apply` 落盘。
    这些是 CLI 工具命名，不倒推阶段。已有树后续修改先交 change。

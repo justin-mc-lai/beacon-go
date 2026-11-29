@@ -123,8 +123,11 @@ func writeChangeJournal(dir string, paths []string) error {
 	return writeMutationJournal(dir, paths, nil, nil)
 }
 
-func writeMutationJournal(dir string, paths []string, cache []store.TreeNode, removeDirs []string) error {
+func writeMutationJournal(dir string, paths []string, cache []store.TreeNode, removeDirs []string, replaceVersion ...string) error {
 	j := changeJournal{TreeDir: dir, Cache: cache, RemoveDirs: removeDirs}
+	if len(replaceVersion) > 0 {
+		j.ReplaceVersion = replaceVersion[0]
+	}
 	for _, p := range paths {
 		old, err := os.ReadFile(p)
 		if err != nil && !errors.Is(err, os.ErrNotExist) {

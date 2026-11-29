@@ -55,3 +55,24 @@ func TestTreeWorkflowRejectsHistoricalRouting(t *testing.T) {
 		}
 	}
 }
+
+// Contract/install checks do not substitute for host model behavior evaluation.
+func TestBrownfieldIntakeRequiresSourceToTreeContinuation(t *testing.T) {
+	for path, required := range map[string][]string{
+		"beacon-go-plan/SKILL.md":                      {"缺需求不阻塞 plan", "beacon plan code2truth", "必须补齐候选树", "references/brownfield.md", "defects", "user approval"},
+		"beacon-go-plan/references/brownfield.md":      {"coverage_manifest", "covered|excluded|unknown", "existing node IDs", "QA-only", "before truth freeze", "Do not ask permission again"},
+		"beacon-go-plan/examples/brownfield-intake.md": {"candidate tree + coverage_manifest", "All materialized nodes stay draft", "user approval"},
+		"beacon-go-truth/SKILL.md":                     {"pln-brownfield", "不要求用户先写需求"},
+		"beacon-go-goal/SKILL.md":                      {"pln-brownfield", "缺包/缺树本身不是 plan 调查阻塞"},
+	} {
+		raw, err := files.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, want := range required {
+			if !strings.Contains(string(raw), want) {
+				t.Errorf("%s missing brownfield contract %q", path, want)
+			}
+		}
+	}
+}

@@ -300,28 +300,28 @@ func (e *Engine) CreateTruthPackageSDD(projectRoot, version, slug string) (Truth
 	return e.createTruthPackage(projectRoot, version, slug, true)
 }
 
-func (e *Engine) createTruthPackage(projectRoot, version, slug string, sdd bool) (TruthPackageView, error) {
+func (e *Engine) truthPackageLocation(projectRoot, version, slug string) (store.FeatureContext, string, error) {
 	if !slugRe.MatchString(slug) {
-		return TruthPackageView{}, core.NewError(ReasonTruthSlugInvalid, "truth.Create",
+		return store.FeatureContext{}, "", core.NewError(ReasonTruthSlugInvalid, "truth.Create",
 			"slug "+slug+" is not a valid package slug (lowercase letters, digits, - and _)")
 	}
 	root := store.ResolveRootPath(projectRoot)
 	proj, err := e.store.Projects().GetByRootPath(root)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return TruthPackageView{}, core.NewError(ReasonProjectNotRegistered, "truth.Create",
+			return store.FeatureContext{}, "", core.NewError(ReasonProjectNotRegistered, "truth.Create",
 				"project not registered: "+root+" (run `beacon projects register` first)")
 		}
-		return TruthPackageView{}, err
+		return store.FeatureContext{}, "", err
 	}
 	// AC-136: creating a package writes requirement truth — on a
 	// git project that is canonical-branch work only.
 	if _, err := e.requireCanonicalBranch(root, "truth.Create"); err != nil {
-		return TruthPackageView{}, err
+		return store.FeatureContext{}, "", err
 	}
 	versions, err := e.store.Projects().ListVersions(proj.ID)
 	if err != nil {
-		return TruthPackageView{}, err
+		return store.FeatureContext{}, "", err
 	}
 	// SDD version rule: a docs version is a delivery line, not a
 	// per-feature counter. Empty/auto use current; latest uses the
@@ -332,12 +332,9 @@ func (e *Engine) createTruthPackage(projectRoot, version, slug string, sdd bool)
 	case "", "auto", "latest":
 		if len(versions) == 0 {
 			// Greenfield: the first delivery line is v0.0.1.
-			opened, aerr := e.store.Projects().AddVersion(store.ProjectVersion{
+			opened := store.ProjectVersion{
 				ProjectID: proj.ID, Version: "v0.0.1",
 				DocsRoot: filepath.Join("docs", "beacon", "v0.0.1"), IsCurrent: true,
-			})
-			if aerr != nil {
-				return TruthPackageView{}, aerr
 			}
 			versions = []store.ProjectVersion{opened}
 			ver = &versions[0]
@@ -350,13 +347,8 @@ func (e *Engine) createTruthPackage(projectRoot, version, slug string, sdd bool)
 			if raw == "latest" || ver == nil {
 				best, ok := latestDocsVersion(versions)
 				if !ok {
-					return TruthPackageView{}, core.NewError(ReasonTruthVersionMissing, "truth.Create",
+					return store.FeatureContext{}, "", core.NewError(ReasonTruthVersionMissing, "truth.Create",
 						"no usable docs version recorded for project "+root)
-				}
-				if !best.IsCurrent {
-					if serr := e.store.Projects().SetCurrent(best.ID); serr != nil {
-						return TruthPackageView{}, serr
-					}
 				}
 				best.IsCurrent = true
 				ver = &best
@@ -365,7 +357,7 @@ func (e *Engine) createTruthPackage(projectRoot, version, slug string, sdd bool)
 	default:
 		norm, nerr := NormalizeDocsVersion(version)
 		if nerr != nil {
-			return TruthPackageView{}, nerr
+			return store.FeatureContext{}, "", nerr
 		}
 		for i := range versions {
 			if versions[i].Version == norm {
@@ -373,28 +365,57 @@ func (e *Engine) createTruthPackage(projectRoot, version, slug string, sdd bool)
 			}
 		}
 		if ver == nil {
-			return TruthPackageView{}, core.NewError(ReasonTruthVersionMissing, "truth.Create",
+			return store.FeatureContext{}, "", core.NewError(ReasonTruthVersionMissing, "truth.Create",
 				"docs version "+norm+" is not registered; open it with `beacon projects bump --level patch` or register it first")
 		}
 	}
 	if ver == nil {
-		return TruthPackageView{}, core.NewError(ReasonTruthVersionMissing, "truth.Create",
+		return store.FeatureContext{}, "", core.NewError(ReasonTruthVersionMissing, "truth.Create",
 			"no usable docs version recorded for project "+root)
 	}
 	if _, err := e.store.Features().GetBySlug(ver.ID, slug); err == nil {
-		return TruthPackageView{}, core.NewError(ReasonTruthPackageExists, "truth.Create",
+		return store.FeatureContext{}, "", core.NewError(ReasonTruthPackageExists, "truth.Create",
 			"package "+slug+" already exists in version "+ver.Version)
 	} else if !errors.Is(err, sql.ErrNoRows) {
-		return TruthPackageView{}, err
+		return store.FeatureContext{}, "", err
 	}
 	pkgRel := filepath.Join(ver.DocsRoot, "features", slug)
 	absDir := resolvePkgPath(root, pkgRel)
-	if _, err := os.Stat(absDir); err == nil {
-		return TruthPackageView{}, core.NewError(ReasonTruthPackageDirExists, "truth.Create",
+	if _, err := os.Lstat(absDir); err == nil {
+		return store.FeatureContext{}, "", core.NewError(ReasonTruthPackageDirExists, "truth.Create",
 			"directory "+pkgRel+" already exists on disk but is not registered (migrate it or move it away)")
 	} else if !os.IsNotExist(err) {
+		return store.FeatureContext{}, "", err
+	}
+	return store.FeatureContext{Project: proj, Version: *ver}, pkgRel, nil
+}
+
+func (e *Engine) createTruthPackage(projectRoot, version, slug string, sdd bool) (TruthPackageView, error) {
+	location, pkgRel, err := e.truthPackageLocation(projectRoot, version, slug)
+	if err != nil {
 		return TruthPackageView{}, err
 	}
+	return e.persistTruthPackage(location, pkgRel, version, slug, sdd)
+}
+
+func (e *Engine) persistTruthPackage(location store.FeatureContext, pkgRel, version, slug string, sdd bool) (TruthPackageView, error) {
+	proj, ver := location.Project, location.Version
+	var err error
+	if ver.ID == "" {
+		ver, err = e.store.Projects().AddVersion(ver)
+		if err != nil {
+			return TruthPackageView{}, err
+		}
+	} else if raw := strings.ToLower(strings.TrimSpace(version)); raw == "" || raw == "auto" || raw == "latest" {
+		current, cerr := e.store.Projects().CurrentVersion(proj.ID)
+		if cerr != nil || current.ID != ver.ID {
+			if err := e.store.Projects().SetCurrent(ver.ID); err != nil {
+				return TruthPackageView{}, err
+			}
+		}
+	}
+	root := proj.RootPath
+	absDir := resolvePkgPath(root, pkgRel)
 	if err := os.MkdirAll(absDir, 0o755); err != nil {
 		return TruthPackageView{}, err
 	}
@@ -432,7 +453,7 @@ func (e *Engine) createTruthPackage(projectRoot, version, slug string, sdd bool)
 	}); err != nil {
 		return TruthPackageView{}, err
 	}
-	ctx := store.FeatureContext{Project: proj, Version: *ver, Feature: feat}
+	ctx := store.FeatureContext{Project: proj, Version: ver, Feature: feat}
 	return e.TruthPackage(ctx)
 }
 

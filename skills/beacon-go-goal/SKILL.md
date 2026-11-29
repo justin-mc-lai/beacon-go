@@ -38,7 +38,9 @@ Use `goal` when the work will outlive one turn.
 6. plan 调查无需树或 HTML；truth 阶段形成本轮 canonical 树并必交 HTML：
    `beacon truth tree --project <root> --version <v> --format html`。
    复用同一树，版本保留不可变 baseline + 本轮 delta；future draft 可共存，
-   不属于本轮依赖闭包就不拖本轮发布。若内核仍阻塞，报告实际缺项，不伪造推进。
+    不属于本轮依赖闭包就不拖本轮发布。若内核仍阻塞，报告实际缺项，不伪造推进。
+   已有代码但缺需求树时，先由 `beacon-go-plan` pln-brownfield 反推候选树和 coverage_manifest，
+   再交 truth 供用户审阅批准；缺包/缺树本身不是 plan 调查阻塞。
 7. 使用当前 run 的 `goal workflow check --run-id <id>` 读取 next/missing，
    宿主完成动作后再 `goal tick --run-id <id> --by <identity>`；
    文档状态、prepare 成功或文件存在都不能冒充阶段交付。

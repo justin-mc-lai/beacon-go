@@ -1,6 +1,7 @@
 package orchestrator
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -8,6 +9,7 @@ import (
 
 	"beacon-go/internal/core"
 	"beacon-go/internal/gate"
+	"beacon-go/internal/store"
 )
 
 // ---- M1: agent-eval line end to end ----
@@ -261,9 +263,7 @@ func TestCode2TruthIntakeDraftPackage(t *testing.T) {
 	env := newTruthEnv(t)
 	target := t.TempDir()
 	writeFixtureFile(t, target, "main.go", "package main\n\nfunc ExportedRun() {}\n")
-	// code2truth's file-kind rules are Python-shaped (verbatim):
-	// a test file is test_*.py / */tests/* / *.test.ts — a Go
-	// _test.go file classifies as source under those rules.
+	// Existing tests are behavior evidence, not inferred product requirements.
 	writeFixtureFile(t, target, "test_main.py", "def test_boot():\n    pass\n")
 	writeFixtureFile(t, target, "README.md", "# legacy\n")
 	writeFixtureFile(t, target, "SKILL.md", "# skill\n")
@@ -434,6 +434,216 @@ func TestCode2TruthEmptyClaimsRefused(t *testing.T) {
 	}
 }
 
+func TestPlanCode2TruthScopeAndSupportArtifacts(t *testing.T) {
+	env := newTruthEnv(t)
+	target := t.TempDir()
+	writeFixtureFile(t, target, "main.go", "package main\nfunc Run() {}\n")
+	writeFixtureFile(t, target, "main_test.go", "package main\nfunc TestRun() {}\n")
+	for _, tc := range []struct{ name, root, version, slug string }{
+		{"unregistered", t.TempDir(), "", "no-project"},
+		{"unknown-version", env.root, "v99.0.0", "no-version"},
+		{"implicit-latest", env.root, "latest", "no-latest"},
+		{"unsafe-slug", env.root, "", "../outside"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := env.eng.PlanCode2TruthIntake(tc.root, tc.version, tc.slug, target, "host"); err == nil {
+				t.Fatal("invalid intake scope was accepted")
+			}
+			if _, err := os.Stat(filepath.Join(tc.root, ".beacon", "code2truth")); !os.IsNotExist(err) {
+				t.Fatalf("refused intake wrote artifacts: %v", err)
+			}
+		})
+	}
+	v, err := env.eng.PlanCode2TruthIntake(env.root, "", "source-only", target, "host")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.PackageCreated || v.TruthAuthority || v.Inventory.Counts["test"] != 1 {
+		t.Fatalf("bad plan intake: %+v", v)
+	}
+	raw := readFile(t, filepath.Join(env.root, v.IntakeJSON))
+	if !strings.Contains(raw, "canonical intent-tree JSON") || !strings.Contains(raw, `"candidate_tree_required": true`) {
+		t.Fatalf("intake loses authority/continuation boundary: %s", raw)
+	}
+	md := readFile(t, filepath.Join(env.root, v.IntakeMarkdown))
+	if !strings.Contains(md, "Required plan continuation") || strings.Contains(md, "Markdown is formal truth") {
+		t.Fatalf("intake rendering has stale authority: %s", md)
+	}
+}
+
+func TestPlanCode2TruthContinuesWhenStaticExtractionMisses(t *testing.T) {
+	env := newTruthEnv(t)
+	target := t.TempDir()
+	writeFixtureFile(t, target, "accept.go", "package intake\nfunc accept(text string) bool { return text != \"\" }\n")
+	v, err := env.eng.PlanCode2TruthIntake(env.root, "", "unexported", target, "host")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(v.Claims) == 0 || !strings.Contains(v.Claims[0].Claim, "host behavior analysis") || v.Claims[0].Confidence != "low" {
+		t.Fatalf("unrecognized source did not continue as low-confidence evidence: %+v", v)
+	}
+	if !v.Planning.CandidateTreeRequired || len(v.Ambiguity) == 0 {
+		t.Fatalf("static miss lost the host continuation: %+v", v)
+	}
+	for i := 0; i < 501; i++ {
+		writeFixtureFile(t, target, fmt.Sprintf("docs/%04d.json", i), "{}")
+	}
+	writeFixtureFile(t, target, "src/main.py", "def accept(text):\n    return bool(text)\n")
+	writeFixtureFile(t, target, "src/test_main.py", "def test_accept():\n    assert True\n")
+	v, err = env.eng.PlanCode2TruthIntake(env.root, "", "bounded", target, "host")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !v.Inventory.Truncated || v.Inventory.Counts["test"] != 1 {
+		t.Fatalf("config inventory hid implementations/tests: %+v", v.Inventory)
+	}
+	if len(v.Inventory.TestFiles) != 1 || v.Inventory.TestFiles[0] != "src/test_main.py" {
+		t.Fatalf("test lost behind bounded scan: %+v", v.Inventory.TestFiles)
+	}
+}
+
+func TestCode2TruthOutputAliasesAndIOFailureDoNotModifyRequirements(t *testing.T) {
+	for _, legacy := range []bool{false, true} {
+		for _, kind := range []string{"file-symlink", "directory-symlink", "outside-symlink", "file-directory", "hardlink"} {
+			t.Run(fmt.Sprintf("legacy=%v/%s", legacy, kind), func(t *testing.T) {
+				env := newTruthEnv(t)
+				target := t.TempDir()
+				writeFixtureFile(t, target, "main.go", "package main\nfunc Run() {}\n")
+				canonical := filepath.Join(env.root, "docs/beacon/test/tree/nodes/root.json")
+				writeFixtureFile(t, env.root, "docs/beacon/test/tree/nodes/root.json", "canonical-sentinel")
+				output := filepath.Join(env.root, ".beacon/code2truth/safe")
+				if err := os.MkdirAll(filepath.Dir(output), 0o755); err != nil {
+					t.Fatal(err)
+				}
+				outside := t.TempDir()
+				if kind == "directory-symlink" || kind == "outside-symlink" {
+					dest := filepath.Dir(canonical)
+					if kind == "outside-symlink" {
+						dest = outside
+					}
+					if err := os.Symlink(dest, output); err != nil {
+						t.Fatal(err)
+					}
+				} else {
+					if err := os.MkdirAll(output, 0o755); err != nil {
+						t.Fatal(err)
+					}
+					var err error
+					switch kind {
+					case "file-symlink":
+						err = os.Symlink(canonical, filepath.Join(output, "intake.json"))
+					case "hardlink":
+						err = os.Link(canonical, filepath.Join(output, "intake.json"))
+					case "file-directory":
+						err = os.Mkdir(filepath.Join(output, "intake.md"), 0o755)
+					}
+					if err != nil {
+						t.Fatal(err)
+					}
+				}
+				intake := func() error {
+					if legacy {
+						_, err := env.eng.Code2TruthIntake(env.root, "", "safe", target, "host")
+						return err
+					}
+					_, err := env.eng.PlanCode2TruthIntake(env.root, "", "safe", target, "host")
+					return err
+				}
+				err := intake()
+				if (err == nil) != (kind == "hardlink") {
+					t.Fatalf("unsafe output result: %v", err)
+				}
+				if got := readFile(t, canonical); got != "canonical-sentinel" {
+					t.Fatalf("source collection modified requirements: %s", got)
+				}
+				if _, err := os.Stat(filepath.Join(outside, "intake.json")); !os.IsNotExist(err) {
+					t.Fatalf("output escaped project: %v", err)
+				}
+				if kind == "file-directory" {
+					pkg := filepath.Join(env.root, "docs/beacon/v2.0.0/features/safe")
+					if _, err := os.Stat(pkg); !os.IsNotExist(err) {
+						t.Fatalf("failed IO created a package: %v", err)
+					}
+					if err := os.Remove(filepath.Join(output, "intake.md")); err != nil {
+						t.Fatal(err)
+					}
+					if err := intake(); err != nil {
+						t.Fatalf("retry after IO repair remained blocked: %v", err)
+					}
+				}
+			})
+		}
+	}
+}
+
+func TestCode2TruthRejectedLegacyPackageDoesNotOverwriteIntake(t *testing.T) {
+	env := newTruthEnv(t)
+	target := t.TempDir()
+	writeFixtureFile(t, target, "main.go", "package main\nfunc Run() {}\n")
+	first, err := env.eng.Code2TruthIntake(env.root, "", "legacy-once", target, "host")
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(env.root, first.IntakeJSON)
+	before := readFile(t, path)
+	writeFixtureFile(t, target, "api.go", "package main\nfunc Another() {}\n")
+	if _, err := env.eng.Code2TruthIntake(env.root, "", "legacy-once", target, "host"); err == nil {
+		t.Fatal("duplicate legacy package was accepted")
+	}
+	if after := readFile(t, path); after != before {
+		t.Fatal("refused legacy intake overwrote previous source evidence")
+	}
+}
+
+func TestCode2TruthOutputFailureDoesNotChangeVersionScope(t *testing.T) {
+	env := newTruthEnv(t)
+	proj, err := env.st.Projects().GetByRootPath(env.root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = env.st.Projects().AddVersion(store.ProjectVersion{ProjectID: proj.ID, Version: "v2.0.1", DocsRoot: "docs/beacon/v2.0.1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	target := t.TempDir()
+	writeFixtureFile(t, target, "main.go", "package main\nfunc Run() {}\n")
+	block := filepath.Join(env.root, ".beacon/code2truth/latest-io/intake.md")
+	if err := os.MkdirAll(block, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := env.eng.Code2TruthIntake(env.root, "latest", "latest-io", target, "host"); err == nil {
+		t.Fatal("output directory placeholder was accepted")
+	}
+	current, err := env.st.Projects().CurrentVersion(proj.ID)
+	if err != nil || current.ID != env.ver.ID {
+		t.Fatalf("rejected output changed current version: %+v %v", current, err)
+	}
+	if err := os.Remove(block); err != nil {
+		t.Fatal(err)
+	}
+	if v, err := env.eng.Code2TruthIntake(env.root, "latest", "latest-io", target, "host"); err != nil || v.Version != "v2.0.1" {
+		t.Fatalf("successful legacy latest changed semantics: %+v %v", v, err)
+	}
+	if current, err = env.st.Projects().CurrentVersion(proj.ID); err != nil || current.Version != "v2.0.1" {
+		t.Fatalf("successful legacy latest did not select version: %+v %v", current, err)
+	}
+	root := t.TempDir()
+	noVersion, err := env.st.Projects().Register(store.Project{RootPath: root, Name: "no-version"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(root, ".beacon/code2truth/first-io/intake.md"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := env.eng.Code2TruthIntake(root, "", "first-io", target, "host"); err == nil {
+		t.Fatal("invalid first-version output was accepted")
+	}
+	versions, err := env.st.Projects().ListVersions(noVersion.ID)
+	if err != nil || len(versions) != 0 {
+		t.Fatalf("failed intake created a delivery version: %+v %v", versions, err)
+	}
+}
+
 func TestCode2TruthMultiArea(t *testing.T) {
 	env := newTruthEnv(t)
 	a := t.TempDir()
@@ -453,6 +663,37 @@ func TestCode2TruthMultiArea(t *testing.T) {
 	for _, area := range v.Areas {
 		if len(area.Claims) == 0 || area.TreeMapping != "host_owned" {
 			t.Fatalf("area missing claims/tree mapping: %+v", area)
+		}
+	}
+}
+
+func TestPlanCode2TruthRegionsAreStableAcrossOrderAndAliases(t *testing.T) {
+	env := newTruthEnv(t)
+	a, b := t.TempDir(), t.TempDir()
+	writeFixtureFile(t, a, "main.go", "package main\nfunc Alpha() {}\n")
+	writeFixtureFile(t, b, "main.go", "package main\nfunc Beta() {}\n")
+	alias := filepath.Join(t.TempDir(), "source-alias")
+	if err := os.Symlink(a, alias); err != nil {
+		t.Fatal(err)
+	}
+	first, err := env.eng.PlanCode2TruthIntakeMulti(env.root, "", "areas", []string{a, b, alias}, "host")
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := env.eng.PlanCode2TruthIntakeMulti(env.root, "", "areas", []string{b, a}, "host")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(first.Regions) != 2 || len(second.Regions) != 2 {
+		t.Fatalf("aliases became extra regions: %+v / %+v", first.Regions, second.Regions)
+	}
+	byTarget := map[string]string{}
+	for _, region := range first.Regions {
+		byTarget[region.Target] = region.Slug
+	}
+	for _, region := range second.Regions {
+		if byTarget[region.Target] != region.Slug {
+			t.Fatalf("source identity depends on input order: %+v", region)
 		}
 	}
 }

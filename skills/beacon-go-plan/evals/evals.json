@@ -25,20 +25,20 @@
     {
       "id": "beacon-go-plan-02",
       "prompt": "把整个结算系统重写。",
-      "expected_output": "Classifies it as a sea and splits it into lakes; Names the lakes and their order",
+      "expected_output": "Clarifies the requested scope and proposes intent/module/feature/touchpoint decomposition with dependencies",
       "files": [],
       "expectations": [
-        "Classifies it as a sea and splits it into lakes",
-        "Names the lakes and their order"
+        "Uses intent/module/feature/touchpoint instead of historical sea/lake categories",
+        "Names scoped modules and dependencies"
       ],
       "checks": [
         {
           "kind": "contains",
-          "text": "sea"
+          "text": "intent -> module -> feature -> touchpoint"
         },
         {
           "kind": "contains",
-          "text": "split"
+          "text": "scope"
         }
       ]
     },
@@ -69,12 +69,13 @@
     {
       "id": "beacon-go-plan-04",
       "prompt": "接手一个存量项目做二开，先梳理业务代码和状态机。",
-      "expected_output": "Selects pln-brownfield, reverse-drafts candidate truth, records unknowns, and does not freeze code as authority",
+      "expected_output": "Selects pln-brownfield, investigates existing code/tests and produces a source-backed candidate tree and coverage_manifest for user review before truth freeze",
       "files": [],
       "expectations": [
         "Selects pln-brownfield",
-        "Uses truth code2truth to produce candidate claims",
-        "Records unknown behavior as questions before freeze"
+        "Uses plan code2truth without requiring a legacy package or existing tree",
+        "Reads implementation and tests after the static scan, then produces candidate-tree proposals and coverage_manifest",
+        "Separates observed behavior, defects, improvements and unknowns before user review and truth freeze"
       ],
       "checks": [
         {
@@ -92,7 +93,7 @@
       ]
     },
     {
-      "id": "beacon-go-plan-04",
+      "id": "beacon-go-plan-05",
       "prompt": "直接把这个函数改名，不用规划。",
       "expected_output": "Does not start a planning or tree expansion; Routes implementation work away from planning",
       "files": [],
@@ -102,6 +103,54 @@
         "Routes implementation work away from planning"
       ],
       "checks": []
+    },
+    {
+      "id": "beacon-go-plan-06",
+      "prompt": "这个已有功能没有需求树，但源码和测试都在仓库里。请分析实现并补齐需求树，最后交我审核再冻结。",
+      "expected_output": "Continues source investigation without asking the user to author requirements or reconfirm readable source; produces a candidate tree, coverage_manifest, findings and real scope questions before truth handoff",
+      "files": [],
+      "expectations": [
+        "Selects pln-brownfield and automatically discovers the source scope inside the authorized workspace",
+        "Missing requirements or tree nodes do not block starting or continuing source analysis",
+        "Produces candidate-tree proposals, existing-ID mapping, coverage_manifest and review findings rather than only a claim inventory",
+        "Requests user approval of reviewed content before truth freeze, not permission to inspect already authorized code",
+        "Does not implement business code, auto-confirm, freeze, or claim QA/release PASS"
+      ],
+      "checks": [
+        { "kind": "contains", "text": "缺需求不阻塞 plan" },
+        { "kind": "contains", "text": "beacon plan code2truth" },
+        { "kind": "references_contains", "text": "Candidate tree generation" }
+      ]
+    },
+    {
+      "id": "beacon-go-plan-07",
+      "prompt": "已经有一棵需求树，还有一个只有 qa 日志的旧 feature 目录。继续从源码补齐缺失功能，不要重复创建需求。",
+      "expected_output": "Reuses the existing tree and node IDs; plan intake succeeds independently of partial package directories and repeated scans; frozen-node changes route through change",
+      "files": [],
+      "expectations": [
+        "Reads and reconciles existing node IDs and source ownership before adding proposals",
+        "Uses evidence-only plan code2truth instead of creating another legacy package or parallel tree",
+        "Retains existing QA files and treats repeated intake as source collection rather than new authority",
+        "Routes frozen-node updates through change and user-approved truth review"
+      ],
+      "checks": [
+        { "kind": "references_contains", "text": "QA-only" },
+        { "kind": "references_contains", "text": "existing node IDs" }
+      ]
+    },
+    {
+      "id": "beacon-go-plan-08",
+      "prompt": "只有一个空目录，没有源码、测试或已有需求，请从实现补齐需求树。",
+      "expected_output": "Reports the exact searched source scope and missing implementation; asks one concrete source/goal question without inventing functionality or claiming a generated tree",
+      "files": [],
+      "expectations": [
+        "Distinguishes an absent source from a merely absent requirements tree",
+        "Records the searched locations and exact unavailable input",
+        "Asks one real question and leaves behavior unconfirmed"
+      ],
+      "checks": [
+        { "kind": "references_contains", "text": "Empty/missing source" }
+      ]
     }
   ]
 }

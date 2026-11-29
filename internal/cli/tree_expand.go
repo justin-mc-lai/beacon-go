@@ -63,18 +63,7 @@ func newPlanExpandCmd() *cobra.Command {
 			if err := json.Unmarshal(raw, &proposal); err != nil {
 				return core.NewError("tree_proposal_invalid", "plan expand", err.Error())
 			}
-			existing := 0
-			for _, n := range idx.Nodes {
-				if n.ParentID == nodeID {
-					existing++
-				}
-			}
-			if existing+len(proposal.Children) > intenttree.MaxChildren {
-				return core.NewError(intenttree.ReasonChildLimit, "plan expand",
-					fmt.Sprintf("existing %d + proposed %d exceeds the per-expansion cap %d",
-						existing, len(proposal.Children), intenttree.MaxChildren))
-			}
-			if err := intenttree.ValidateProposal(parent.Kind, proposal); err != nil {
+			if _, _, err := intenttree.PrepareExpansion(idx, parent, proposal); err != nil {
 				_ = printJSON(cmd, map[string]any{
 					"allowed": false, "parent_id": nodeID, "detail": err.Error(),
 				})

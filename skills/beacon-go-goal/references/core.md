@@ -3,7 +3,8 @@
 ## 当前 run 与阶段
 
 阶段固定为 `plan -> truth -> implement -> verify -> release`。
-plan 负责调查、头脑风暴和分析，可选候选树；truth 形成本轮唯一 canonical 树，
+plan 负责调查、头脑风暴和分析，一般调查可选候选树；已有功能缺树时必须从源码补齐候选树与 coverage_manifest，
+不要求用户先写需求。truth 形成本轮唯一 canonical 树，
 必交 HTML 供审阅批准后冻结；后续节点变更统一交 change。
 实现归宿主并经 admission（包括 worktree）；验证使用独立 verifier；发布由人批准。
 内核不调 LLM、不跑 agent，`goal tick --by` 记录宿主真实执行。

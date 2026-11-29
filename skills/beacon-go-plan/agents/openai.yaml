@@ -1,4 +1,4 @@
 interface:
   display_name: "Beacon Plan"
   short_description: "Plan, review, and intake existing codebases"
-  default_prompt: "Use $beacon-go-plan to review the codebase and produce a grounded plan before implementation."
+  default_prompt: "Use $beacon-go-plan to investigate existing code and tests. When requirement-tree coverage is missing, reconstruct and improve a source-backed candidate tree and coverage_manifest, then hand off for user review before truth freeze."

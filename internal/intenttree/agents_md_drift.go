@@ -276,6 +276,10 @@ func agentsMDSections(text string) (map[string]string, error) {
 
 // encoding/json accepts duplicate object keys; mapping ambiguity must fail closed.
 func agentsMDUniqueKeys(dec *json.Decoder) error {
+	return uniqueJSONKeys(dec, false)
+}
+
+func uniqueJSONKeys(dec *json.Decoder, foldFields bool) error {
 	var value func() error
 	value = func() error {
 		token, err := dec.Token()
@@ -295,7 +299,13 @@ func agentsMDUniqueKeys(dec *json.Decoder) error {
 					return err
 				}
 				s, ok := key.(string)
-				if !ok || seen[s] {
+				duplicate := seen[s]
+				if foldFields {
+					for previous := range seen {
+						duplicate = duplicate || strings.EqualFold(previous, s)
+					}
+				}
+				if !ok || duplicate {
 					return fmt.Errorf("duplicate/invalid JSON key: %v", key)
 				}
 				seen[s] = true

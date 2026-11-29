@@ -22,6 +22,7 @@
 package orchestrator
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -73,7 +74,7 @@ func code2truthFileKind(rel string) string {
 			return "doc"
 		}
 	}
-	if strings.HasPrefix(name, "test_") || strings.Contains(rel, "/tests/") || strings.HasSuffix(name, ".test.ts") {
+	if strings.HasPrefix(name, "test_") || strings.HasSuffix(name, "_test.go") || strings.HasPrefix(rel, "tests/") || strings.Contains(rel, "/tests/") || strings.HasSuffix(name, ".test.ts") {
 		return "test"
 	}
 	if code2truthSourceExts[strings.ToLower(filepath.Ext(name))] {
@@ -168,16 +169,19 @@ func collectCode2TruthInventory(root string) Code2TruthInventory {
 		return nil
 	})
 	sort.Strings(rels)
+	// A bounded scan must reach implementations before large config inventories.
+	sort.SliceStable(rels, func(i, j int) bool { return code2truthPriority(rels[i]) < code2truthPriority(rels[j]) })
 	symbolSet := map[string]bool{}
 	var routes, models []string
 	routeSeen, modelSeen := map[string]bool{}, map[string]bool{}
 	for _, rel := range rels {
-		if len(inv.Files) >= 500 {
-			break
-		}
 		kind := code2truthFileKind(rel)
 		if kind == "other" && !code2truthSourceExts[strings.ToLower(filepath.Ext(rel))] {
 			continue
+		}
+		if len(inv.Files) >= 500 {
+			inv.Truncated = true
+			break
 		}
 		inv.Counts[kind]++
 		row := Code2TruthFile{Path: rel, Kind: kind, Entrypoint: code2truthEntrypoint(rel)}
@@ -201,6 +205,9 @@ func collectCode2TruthInventory(root string) Code2TruthInventory {
 			raw, rerr := os.ReadFile(filepath.Join(root, rel))
 			if rerr != nil || len(raw) > 512*1024 {
 				continue
+			}
+			if !code2truthConfig(rel) && strings.TrimSpace(string(raw)) != "" && len(inv.Evidence) < 200 {
+				inv.Evidence = append(inv.Evidence, Code2TruthEvidence{Kind: "source", Name: rel, Path: rel, Line: 1})
 			}
 			ext := strings.ToLower(filepath.Ext(rel))
 			for lineNo, line := range strings.Split(string(raw), "\n") {
@@ -254,7 +261,6 @@ func collectCode2TruthInventory(root string) Code2TruthInventory {
 		}
 	}
 	inv.FileCount = len(inv.Files)
-	inv.Truncated = len(inv.Files) >= 500
 	inv.EntryPoints = capStrings(inv.EntryPoints, 50)
 	inv.SkillFiles = capStrings(inv.SkillFiles, 100)
 	inv.TestFiles = capStrings(inv.TestFiles, 100)
@@ -265,6 +271,22 @@ func collectCode2TruthInventory(root string) Code2TruthInventory {
 		Models:          capStrings(models, 50),
 	}
 	return inv
+}
+
+func code2truthPriority(rel string) int {
+	kind := code2truthFileKind(rel)
+	if kind == "test" || (kind == "source" && !code2truthConfig(rel)) {
+		return 0
+	}
+	return 1
+}
+
+func code2truthConfig(rel string) bool {
+	switch strings.ToLower(filepath.Ext(rel)) {
+	case ".json", ".yaml", ".yml", ".toml":
+		return true
+	}
+	return false
 }
 
 func capStrings(in []string, n int) []string {
@@ -330,6 +352,19 @@ func buildCandidateClaims(inv Code2TruthInventory, providerAvailable bool, provi
 			Confidence: "low", Authority: "candidate_only", SourceRefs: symbolRefs,
 		})
 	}
+	if len(claims) == 0 {
+		for _, evidence := range inv.Evidence {
+			if evidence.Kind == "source" {
+				add("source", "Readable source requires host behavior analysis: "+evidence.Path, "low", evidence.Path+":1")
+			}
+		}
+		if len(claims) > 0 {
+			ambiguity = append(ambiguity, Code2TruthAmbiguity{
+				ID: "AMB-003", Reason: "Static extraction found source files but no structural behavior claims.",
+				Route: "Continue host source/caller/test analysis; source-file availability is not inferred behavior or acceptance evidence.",
+			})
+		}
+	}
 	if len(inv.SkillFiles) > 0 {
 		ref := inv.SkillFiles[0] + ":1"
 		add("skill", "Skill files provide strong workflow evidence for candidate truth reconstruction.", "high", ref)
@@ -389,6 +424,31 @@ type Code2TruthView struct {
 	IntakeMarkdown string                `json:"intake_markdown_path"`
 	PackageCreated bool                  `json:"package_created"`
 	TreeMapping    string                `json:"tree_mapping"`
+	Planning       Code2TruthPlanning    `json:"planning"`
+}
+
+// Code2TruthPlanning is a handoff, not a verdict that the host has executed it.
+type Code2TruthPlanning struct {
+	NextSkill             string   `json:"next_skill"`
+	Owner                 string   `json:"owner"`
+	CandidateTreeRequired bool     `json:"candidate_tree_required"`
+	UserReviewRequired    bool     `json:"user_review_required"`
+	AutoFreeze            bool     `json:"auto_freeze"`
+	Steps                 []string `json:"steps"`
+}
+
+func code2TruthPlanning() Code2TruthPlanning {
+	return Code2TruthPlanning{
+		NextSkill: "beacon-go-plan", Owner: "host", CandidateTreeRequired: true,
+		UserReviewRequired: true, AutoFreeze: false,
+		Steps: []string{
+			"Read source entry points, callers, tests and existing truth; missing requirements are an investigation input, not a reason to stop.",
+			"Reconstruct observable behavior and domain FSM; separate current behavior, defects, proposed improvements and unknowns.",
+			"Reconcile existing node IDs, then produce intent -> module -> feature -> touchpoint proposals with source refs, ACs and verification scope.",
+			"Account for every scoped source/behavior in coverage_manifest as covered, excluded with reason, or unknown; report module_count and review findings.",
+			"Hand the candidate tree and unresolved scope decisions to beacon-go-truth for canonical formation and HTML review; ask the user to approve the reviewed content before freeze.",
+		},
+	}
 }
 
 // Code2TruthRegion is one area in a multi-area intake.
@@ -413,15 +473,26 @@ type Code2TruthBatchView struct {
 // normal create path, and stamp the claims into its truth.md
 // under the reverse-draft banner.
 func (e *Engine) Code2TruthIntake(projectRoot, version, slug, targetRoot, by string) (Code2TruthView, error) {
+	return e.code2TruthIntake(projectRoot, version, slug, targetRoot, by, true)
+}
+
+// PlanCode2TruthIntake works before any feature package or tree exists. It only
+// records support evidence; semantic reconstruction remains the host's work.
+func (e *Engine) PlanCode2TruthIntake(projectRoot, version, slug, targetRoot, by string) (Code2TruthView, error) {
+	return e.code2TruthIntake(projectRoot, version, slug, targetRoot, by, false)
+}
+
+func (e *Engine) code2TruthIntake(projectRoot, version, slug, targetRoot, by string, createPackage bool) (Code2TruthView, error) {
+	requestedVersion := version
+	if !slugRe.MatchString(slug) {
+		return Code2TruthView{}, core.NewError(ReasonTruthSlugInvalid, "plan.Code2Truth", "invalid intake slug: "+slug)
+	}
 	projectRoot = store.ResolveRootPath(projectRoot)
-	targetAbs, err := filepath.Abs(targetRoot)
+	targets, err := NormalizeCode2TruthTargets([]string{targetRoot})
 	if err != nil {
 		return Code2TruthView{}, err
 	}
-	if info, serr := os.Stat(targetAbs); serr != nil || !info.IsDir() {
-		return Code2TruthView{}, core.NewError(core.ReasonCode2TruthTargetMissing, "truth.Code2Truth",
-			"target project root does not exist or is not a directory: "+targetRoot)
-	}
+	targetAbs := targets[0]
 	inv := collectCode2TruthInventory(targetAbs)
 	providerAvailable, providerRefs := detectUnderstandAnything(targetAbs)
 	claims, ambiguity := buildCandidateClaims(inv, providerAvailable, providerRefs)
@@ -432,16 +503,62 @@ func (e *Engine) Code2TruthIntake(projectRoot, version, slug, targetRoot, by str
 	if ambiguity == nil {
 		ambiguity = []Code2TruthAmbiguity{}
 	}
+	var ctx store.FeatureContext
+	var legacyLocation store.FeatureContext
+	var legacyPackage string
+	if createPackage {
+		var err error
+		legacyLocation, legacyPackage, err = e.truthPackageLocation(projectRoot, version, slug)
+		if err != nil {
+			return Code2TruthView{}, err
+		}
+		version = legacyLocation.Version.Version
+	} else {
+		proj, err := e.store.Projects().GetByRootPath(projectRoot)
+		if err != nil {
+			return Code2TruthView{}, core.NewError(ReasonProjectNotRegistered, "plan.Code2Truth", "project not registered: "+projectRoot)
+		}
+		if version == "" || version == "current" {
+			ver, err := e.store.Projects().CurrentVersion(proj.ID)
+			if err != nil {
+				return Code2TruthView{}, err
+			}
+			version = ver.Version
+		} else {
+			norm, err := NormalizeDocsVersion(version)
+			if err != nil {
+				return Code2TruthView{}, err
+			}
+			versions, err := e.store.Projects().ListVersions(proj.ID)
+			if err != nil {
+				return Code2TruthView{}, err
+			}
+			found := false
+			for _, ver := range versions {
+				found = found || ver.Version == norm
+			}
+			if !found {
+				return Code2TruthView{}, core.NewError(ReasonTruthVersionMissing, "plan.Code2Truth", "version not registered: "+norm)
+			}
+			version = norm
+		}
+	}
+	planning := code2TruthPlanning()
 
 	// Intake artifacts (Python's output shape, minus lighthouse).
-	outDir := filepath.Join(projectRoot, ".beacon", "code2truth", slug)
+	output, err := openCode2TruthOutput(projectRoot, slug)
+	if err != nil {
+		return Code2TruthView{}, err
+	}
+	defer output.Close()
 	payload := map[string]any{
 		"schema_version": "1.0", "artifact": "code2truth-intake",
-		"status": "candidate", "feature": slug,
+		"status": "candidate", "feature": slug, "version": version,
 		"target_project_root": targetAbs, "generated_at": nowISO(),
 		"authority": "support_evidence_only", "truth_authority": false,
 		"tree_mapping":      code2TruthTreeMapping,
-		"formal_truth_rule": "code can propose candidate truth; user-confirmed Beacon package Markdown is formal truth",
+		"formal_truth_rule": "canonical intent-tree JSON is the sole requirement authority; code is evidence for candidate reconstruction, reviewed by the user before truth freeze",
+		"planning":          planning,
 		"source_inventory":  inv,
 		"candidate_truth": map[string]any{
 			"status": "candidate", "truth_authority": false,
@@ -450,45 +567,50 @@ func (e *Engine) Code2TruthIntake(projectRoot, version, slug, targetRoot, by str
 		"promotion_gate": map[string]any{
 			"user_confirmation_required":   true,
 			"direct_package_write_allowed": false,
-			"route":                        "beacon-truth / beacon-change-refreeze",
+			"route":                        "beacon-go-plan -> beacon-go-truth; existing frozen nodes use beacon change request",
 		},
 	}
-	if err := writeJSONFile(filepath.Join(outDir, "intake.json"), payload); err != nil {
+	raw, err := json.MarshalIndent(payload, "", "  ")
+	if err != nil {
+		return Code2TruthView{}, err
+	}
+	if err := writeCode2TruthArtifact(output, "intake.json", append(raw, '\n')); err != nil {
 		return Code2TruthView{}, err
 	}
 	md := renderCode2TruthMarkdown(slug, targetAbs, inv, claims, ambiguity, providerAvailable)
-	if err := os.WriteFile(filepath.Join(outDir, "intake.md"), []byte(md), 0o644); err != nil {
+	if err := writeCode2TruthArtifact(output, "intake.md", []byte(md)); err != nil {
 		return Code2TruthView{}, err
 	}
 
-	// Draft package via the normal create path.
-	pkgView, err := e.CreateTruthPackage(projectRoot, version, slug)
-	if err != nil {
-		return Code2TruthView{}, err
+	if createPackage {
+		pkg, err := e.persistTruthPackage(legacyLocation, legacyPackage, requestedVersion, slug, false)
+		if err != nil {
+			return Code2TruthView{}, err
+		}
+		ctx, err = e.featureContext(pkg.FeatureID)
+		if err != nil {
+			return Code2TruthView{}, err
+		}
+		text, err := readTruthText(ctx)
+		if err != nil {
+			return Code2TruthView{}, err
+		}
+		text, _ = setFrontmatterScalar(text, "code2truth_candidate", "true")
+		text = replaceSection(text, "## Code2Truth 反推草稿", renderCode2TruthSection(targetAbs, inv, claims, ambiguity))
+		if err := writeTruthText(ctx, text); err != nil {
+			return Code2TruthView{}, err
+		}
+		_ = e.appendFeatureEvent(ctx.Feature.ID, EventTruthCode2Truth, map[string]any{
+			"by": by, "target": targetAbs, "claims": len(claims),
+			"files": inv.FileCount, "intake": ".beacon/code2truth/" + slug + "/intake.json",
+		})
 	}
-	ctx, err := e.featureContext(pkgView.FeatureID)
-	if err != nil {
-		return Code2TruthView{}, err
-	}
-	text, err := readTruthText(ctx)
-	if err != nil {
-		return Code2TruthView{}, err
-	}
-	text, _ = setFrontmatterScalar(text, "code2truth_candidate", "true")
-	text = replaceSection(text, "## Code2Truth 反推草稿", renderCode2TruthSection(targetAbs, inv, claims, ambiguity))
-	if err := writeTruthText(ctx, text); err != nil {
-		return Code2TruthView{}, err
-	}
-	_ = e.appendFeatureEvent(ctx.Feature.ID, EventTruthCode2Truth, map[string]any{
-		"by": by, "target": targetAbs, "claims": len(claims),
-		"files": inv.FileCount, "intake": ".beacon/code2truth/" + slug + "/intake.json",
-	})
 	return Code2TruthView{
-		Slug: slug, Version: pkgView.Version, TargetRoot: targetAbs,
+		Slug: slug, Version: version, TargetRoot: targetAbs,
 		Status: "candidate", TruthAuthority: false,
 		Inventory: inv, Claims: claims, Ambiguity: ambiguity,
 		IntakeJSON:     ".beacon/code2truth/" + slug + "/intake.json",
 		IntakeMarkdown: ".beacon/code2truth/" + slug + "/intake.md",
-		PackageCreated: true, TreeMapping: code2TruthTreeMapping,
+		PackageCreated: createPackage, TreeMapping: code2TruthTreeMapping, Planning: planning,
 	}, nil
 }

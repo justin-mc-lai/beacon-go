@@ -3,17 +3,52 @@ package orchestrator
 import (
 	"crypto/sha256"
 	"fmt"
+	"os"
 	"path/filepath"
 	"strings"
 
 	"beacon-go/internal/core"
+	"beacon-go/internal/store"
 )
 
 // Code2TruthIntakeMulti runs one intake per target area. Each area gets
 // its own candidate package and the batch returns a region inventory.
 func (e *Engine) Code2TruthIntakeMulti(projectRoot, version, baseSlug string, targets []string, by string) (Code2TruthBatchView, error) {
+	return e.code2TruthIntakeMulti(projectRoot, version, baseSlug, targets, by, true)
+}
+
+func (e *Engine) PlanCode2TruthIntakeMulti(projectRoot, version, baseSlug string, targets []string, by string) (Code2TruthBatchView, error) {
+	return e.code2TruthIntakeMulti(projectRoot, version, baseSlug, targets, by, false)
+}
+
+// NormalizeCode2TruthTargets is shared by both CLI entries and engine callers.
+// Aliases of the same source are scanned once, before any artifact is written.
+func NormalizeCode2TruthTargets(targets []string) ([]string, error) {
 	if len(targets) == 0 {
-		return Code2TruthBatchView{}, core.NewError(core.ReasonCode2TruthTargetMissing, "truth.Code2TruthMulti", "at least one target is required")
+		return nil, core.NewError(core.ReasonCode2TruthTargetMissing, "plan.Code2Truth", "at least one target is required")
+	}
+	out := make([]string, 0, len(targets))
+	seen := map[string]bool{}
+	for _, target := range targets {
+		if strings.TrimSpace(target) == "" {
+			return nil, core.NewError(core.ReasonCode2TruthTargetMissing, "plan.Code2Truth", "target must not be blank")
+		}
+		root := store.ResolveRootPath(target)
+		if info, err := os.Stat(root); err != nil || !info.IsDir() {
+			return nil, core.NewError(core.ReasonCode2TruthTargetMissing, "plan.Code2Truth", "target does not exist or is not a directory: "+target)
+		}
+		if !seen[root] {
+			seen[root] = true
+			out = append(out, root)
+		}
+	}
+	return out, nil
+}
+
+func (e *Engine) code2TruthIntakeMulti(projectRoot, version, baseSlug string, targets []string, by string, createPackage bool) (Code2TruthBatchView, error) {
+	targets, err := NormalizeCode2TruthTargets(targets)
+	if err != nil {
+		return Code2TruthBatchView{}, err
 	}
 	out := Code2TruthBatchView{BaseFeature: baseSlug}
 	for _, target := range targets {
@@ -29,9 +64,9 @@ func (e *Engine) Code2TruthIntakeMulti(projectRoot, version, baseSlug string, ta
 		if areaSlug == "" {
 			areaSlug = "area"
 		}
-		h := sha256.Sum256([]byte(abs + "#" + fmt.Sprint(len(out.Regions))))
+		h := sha256.Sum256([]byte(abs))
 		slug := fmt.Sprintf("%s-%s-%x", baseSlug, areaSlug, h[:4])
-		view, err := e.Code2TruthIntake(projectRoot, version, slug, target, by)
+		view, err := e.code2TruthIntake(projectRoot, version, slug, target, by, createPackage)
 		if err != nil {
 			if rc, _ := core.ReasonCodeOf(err); rc == core.ReasonCode2TruthClaimsEmpty {
 				return Code2TruthBatchView{}, core.NewError(core.ReasonCode2TruthClaimsEmpty, "truth.Code2TruthMulti",

@@ -6,7 +6,8 @@
    读取明确 run_id；无账本记录就写未确认，不补造 run。
 2. 区分产品模块、实现组件、迭代包、阅读分类；输出 module_count 的计数口径。
    coverage_manifest 列来源、covered/excluded/unknown；重复来源先映射合并。
-3. 候选树可选。若需要，宿主提出 `intent -> module -> feature -> touchpoint`，
+3. 一般调查的候选树可选；已有功能缺树时，按 `references/brownfield.md` 必须补齐候选树。
+   宿主提出 `intent -> module -> feature -> touchpoint`，
    每次展开最多七子节点，叶子拟定 AC/验证；不把方案提议当作 canonical 冻结。
 4. 交 truth 将本轮范围形成唯一 canonical 树，使用已有 CLI 工具命名
    `plan init/expand/apply`；已有树的后续节点修改经 change。

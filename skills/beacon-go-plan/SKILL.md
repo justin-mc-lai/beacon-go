@@ -1,6 +1,6 @@
 ---
 name: beacon-go-plan
-description: Think-first planning and review. Use for 规划, 先想清楚, plan, review, 审查, brainstorm, 意图树, 源码, or 接手已有项目/二开; it covers Socratic questions, multi-angle review, source-anchored research, brownfield intake, and intent-tree planning. The planner never implements, never freezes truth, and never issues a QA or release verdict.
+description: Think-first planning and review. Use for 规划, plan, review, 意图树, 接手已有项目/二开, or existing functionality without requirements/tree coverage. Reconstruct missing candidate requirements from code and tests, analyze gaps, and deliver a candidate tree for user review before truth freeze. The planner never implements, freezes truth, or issues a QA/release verdict.
 ---
 
 # beacon-plan
@@ -15,7 +15,7 @@ then work it):
 | pln-fsm | Domain FSM decomposition: entity precedence, aggregate transitions, illegal slots | `beacon truth fsm check` / `beacon fsm transition` (mandatory for any workflow, order, dispatch, approval, lifecycle, or multi-state feature) |
 | pln-review | multi-angle planner review of a plan or package | host executes reviewers; `beacon goal planner-review` / `beacon verify planner-review` record their findings, one block blocks all |
 | pln-source | source-anchored research — read the code, never invent | host reads the repo; findings land in the intent (`beacon truth intent`) |
-| pln-brownfield | intake an existing codebase for 二开: inventory, reverse-draft, label unknowns | `beacon truth code2truth --target <repo>` then `plan init/expand/apply`; candidate truth has no authority until confirmed |
+| pln-brownfield | reconstruct existing functionality without requirement-tree coverage | `beacon plan code2truth --target <repo>` then host behavior analysis, candidate-tree proposals and coverage review; user approval precedes truth freeze |
 | pln-tree | intent-tree planning: root intent -> module -> feature -> touchpoint | `beacon plan init` / `plan expand` / `plan apply` (kind rules + <=7 children per expansion) |
 | pln-friction | capture friction into the improvement input | record it as a truth question (`beacon truth ask`) until intake exists |
 
@@ -33,7 +33,7 @@ Hard rules:
 
 ## Tree planning (pln-tree)
 
-Candidate tree only (optional during plan; canonical formation belongs to truth):
+Candidate tree only (optional for general discovery; required for inherited functionality missing tree coverage; canonical formation belongs to truth):
 
 1. Create the root once: `beacon plan init --project . --title <title> --intent <intent>`.
 2. Expand one draft parent at a time with a proposal JSON:
@@ -46,24 +46,26 @@ Candidate tree only (optional during plan; canonical formation belongs to truth)
 
 ## Brownfield intake (pln-brownfield)
 
-Use this mode when the project already exists and you are taking it over for a
-second development cycle. Code is evidence, not authority.
+Use this mode for existing projects, missing requirements, missing tree nodes,
+or legacy functionality found during delivery repair. 缺需求不阻塞 plan：已有代码就是调查来源。
+Read `references/brownfield.md` completely and execute its source-to-candidate-tree
+workflow. Discover the source inside the authorized project; continue analysis
+without asking the user to write requirements or reconfirm a readable source path.
 
-1. Reverse-draft a candidate package:
-   `beacon truth code2truth --project . --target <repo> --feature <slug> --by <id>`
-   It scans the codebase and writes candidate claims under a
-   `反推草稿待人确认` banner. Never freeze that draft as-is.
-2. Read the inventory (entry points, routes, models, tests); optionally propose a
-   current-state candidate tree. Mark gaps as open
-   questions, not assumptions.
-3. Resolve the gaps with `truth ask/answer/intent`; a human owns goal and scope
-   decisions. Hand off to truth for canonical formation, HTML review and freeze.
-4. For multi-agent review of the inherited code, route to
-   `beacon-go-verify` mode `qa-code-review`. Reviewers read isolated
-   worktrees/snapshots; the kernel does not spawn them.
+1. Run `beacon plan code2truth --project <root> --version <v> --target <source> --feature <slug> --by <id>`.
+   It writes support evidence without requiring or creating a legacy package/tree.
+2. The host reads implementations, callers and tests, reconstructs observable behavior,
+   and produces the missing candidate tree + coverage_manifest. Static claim counts
+   alone do not complete intake. Separate current behavior, defects and proposed improvements.
+3. Reconcile existing IDs and analyze FSM/negative paths before adding proposals.
+   For independent inherited-code review, route to `beacon-go-verify` mode `qa-code-review`.
+4. Hand off the candidate, findings and real scope decisions to truth for canonical
+   formation, HTML review, user approval and freeze. Technical reconstruction is the host's work;
+   the user owns scope/conflict decisions and approval of the reviewed content.
 
-Refuse to call the reverse-draft "the requirement". If the code and the
-stated intent disagree, record the conflict and ask; do not silently pick one.
+`truth code2truth` remains a legacy package-creation compatibility entry, not a
+prerequisite for plan. Code proves current implementation; canonical intent-tree JSON
+is the requirement authority after user review and truth freeze.
 
 ## Tree delivery contract
 
@@ -72,7 +74,7 @@ For project intake, module decomposition or requirement-tree generation, read
 First resolve the product modules from user intent and existing truth; distinguish
 product modules, implementation components, iteration packages and reading groups.
 Report `module_count` with the exact counting scope. A package count is not a module count.
-候选树可选；plan 的调查、头脑风暴、分析无需已有树或 HTML。
+候选树可选（一般调查）；已有功能缺树时必须补齐候选树。plan 的调查、头脑风暴、分析无需已有树或 HTML。
 When proposing a tree, use `intent -> module -> feature -> touchpoint`; each leaf has
 an observable AC, source reference, implementation entry/test pointer and verification scope.
 Inventory ALL authored ACs in `coverage_manifest`: covered, excluded with reason,
@@ -104,6 +106,9 @@ requirement authority — the frozen package is):
 
 - 严格交付（规划）：完整读取 `../beacon-go-verify/references/strict-delivery.md`，
   输出完成定义、原子任务、依赖与验证策略；记录不适用项和待确认事实。
+- Existing functionality without requirements/tree coverage must enter pln-brownfield
+  and produce a source-backed candidate tree. Report a source blocker only after
+  checking the authorized code and recording exactly what is unavailable.
 
 - Any request that involves workflow, state transition, dispatch, lifecycle, approval, or order flow MUST trigger `pln-fsm`: decompose Entity Precedence, Aggregate FSM, and Illegal Transition Slots before routing to truth freeze.
 - Planning ends at a clarified intent and a reviewed plan. Never at code, never at a
@@ -127,6 +132,8 @@ summary alone.
 - the artifact for that mode (question list, FSM matrix, review verdict, findings, scope options)
 - `evidence_refs`: files read, commands run, sources cited
 - `module_count`, `coverage_manifest`: for module/tree proposals, with counting scope, exclusions and unknowns explicit; `html_path` only for an actual optional render
+- for pln-brownfield: candidate-tree proposal paths, existing-ID reconciliation,
+  behavior/source/test coverage, defects vs proposed improvements, and unresolved user decisions
 - `run_id`, `current_stage`, `existing_artifacts`, `next_action`, `owner`: current run receipt; absent run is unconfirmed, never invented
 - `next`: one of `truth|goal|stop`
 - `plain_summary`: one sentence a non-engineer understands
@@ -143,3 +150,5 @@ Stop and say so — do not proceed — when any of these is true:
 6. You are re-planning work that is already planned instead of executing it.
 7. You are waiting for a decision but have not asked for it in one clear question.
 8. You would drift into implementing or freezing because planning feels slow.
+9. You would end inherited-code intake with only inventory/claims, or ask the user
+   to supply requirements while readable implementations have not been investigated.

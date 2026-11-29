@@ -72,6 +72,9 @@ func TestInstallMaterializesHostLayout(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(dir, InstallDirName("plan"), "SKILL.md")); err != nil {
 		t.Errorf("host discovery layout broken: %v", err)
 	}
+	if _, err := os.Stat(filepath.Join(dir, InstallDirName("plan"), "references", "brownfield.md")); err != nil {
+		t.Errorf("source-to-candidate-tree workflow not installed: %v", err)
+	}
 }
 
 func TestInstallConflictRefusesWholeInstall(t *testing.T) {
