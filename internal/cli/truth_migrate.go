@@ -22,6 +22,9 @@ func newTruthMigrateCmd() *cobra.Command {
 				return err
 			}
 			defer closeStore()
+			if err := refuseLegacyPackageWrite(st, project, version, "truth migrate"); err != nil {
+				return err
+			}
 			fc, err := resolveGateFeature(st, project, feature, version)
 			if err != nil {
 				return err

@@ -299,6 +299,9 @@ func newTruthBaselineCmd() *cobra.Command {
 				return err
 			}
 			defer st.Close()
+			if err := refuseLegacyPackageWrite(st, project, version, "truth baseline"); err != nil {
+				return err
+			}
 			ctx, err := resolveGateFeature(st, project, feature, version)
 			if err != nil {
 				return err

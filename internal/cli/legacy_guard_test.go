@@ -15,6 +15,15 @@ func TestLegacyPackageWritesRefusedWhenCanonicalTreeExists(t *testing.T) {
 		{"truth", "freeze", "--project", proj, "--feature", "legacy", "--json"},
 		{"truth", "refreeze", "--project", proj, "--feature", "legacy", "--json"},
 		{"change", "legacy", "--project", proj, "--feature", "legacy", "--summary", "x", "--json"},
+		{"truth", "create", "--project", proj, "--slug", "legacy", "--version", "latest", "--json"},
+		{"truth", "create", "--project", proj, "--slug", "legacy", "--version", "auto", "--json"},
+		{"truth", "code2truth", "--project", proj, "--feature", "legacy", "--target", proj, "--json"},
+		{"truth", "reopen", "--project", proj, "--feature", "legacy", "--json"},
+		{"truth", "intent", "--project", proj, "--feature", "legacy", "--goal", "x", "--json"},
+		{"truth", "confirm", "--project", proj, "--feature", "legacy", "--json"},
+		{"truth", "rebase", "--project", proj, "--feature", "legacy", "--change", "chg_x", "--accept-current", "--json"},
+		{"truth", "baseline", "--project", proj, "--feature", "legacy", "--json"},
+		{"truth", "migrate", "--project", proj, "--feature", "legacy", "--by", "test", "--json"},
 	} {
 		out, err := runCLI(t, args...)
 		if err == nil || !strings.Contains(out+err.Error(), ReasonLegacyTreeConflict) {

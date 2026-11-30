@@ -94,6 +94,11 @@ func newCode2TruthCmd(planOnly bool) *cobra.Command {
 				return err
 			}
 			defer st.Close()
+			if !planOnly {
+				if err := refuseLegacyPackageWrite(st, project, version, "truth code2truth"); err != nil {
+					return err
+				}
+			}
 			targets, err = orchestrator.NormalizeCode2TruthTargets(targets)
 			if err != nil {
 				return err
@@ -191,6 +196,9 @@ func newTruthReopenCmd() *cobra.Command {
 				return err
 			}
 			defer st.Close()
+			if err := refuseLegacyPackageWrite(st, project, version, "truth reopen"); err != nil {
+				return err
+			}
 			ctx, err := resolveGateFeature(st, project, feature, version)
 			if err != nil {
 				return err

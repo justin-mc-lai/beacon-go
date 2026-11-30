@@ -1,6 +1,8 @@
 package cli
 
 import (
+	"strings"
+
 	"beacon-go/internal/core"
 	"beacon-go/internal/intenttree"
 	"beacon-go/internal/store"
@@ -19,7 +21,22 @@ func refuseLegacyPackageWrite(st *store.Store, project, version, operation strin
 	}
 	ver, err := resolveProjectVersion(st, proj.ID, version)
 	if err != nil {
-		return nil
+		if strings.EqualFold(version, "latest") || strings.EqualFold(version, "auto") {
+			versions, listErr := st.Projects().ListVersions(proj.ID)
+			if listErr != nil {
+				return listErr
+			}
+			for _, candidate := range versions {
+				if candidate.IsCurrent {
+					ver = candidate
+					err = nil
+					break
+				}
+			}
+		}
+		if err != nil {
+			return nil
+		}
 	}
 	dir, err := intenttree.ResolveTreeLocation(proj.RootPath, ver.DocsRoot)
 	if err != nil {

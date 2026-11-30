@@ -166,6 +166,9 @@ func newTruthIntentCmd() *cobra.Command {
 				return err
 			}
 			defer st.Close()
+			if err := refuseLegacyPackageWrite(st, project, version, "truth intent"); err != nil {
+				return err
+			}
 			ctx, err := resolveGateFeature(st, project, feature, version)
 			if err != nil {
 				return err
@@ -264,6 +267,9 @@ func newTruthConfirmCmd() *cobra.Command {
 				return err
 			}
 			defer st.Close()
+			if err := refuseLegacyPackageWrite(st, project, version, "truth confirm"); err != nil {
+				return err
+			}
 			ctx, err := resolveGateFeature(st, project, feature, version)
 			if err != nil {
 				return err
@@ -371,6 +377,9 @@ func newTruthRebaseCmd() *cobra.Command {
 				return err
 			}
 			defer st.Close()
+			if err := refuseLegacyPackageWrite(st, project, version, "truth rebase"); err != nil {
+				return err
+			}
 			ctx, err := resolveGateFeature(st, project, feature, version)
 			if err != nil {
 				return err
