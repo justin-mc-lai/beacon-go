@@ -100,23 +100,23 @@ func ParseLoopStage(v string) (LoopStage, error) {
 func LoopSkillForStage(s LoopStage) string {
 	switch s {
 	case LoopGovernancePrecheck:
-		return "CLI:beacon-plan-start"
+		return "beacon-go-plan"
 	case LoopTruthRouting:
-		return "beacon-gen-truth"
+		return "beacon-go-truth"
 	case LoopReviewRouting:
-		return "beacon-pln-review"
+		return "beacon-go-plan"
 	case LoopStandardExecutionPrecheck:
 		return "CLI:beacon-status-standard-execution-precheck"
 	case LoopImplementRouting:
-		return "beacon-gen-implement"
+		return "beacon-go-implement"
 	case LoopQaRouting:
-		return "beacon-eval-qa"
+		return "beacon-go-verify"
 	case LoopQaDeepRouting:
-		return "beacon-eval-qa-deep"
+		return "beacon-go-verify"
 	case LoopDriftRouting:
-		return "beacon-gen-change"
+		return "beacon-go-change"
 	case LoopReleaseGate:
-		return "beacon-eval-release"
+		return "beacon-go-release"
 	case LoopErrorRecovery:
 		return "beacon-gov-debug"
 	default: // idle, done

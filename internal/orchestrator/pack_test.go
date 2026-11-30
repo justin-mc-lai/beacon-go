@@ -29,8 +29,8 @@ func TestEntryContractFields(t *testing.T) {
 			t.Fatalf("stage %+v lacks skills or loop stage", s)
 		}
 	}
-	if v.NextSkill != "beacon-plan" {
-		t.Fatalf("next skill = %q, want beacon-plan", v.NextSkill)
+	if v.NextSkill != "beacon-go-plan" {
+		t.Fatalf("next skill = %q, want beacon-go-plan", v.NextSkill)
 	}
 	if !v.VerifierRequired || !v.ReleaseRequiresHuman {
 		t.Fatalf("contract invariants = %+v, want verifier + human release required", v)
@@ -60,7 +60,7 @@ func TestResumePackAggregates(t *testing.T) {
 	if pack.Run.RunID != run.RunID || !pack.Run.Blocked {
 		t.Fatalf("pack run = %+v", pack.Run)
 	}
-	if pack.Resume.ResumeAction != core.ResumeLoadNextSkill || pack.Resume.NextSkill != "beacon-plan" {
+	if pack.Resume.ResumeAction != core.ResumeLoadNextSkill || pack.Resume.NextSkill != "beacon-go-plan" {
 		t.Fatalf("pack resume = %+v", pack.Resume)
 	}
 	if pack.LatestCheckpoint == nil || pack.LatestCheckpoint.State["next_action"] != "write the tests" {

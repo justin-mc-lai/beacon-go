@@ -33,12 +33,12 @@ func BuildStageOrder() []string {
 // ProgressiveSkills is the static per-stage skill table, ported from
 // product_goal_runtime.PROGRESSIVE_SKILLS.
 var ProgressiveSkills = map[string][]string{
-	StagePlan:      {"beacon-plan", "mode:pln-program", "mode:pln-program-auto", "mode:pln-program-interactive", "mode:pln-review", "mode:pln-friction", "mode:pln-brainstorm", "mode:pln-source"},
-	StageTruth:     {"beacon-truth", "mode:gen-truth", "mode:gen-truth-init", "mode:gen-change", "mode:gen-refreeze"},
-	StageImplement: {"beacon-implement", "mode:gen-implement"},
-	StageQA:        {"beacon-qa", "mode:eval-qa", "mode:eval-qa-deep", "mode:eval-real-project", "mode:eval-agent"},
-	StageRelease:   {"beacon-release", "mode:eval-release"},
-	"goal":         {"beacon-goal", "mode:loop-goal"},
+	StagePlan:      {"beacon-go-plan"},
+	StageTruth:     {"beacon-go-truth"},
+	StageImplement: {"beacon-go-implement"},
+	StageQA:        {"beacon-go-verify"},
+	StageRelease:   {"beacon-go-release"},
+	"goal":         {"beacon-go-goal"},
 }
 
 // LoopStageForProductStage maps a product stage to its loop-axis

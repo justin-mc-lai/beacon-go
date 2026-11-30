@@ -97,7 +97,7 @@ func TestLoopStagesAndSkills(t *testing.T) {
 	if got := len(AllLoopStages()); got != 12 {
 		t.Fatalf("loop stages = %d want 12", got)
 	}
-	if got := LoopSkillForStage(LoopTruthRouting); got != "beacon-gen-truth" {
+	if got := LoopSkillForStage(LoopTruthRouting); got != "beacon-go-truth" {
 		t.Errorf("truth skill = %q", got)
 	}
 	if got := LoopSkillForStage(LoopDone); got != "" {

@@ -201,7 +201,7 @@ func TestDriverRunOnceTurnBookkeeping(t *testing.T) {
 	if dv.Driver.TurnN != 1 || dv.State != DriverRequeue {
 		t.Errorf("after turn 1: %+v", dv.Driver)
 	}
-	if dv.Driver.NextPrompt == "" || !strings.Contains(dv.Driver.NextPrompt, "beacon-truth") {
+	if dv.Driver.NextPrompt == "" || !strings.Contains(dv.Driver.NextPrompt, "beacon-go-truth") {
 		t.Errorf("next prompt digest = %q", dv.Driver.NextPrompt)
 	}
 	ckpt, err := env.st.Runs().LatestCheckpoint(run.RunID)

@@ -92,6 +92,18 @@ func harnessShortFromSkillID(skillID string) string {
 	if skillID == "beacon-loop-goal" {
 		return "gov"
 	}
+	if core, ok := strings.CutPrefix(skillID, "beacon-go-"); ok {
+		switch core {
+		case "plan", "truth", "change":
+			return "pln"
+		case "implement":
+			return "gen"
+		case "verify", "release":
+			return "eval"
+		case "goal":
+			return "gov"
+		}
+	}
 	parts := strings.Split(skillID, "-")
 	if len(parts) < 3 || parts[0] != "beacon" {
 		return ""
@@ -111,7 +123,7 @@ func boolPtr(b bool) *bool { return &b }
 func BuildAgentCatalog() AgentCatalog {
 	embedded := map[string]bool{}
 	for _, id := range skills.IDs() {
-		embedded["beacon-"+id] = true
+		embedded[skills.InstallDirName(id)] = true
 	}
 	var entries []AgentCatalogEntry
 	// Skill entries: every distinct skill name the loop axis

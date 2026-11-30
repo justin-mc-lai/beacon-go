@@ -97,7 +97,7 @@ func TestCreateRunStageOrder(t *testing.T) {
 			t.Errorf("stage[%d] = %s want %s", i, v.StagePlan[i].Stage, s)
 		}
 	}
-	if v.StagePlan[0].Status != "active" || v.StagePlan[0].Skills[0] != "beacon-plan" {
+	if v.StagePlan[0].Status != "active" || v.StagePlan[0].Skills[0] != "beacon-go-plan" {
 		t.Errorf("first stage = %+v", v.StagePlan[0])
 	}
 }
@@ -349,7 +349,7 @@ func TestCheckpointResumeAndInterrupt(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if rv.CurrentStage != StagePlan || rv.ResumeAction != core.ResumeLoadNextSkill || rv.NextSkill != "beacon-plan" {
+	if rv.CurrentStage != StagePlan || rv.ResumeAction != core.ResumeLoadNextSkill || rv.NextSkill != "beacon-go-plan" {
 		t.Errorf("resume = %+v", rv)
 	}
 	// Interrupt: next resume replays the substep, once.

@@ -192,7 +192,7 @@ func EvaluateStageExit(in ExitInput) ExitVerdict {
 		for _, gt := range []string{"plan_to_truth", "truth_readiness"} {
 			if g, ok := gateFactOf(in, gt); ok && g.Verdict == "blocked" {
 				v := blockedVerdict(firstCode(g.ReasonCodes, ReasonStageExitPlanIncompl),
-					core.ResumeLoadNextSkill, "beacon-gen-truth")
+					core.ResumeLoadNextSkill, "beacon-go-truth")
 				v.Derived, v.FormalVerdict = false, g.Verdict
 				v.FormalSource = g.Source
 				return v
@@ -207,7 +207,7 @@ func EvaluateStageExit(in ExitInput) ExitVerdict {
 			// Shared determination step 1: an unrefrozen change
 			// means the frozen text is under authorised edit —
 			// the truth stage cannot be left until the refreeze.
-			v := blockedVerdict(core.ReasonTruthChangePending, core.ResumeAwaitFreezeAck, "beacon-gen-truth")
+			v := blockedVerdict(core.ReasonTruthChangePending, core.ResumeAwaitFreezeAck, "beacon-go-truth")
 			setFormal(&v, in, "truth_freeze")
 			v.FrozenSource = FrozenSourceChangePending
 			return v
@@ -218,7 +218,7 @@ func EvaluateStageExit(in ExitInput) ExitVerdict {
 			// canonical branch before the truth stage may be left.
 			// Non-git projects never set this field (P4b caliber:
 			// frontmatter is the authority there).
-			v := blockedVerdict(core.ReasonCanonicalRefreezeNotCommitted, core.ResumeAwaitFreezeAck, "beacon-gen-truth")
+			v := blockedVerdict(core.ReasonCanonicalRefreezeNotCommitted, core.ResumeAwaitFreezeAck, "beacon-go-truth")
 			setFormal(&v, in, "truth_freeze")
 			v.FrozenSource = in.FrozenSource
 			return v
@@ -235,27 +235,27 @@ func EvaluateStageExit(in ExitInput) ExitVerdict {
 			return v
 		}
 		if !in.TruthPackagePresent {
-			v := blockedVerdict(ReasonStageExitTruthMissing, core.ResumeLoadNextSkill, "beacon-gen-truth")
+			v := blockedVerdict(ReasonStageExitTruthMissing, core.ResumeLoadNextSkill, "beacon-go-truth")
 			v.FrozenSource = in.FrozenSource
 			return v
 		}
 		if in.TruthDraftPresent {
-			v := blockedVerdict(ReasonStageExitTruthNotFroz, core.ResumeAwaitFreezeAck, "beacon-gen-truth")
+			v := blockedVerdict(ReasonStageExitTruthNotFroz, core.ResumeAwaitFreezeAck, "beacon-go-truth")
 			v.FrozenSource = in.FrozenSource
 			return v
 		}
-		v := blockedVerdict(ReasonFreezeAckRequired, core.ResumeAwaitFreezeAck, "beacon-gen-truth")
+		v := blockedVerdict(ReasonFreezeAckRequired, core.ResumeAwaitFreezeAck, "beacon-go-truth")
 		v.FrozenSource = in.FrozenSource
 		return v
 	case StageImplement:
 		if g, ok := in.LatestGates["implement_admission"]; ok && g.Verdict == "blocked" {
 			v := blockedVerdict(firstCode(g.ReasonCodes, ReasonStageExitImplementBlk),
-				core.ResumeLoadNextSkill, "beacon-implement")
+				core.ResumeLoadNextSkill, "beacon-go-implement")
 			v.Derived, v.FormalVerdict = false, g.Verdict
 			return v
 		}
 		if in.LifecycleStage == string(core.StageImplement) && in.LifecycleStatus == string(core.StatusBlocked) {
-			return blockedVerdict(ReasonStageExitImplementBlk, core.ResumeLoadNextSkill, "beacon-implement")
+			return blockedVerdict(ReasonStageExitImplementBlk, core.ResumeLoadNextSkill, "beacon-go-implement")
 		}
 		return passVerdict()
 	case StageQA:
@@ -269,12 +269,12 @@ func EvaluateStageExit(in ExitInput) ExitVerdict {
 				return v
 			}
 			v := blockedVerdict(firstCode([]string{in.QAReason}, firstCode(g.ReasonCodes, ReasonStageExitQAEvidence)),
-				core.ResumeLoadNextSkill, "beacon-qa")
+				core.ResumeLoadNextSkill, "beacon-go-verify")
 			v.Derived, v.FormalVerdict = false, g.Verdict
 			v.FormalSource = g.Source
 			return v
 		}
-		return blockedVerdict(ReasonStageExitQAEvidence, core.ResumeLoadNextSkill, "beacon-qa")
+		return blockedVerdict(ReasonStageExitQAEvidence, core.ResumeLoadNextSkill, "beacon-go-verify")
 	case StageRelease:
 		// FORMAL-FIRST (P3a) with the human-completion reservation:
 		// a formal release verdict is read and surfaced, but tick
@@ -284,19 +284,19 @@ func EvaluateStageExit(in ExitInput) ExitVerdict {
 		// instead of the derived human-confirmation block.
 		if g, ok := gateFactOf(in, "release"); ok {
 			if g.Verdict == "pass" {
-				v := blockedVerdict(core.ReasonReleaseAwaitingComplete, core.ResumeAwaitHumanRelease, "beacon-release")
+				v := blockedVerdict(core.ReasonReleaseAwaitingComplete, core.ResumeAwaitHumanRelease, "beacon-go-release")
 				v.Derived, v.FormalVerdict = false, g.Verdict
 				v.FormalSource = g.Source
 				return v
 			}
 			v := blockedVerdict(firstCode(g.ReasonCodes, core.ReasonReleaseRequiresHuman),
-				core.ResumeAwaitHumanRelease, "beacon-release")
+				core.ResumeAwaitHumanRelease, "beacon-go-release")
 			v.Derived, v.FormalVerdict = false, g.Verdict
 			v.FormalSource = g.Source
 			return v
 		}
 		// Source-exact: release never auto-exits on tick.
-		return blockedVerdict(core.ReasonReleaseRequiresHuman, core.ResumeAwaitHumanRelease, "beacon-release")
+		return blockedVerdict(core.ReasonReleaseRequiresHuman, core.ResumeAwaitHumanRelease, "beacon-go-release")
 	default:
 		// Unknown stage: no gate covers it, so there is nothing to
 		// evaluate. Fail closed and name the real defect — the run may

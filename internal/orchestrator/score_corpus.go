@@ -68,11 +68,11 @@ type ScoreCorpus struct {
 func embeddedCorpus() ScoreCorpus {
 	return ScoreCorpus{
 		Schema:   ScoreCorpusSchema,
-		Version:  "v1",
+		Version:  "v2",
 		Baseline: []string{"with_skill", "no_skill"},
 		PublicSkills: []string{
-			"beacon-goal", "beacon-plan", "beacon-truth", "beacon-change",
-			"beacon-implement", "beacon-qa", "beacon-release",
+			"beacon-go-goal", "beacon-go-plan", "beacon-go-truth", "beacon-go-change",
+			"beacon-go-implement", "beacon-go-verify", "beacon-go-release",
 		},
 		Rubric: []string{
 			"route_stability", "boundary_preservation", "source_anchor_sufficiency",
