@@ -13,14 +13,14 @@ func TestDeprecatedLeafNotVerifiedOrActive(t *testing.T) {
 	if err := WriteIndex(dir, idx); err != nil {
 		t.Fatal(err)
 	}
-	rep, err := RollupVerified(nil, dir, "dead")
+	rep, err := RollupVerified(nil, "", dir, "dead")
 	if err != nil || rep.Verified || rep.Status != string(StatusDeprecated) {
 		t.Fatalf("tombstone certified: %+v %v", rep, err)
 	}
-	if _, err := RollupVerified(nil, dir, "f"); err == nil {
+	if _, err := RollupVerified(nil, "", dir, "f"); err == nil {
 		t.Fatal("zero active children certified parent")
 	}
-	if err := ValidateFeatureDelivery(nil, dir, "f"); err != nil {
+	if err := ValidateFeatureDelivery(nil, "", dir, "f"); err != nil {
 		t.Fatal(err)
 	}
 }

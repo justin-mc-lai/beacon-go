@@ -5,7 +5,6 @@ import (
 	"encoding/hex"
 	"fmt"
 	"os"
-	"path/filepath"
 	"strings"
 	"time"
 
@@ -31,7 +30,7 @@ type VerifyReport struct {
 
 // MarkVerified turns an implemented leaf into verified after its
 // evidence artifact was registered under the node scope.
-func MarkVerified(st *store.Store, dir, nodeID, artifactID, contentHash, by string) (VerifyReport, error) {
+func MarkVerified(st *store.Store, projectRoot, dir, nodeID, artifactID, contentHash, by string) (VerifyReport, error) {
 	idx, err := ReadIndex(dir)
 	if err != nil {
 		return VerifyReport{}, err
@@ -52,7 +51,7 @@ func MarkVerified(st *store.Store, dir, nodeID, artifactID, contentHash, by stri
 	if err != nil {
 		return VerifyReport{}, err
 	}
-	if err := validateRegisteredDelivery(st, dir, n, artifactID, contentHash); err != nil {
+	if err := validateRegisteredDelivery(st, projectRoot, dir, n, artifactID, contentHash); err != nil {
 		return VerifyReport{}, err
 	}
 	if err := ValidateVerifier(n, by); err != nil {
@@ -92,7 +91,7 @@ func ValidateVerifier(n Node, by string) error {
 	return nil
 }
 
-func validateRegisteredDelivery(st *store.Store, dir string, n Node, artifactID, hash string) error {
+func validateRegisteredDelivery(st *store.Store, projectRoot, dir string, n Node, artifactID, hash string) error {
 	arts, err := st.Artifacts().ListByScope("node", n.ID)
 	if err != nil {
 		return err
@@ -109,25 +108,24 @@ func validateRegisteredDelivery(st *store.Store, dir string, n Node, artifactID,
 		if hash == "" || hash != art.ContentHash || hash != hex.EncodeToString(sum[:]) {
 			return deliveryError(ReasonEvidenceHashMismatch, n.ID)
 		}
-		root := filepath.Dir(filepath.Dir(filepath.Dir(filepath.Dir(dir))))
-		if _, err = ValidateEvidenceFile(root, n.ID, n, art.AbsPath); err != nil {
+		if _, err = ValidateEvidenceFile(projectRoot, n.ID, n, art.AbsPath); err != nil {
 			return err
 		}
-		return ValidateCaptureDelivery(st, root, n, art.AbsPath)
+		return ValidateCaptureDelivery(st, projectRoot, n, art.AbsPath)
 	}
 	return deliveryError(ReasonEvidenceArtifactNotFound, n.ID)
 }
 
 // ValidateVerifiedDelivery rechecks persisted claims before rollup or delivery.
-func ValidateVerifiedDelivery(st *store.Store, dir string, n Node) error {
+func ValidateVerifiedDelivery(st *store.Store, projectRoot, dir string, n Node) error {
 	if n.VerificationEvidence == nil {
 		return deliveryError("delivery_receipt_missing", n.ID)
 	}
-	return validateRegisteredDelivery(st, dir, n, n.VerificationEvidence.ArtifactID, n.VerificationEvidence.ContentHash)
+	return validateRegisteredDelivery(st, projectRoot, dir, n, n.VerificationEvidence.ArtifactID, n.VerificationEvidence.ContentHash)
 }
 
 // ValidateFeatureDelivery validates the explicit feature scope, never latest.
-func ValidateFeatureDelivery(st *store.Store, dir, slug string) error {
+func ValidateFeatureDelivery(st *store.Store, projectRoot, dir, slug string) error {
 	idx, err := ReadIndex(dir)
 	if err != nil {
 		return err
@@ -153,7 +151,7 @@ func ValidateFeatureDelivery(st *store.Store, dir, slug string) error {
 				if err != nil {
 					return err
 				}
-				if err := ValidateVerifiedDelivery(st, dir, n); err != nil {
+				if err := ValidateVerifiedDelivery(st, projectRoot, dir, n); err != nil {
 					return err
 				}
 			} else if err := walk(entry.ID); err != nil {
@@ -167,7 +165,7 @@ func ValidateFeatureDelivery(st *store.Store, dir, slug string) error {
 
 // RollupVerified marks a parent verified only when every child already
 // is; it walks post-order so one call can close a whole branch.
-func RollupVerified(st *store.Store, dir, nodeID string) (VerifyReport, error) {
+func RollupVerified(st *store.Store, projectRoot, dir, nodeID string) (VerifyReport, error) {
 	idx, err := ReadIndex(dir)
 	if err != nil {
 		return VerifyReport{}, err
@@ -198,7 +196,7 @@ func RollupVerified(st *store.Store, dir, nodeID string) (VerifyReport, error) {
 				if err != nil {
 					return err
 				}
-				return ValidateVerifiedDelivery(st, dir, n)
+				return ValidateVerifiedDelivery(st, projectRoot, dir, n)
 			}
 			return nil
 		}

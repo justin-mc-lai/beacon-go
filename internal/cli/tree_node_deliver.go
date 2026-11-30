@@ -19,14 +19,14 @@ func newTruthNodeDeliverCmd() *cobra.Command {
 				return err
 			}
 			defer st.Close()
-			dir, _, _, err := resolveTree(st, project, version)
+			dir, projRoot, _, err := resolveTree(st, project, version)
 			if err != nil {
 				return err
 			}
 			if nodeID == "" || by == "" {
 				return fail("tree_delivery_missing", "truth node deliver", "--node and --by are required")
 			}
-			n, err := intenttree.MarkDelivered(st, dir, nodeID, by)
+			n, err := intenttree.MarkDelivered(st, projRoot, dir, nodeID, by)
 			if err != nil {
 				return err
 			}

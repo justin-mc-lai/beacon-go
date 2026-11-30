@@ -71,7 +71,7 @@ func (e *Engine) treeStageFacts(run store.Run, stage string, stable bool) (bool,
 		}
 		// Stable delivery covers the declared current scope, not future root work.
 		if stage == StageQA || stage == StageRelease {
-			if err := e.validateWorkflowDelivery(dir, scoped, bodies); err != nil {
+			if err := e.validateWorkflowDelivery(fc.Project.RootPath, dir, scoped, bodies); err != nil {
 				return false, "delivery_evidence_invalid", nil
 			}
 			if err := e.validateDeliveryTasks(run); err != nil {
@@ -133,5 +133,5 @@ func (e *Engine) validateTreeDelivery(fc store.FeatureContext) error {
 	if !intenttree.HasIndex(dir) {
 		return nil
 	}
-	return intenttree.ValidateFeatureDelivery(e.store, dir, fc.Feature.Slug)
+	return intenttree.ValidateFeatureDelivery(e.store, fc.Project.RootPath, dir, fc.Feature.Slug)
 }

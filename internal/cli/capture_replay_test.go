@@ -114,11 +114,11 @@ func TestCaptureHistoricalVerifiedRejectsCommitDrift(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := intenttree.ValidateVerifiedDelivery(st, dir, n); err != nil {
+	if err := intenttree.ValidateVerifiedDelivery(st, proj, dir, n); err != nil {
 		t.Fatal(err)
 	}
 	git("-c", "user.name=fixture", "-c", "user.email=fixture@example.test", "commit", "--allow-empty", "-m", "commit drift")
-	if err := intenttree.ValidateVerifiedDelivery(st, dir, n); err == nil || !strings.Contains(err.Error(), "delivery_capture_stale") {
+	if err := intenttree.ValidateVerifiedDelivery(st, proj, dir, n); err == nil || !strings.Contains(err.Error(), "delivery_capture_stale") {
 		t.Fatalf("empty commit drift accepted: %v", err)
 	}
 }

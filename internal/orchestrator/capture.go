@@ -188,7 +188,10 @@ func (e *Engine) CaptureTest(ctx context.Context, req CaptureRequest) (CaptureRe
 	if err != nil {
 		return res, err
 	}
-	if filepath.Dir(filepath.Dir(filepath.Dir(filepath.Dir(tree)))) != root {
+	// The canonical tree may live under a custom docs root, so its depth is
+	// not fixed. Require a "tree" directory contained in the project root
+	// instead of assuming docs/beacon/<version>/tree.
+	if filepath.Base(tree) != "tree" || (tree != root && !strings.HasPrefix(tree, root+string(os.PathSeparator))) {
 		return res, captureError("capture_scope_invalid", "tree does not belong to project")
 	}
 	req.By = strings.TrimSpace(req.By)

@@ -35,7 +35,7 @@ func TestCaptureRejectsHandwrittenDelivery(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, err = intenttree.MarkVerified(st, filepath.Join(proj, "docs/beacon/v0.1.0/tree"), "t1", reg.Artifact.ID, reg.Artifact.ContentHash, "qa")
+	_, err = intenttree.MarkVerified(st, proj, filepath.Join(proj, "docs/beacon/v0.1.0/tree"), "t1", reg.Artifact.ID, reg.Artifact.ContentHash, "qa")
 	if err == nil || !strings.Contains(err.Error(), "delivery_capture_required") {
 		t.Fatalf("direct service bypass: %v", err)
 	}

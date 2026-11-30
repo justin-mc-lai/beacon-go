@@ -5,10 +5,10 @@ import (
 	"beacon-go/internal/store"
 )
 
-func (e *Engine) validateWorkflowDelivery(dir string, scoped map[string]bool, bodies map[string]intenttree.Node) error {
+func (e *Engine) validateWorkflowDelivery(projectRoot, dir string, scoped map[string]bool, bodies map[string]intenttree.Node) error {
 	for id := range scoped {
 		if bodies[id].Kind == intenttree.KindTouchpoint && !workflowDeprecated(id, bodies) {
-			if err := intenttree.ValidateVerifiedDelivery(e.store, dir, bodies[id]); err != nil {
+			if err := intenttree.ValidateVerifiedDelivery(e.store, projectRoot, dir, bodies[id]); err != nil {
 				return err
 			}
 		}

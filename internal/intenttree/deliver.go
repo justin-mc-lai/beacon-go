@@ -11,7 +11,7 @@ import (
 // MarkDelivered promotes a verified node to the terminal delivered state.
 // Delivery is an explicit human/host act; it is never inferred from a
 // passing test or from an implementation report.
-func MarkDelivered(st *store.Store, dir, nodeID, by string) (Node, error) {
+func MarkDelivered(st *store.Store, projectRoot, dir, nodeID, by string) (Node, error) {
 	if strings.TrimSpace(by) == "" {
 		return Node{}, core.NewError(ReasonInvalidIndex, "intenttree.MarkDelivered", "--by is required")
 	}
@@ -45,7 +45,7 @@ func MarkDelivered(st *store.Store, dir, nodeID, by string) (Node, error) {
 	var validate func(Node) error
 	validate = func(current Node) error {
 		if current.Kind == KindTouchpoint {
-			return ValidateVerifiedDelivery(st, dir, current)
+			return ValidateVerifiedDelivery(st, projectRoot, dir, current)
 		}
 		for _, child := range idx.Nodes {
 			if child.ParentID != current.ID {

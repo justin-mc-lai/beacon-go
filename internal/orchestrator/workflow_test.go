@@ -159,13 +159,13 @@ func TestStableWorkflowDeliveryChecksOtherFeatureEvidence(t *testing.T) {
 		"other":      {ID: "other", Kind: intenttree.KindFeature, Status: intenttree.StatusVerified},
 		"other-leaf": {ID: "other-leaf", ParentID: "other", Kind: intenttree.KindTouchpoint, Status: intenttree.StatusVerified},
 	}
-	if err := env.eng.validateWorkflowDelivery(env.root, map[string]bool{"other": true, "other-leaf": true}, bodies); err == nil {
+	if err := env.eng.validateWorkflowDelivery(env.root, env.root, map[string]bool{"other": true, "other-leaf": true}, bodies); err == nil {
 		t.Fatal("other feature's evidence was skipped")
 	}
 	n := bodies["other"]
 	n.Status = intenttree.StatusDeprecated
 	bodies["other"] = n
-	if err := env.eng.validateWorkflowDelivery(env.root, map[string]bool{"other": true, "other-leaf": true}, bodies); err != nil {
+	if err := env.eng.validateWorkflowDelivery(env.root, env.root, map[string]bool{"other": true, "other-leaf": true}, bodies); err != nil {
 		t.Fatalf("deprecated subtree required delivery evidence: %v", err)
 	}
 }

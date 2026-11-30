@@ -345,7 +345,7 @@ func newVerifyLeafCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			rep, err := intenttree.MarkVerified(st, dir, nodeID, reg.Artifact.ID, reg.Artifact.ContentHash, by)
+			rep, err := intenttree.MarkVerified(st, projRoot, dir, nodeID, reg.Artifact.ID, reg.Artifact.ContentHash, by)
 			if err != nil {
 				return err
 			}
@@ -380,14 +380,14 @@ func newVerifyRollupCmd() *cobra.Command {
 				return err
 			}
 			defer st.Close()
-			dir, _, _, err := resolveTree(st, project, version)
+			dir, projRoot, _, err := resolveTree(st, project, version)
 			if err != nil {
 				return err
 			}
 			if nodeID == "" {
 				return fail("tree_node_required", "verify rollup", "--node is required")
 			}
-			rep, err := intenttree.RollupVerified(st, dir, nodeID)
+			rep, err := intenttree.RollupVerified(st, projRoot, dir, nodeID)
 			if err != nil {
 				return err
 			}
