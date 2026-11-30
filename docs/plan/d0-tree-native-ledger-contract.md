@@ -212,3 +212,21 @@ internal/orchestrator/tree_stage.go
 - [ ] §10 六个开放问题的最终选择
 
 未勾选项不得在 T3 中默认为“已批准”。
+
+## 14. 实现状态（截至本更新）
+
+以下合同已落地并有测试；仍是 0.x 演进，未改变七能力与 intent-tree 唯一权威：
+
+| 领域 | 已实现 | 关键位置 |
+| --- | --- | --- |
+| 账本 schema | v4 增 `run_bindings`；v5 允许未绑定 tree run + tree gate 列；v6 增不可变 `release_approvals`（加性，v5→v6 只建表） | `internal/store/schema.go`、`migrate_runs_tree.go` |
+| 运行模型 | 未绑定调查 run 创建；绑定 generation 安装/接续（单事务插入+投影+事件）；`runtime_revision` CAS | `internal/orchestrator/tree_investigation.go`、`store/dao_bindings.go`、`store/tree_run_state.go` |
+| 阶段机 | 事件驱动 `plan→truth→implement→verify→release`；进入 implement 需绑定；进入 verify/release 需对应 tree gate pass；release 完成 pending | `internal/orchestrator/tree_lifecycle.go` |
+| 门禁 | `EvaluateTreeGate` 重放完整 `ValidateVerifiedDelivery`（Red/Green + 独立 review）；`RecordTreeGate`/`RecordReleaseApproval`/`CompleteTreeRun`；`goal gate record-tree/status-tree/evaluate-tree`、`goal approve-release`、`goal complete` 接 tree | 同上 + `internal/cli/goal_tree_gate.go` |
+| 生产接手 | `adoption` 追加式 sidecar；`truth adopt`/`truth adoption`；门禁仅在合同指纹未变时按 baseline_accepted 消费，变更即失效 | `internal/intenttree/adoption.go`、`internal/cli/truth_adoption.go` |
+| 架构 | 支持模型（实体/关系/映射、状态、哈希、校验）+ HTML 视图 + 需求下钻 | `internal/architecture/*`、`internal/cli/truth_architecture.go` |
+| 工作台 | 同一 `tree serve`：`/` 树、`/architecture` 架构、切换链接、节点下钻、复制节点引用 `<version>#<nodeID>` | `internal/cli/tree_binding.go`、`internal/intenttree/render_html.go` |
+| 初始化 | `plan initialize` 可恢复编排（intake/architecture/adoption/manifest；候选树始终 host 产） | `internal/orchestrator/initialize.go`、`internal/cli/plan_initialize.go` |
+| 旧包写保护 | canonical 树存在时拒绝旧 feature-package 写入，覆盖剩余 truth 命令 | `internal/cli/legacy_guard.go` |
+
+仍未实现（显式）：`current_regression_passed`（合同未变但受影响依赖的当前回归证据）与未知依赖保守回归；发布门（tag/Release）执行；跨机 portable 证据重建；宿主侧候选树/coverage 的完整 skill 自动化（下一步）。

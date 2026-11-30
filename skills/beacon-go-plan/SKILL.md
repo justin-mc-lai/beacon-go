@@ -85,6 +85,26 @@ without asking the user to write requirements or reconfirm a readable source pat
 prerequisite for plan. Code proves current implementation; canonical intent-tree JSON
 is the requirement authority after user review and truth freeze.
 
+## One-shot initialization (brownfield first run)
+
+When the user asks to initialize a project once and then evolve by node, run the
+kernel orchestration and reconstruct the candidate tree yourself:
+
+1. `beacon plan initialize --project <root> --version <v> --feature <slug> --target <source> [--architecture-file <json>] [--adopt --by <human>]`.
+   It writes `.beacon/init/<slug>/manifest.json` plus code2truth support evidence.
+2. Reconstruct behaviour from source/callers/tests and produce the candidate
+   `intent -> module -> feature -> touchpoint` tree with ACs, source refs and an
+   executable verification scope, a `coverage_manifest`, and an architecture
+   model. The kernel never fabricates the tree; `candidate_tree` stays pending.
+3. Write the architecture (`beacon truth architecture set/render`), materialize
+   drafts (`plan expand`/`plan apply`), and record production baseline
+   (`beacon truth adopt`) only after the tree exists and the user confirms.
+4. Hand off to beacon-go-truth for HTML review, user approval and freeze.
+   Adoption is a production fact, never `verified`, and does not authorise a
+   release.
+
+Read `references/initialize.md` completely before the first initialization command.
+
 ## Tree delivery contract
 
 For project intake, module decomposition or requirement-tree generation, read
