@@ -84,7 +84,7 @@ func TestReviewDecisionDriftRouting(t *testing.T) {
 	env := newTestEnv(t, "active")
 	run := env.createRun(t)
 	rec, _, err := env.eng.RecordReviewDecision(run.RunID,
-		reviewPacket("beacon-gen-change", false, core.ReviewFinding{Severity: "P1", Message: "drift"}), "test")
+		reviewPacket(core.RouteChange, false, core.ReviewFinding{Severity: "P1", Message: "drift"}), "test")
 	if err != nil {
 		t.Fatal(err)
 	}

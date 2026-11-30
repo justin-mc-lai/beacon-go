@@ -9,7 +9,7 @@
 // the r2b report. The verdict is written back through the H5
 // review-decision channel (recordReviewDecisionOn): critical
 // findings arrive as P0 (drift findings recommend the
-// beacon-gen-change route), warnings as P2 advisories — so a
+// beacon-go-change route), warnings as P2 advisories — so a
 // review here has the same consequences as a planner review.
 package orchestrator
 
@@ -300,7 +300,7 @@ func (e *Engine) writeBackReview(fc store.FeatureContext, f reviewFacts, kind st
 			Severity: sev, ReasonCode: is.Code, Message: is.Detail, Source: "review_" + kind,
 		})
 		if is.Code == core.ReasonReviewSpecDrift {
-			route = "beacon-gen-change"
+			route = core.RouteChange
 		}
 	}
 	count := len(findings)

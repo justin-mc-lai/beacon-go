@@ -32,6 +32,18 @@ import "strings"
 // (verbatim from the source).
 const PlannerReviewDecisionKey = "planner_review_user_decision"
 
+// Canonical review-route tokens name the skill a review decision routes to.
+// They are the installed beacon-go-<id> skill names, so a routed decision
+// points at a skill a host can actually load.
+const (
+	RouteTruth     = "beacon-go-truth"
+	RouteChange    = "beacon-go-change"
+	RoutePlan      = "beacon-go-plan"
+	RouteImplement = "beacon-go-implement"
+	RouteVerify    = "beacon-go-verify"
+	RouteRelease   = "beacon-go-release"
+)
+
 // Review route vocabularies (loop_goal_state.py module constants,
 // verbatim).
 var (
@@ -39,14 +51,20 @@ var (
 	// (R6: standalone P1 is advisory continue).
 	BlockingReviewSeverities = map[string]bool{"P0": true}
 	// DriftReviewRoutes route to drift_routing (truth change flow).
+	// RouteTruth/RouteChange are canonical; the beacon-gen-* spellings
+	// are deprecated v1 aliases kept only so an older reviewer packet
+	// still routes to drift instead of falling through to unhandled.
 	DriftReviewRoutes = map[string]bool{
+		RouteTruth: true, RouteChange: true,
 		"beacon-gen-truth": true, "beacon-gen-change": true, "beacon-gen-refreeze": true,
 	}
 	// ImplementReadyReviewRoutes may continue to
-	// standard_execution_precheck.
+	// standard_execution_precheck. Canonical tokens first; v1 aliases
+	// remain for back-compat with older packets.
 	ImplementReadyReviewRoutes = map[string]bool{
-		"": true, "continue_delivery": true, "beacon-gen-implement": true,
-		"beacon-pln-friction": true, "beacon-eval-qa": true,
+		"": true, "continue_delivery": true,
+		RouteImplement: true, RoutePlan: true, RouteVerify: true,
+		"beacon-gen-implement": true, "beacon-pln-friction": true, "beacon-eval-qa": true,
 	}
 	// AdvisoryContinueSeverities record a continue audit when the
 	// route is implement-ready.

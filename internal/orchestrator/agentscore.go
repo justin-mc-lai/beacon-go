@@ -175,9 +175,9 @@ func BuildAgentCatalog() AgentCatalog {
 	// Boundary-negative entries, verbatim from
 	// _boundary_negative_catalog_entries.
 	for _, row := range []struct{ id, harness, command string }{
-		{"boundary.planner.truth-write", "pln", "beacon-pln-review"},
-		{"boundary.generator.self-certification", "gen", "beacon-gen-implement"},
-		{"boundary.evaluator.implementation-repair", "eval", "beacon-eval-qa"},
+		{"boundary.planner.truth-write", "pln", core.RoutePlan},
+		{"boundary.generator.self-certification", "gen", core.RouteImplement},
+		{"boundary.evaluator.implementation-repair", "eval", core.RouteVerify},
 		{"boundary.governor.release-verdict", "gov", "beacon-gov-status"},
 	} {
 		entries = append(entries, AgentCatalogEntry{

@@ -23,10 +23,17 @@ func TestRouteReviewDecisionBranches(t *testing.T) {
 	}
 	// Drift route wins over the P0 check (the source's order).
 	res = RouteReviewDecision(ReviewRouteInput{
+		Packet: pkt(RouteChange, ReviewFinding{Severity: "P0"}), AutoDecide: true,
+	})
+	if res.NextStage != LoopDriftRouting || res.ReasonCode != "planner_review_route_beacon_go_change" {
+		t.Errorf("drift: %+v", res)
+	}
+	// Deprecated v1 alias still routes to drift (older reviewer packets).
+	res = RouteReviewDecision(ReviewRouteInput{
 		Packet: pkt("beacon-gen-change", ReviewFinding{Severity: "P0"}), AutoDecide: true,
 	})
 	if res.NextStage != LoopDriftRouting || res.ReasonCode != "planner_review_route_beacon_gen_change" {
-		t.Errorf("drift: %+v", res)
+		t.Errorf("legacy drift alias: %+v", res)
 	}
 	// User decision required + cache miss -> wait for the human.
 	p := pkt("", ReviewFinding{Severity: "P2"})

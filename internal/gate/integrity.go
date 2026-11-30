@@ -26,7 +26,7 @@ const (
 
 // DefaultRepairRoute is where a blocked integrity verdict sends the
 // author (v1 TIG's _DEFAULT_REPAIR_ROUTE).
-const DefaultRepairRoute = "beacon-gen-truth"
+const DefaultRepairRoute = core.RouteTruth
 
 // PackageFile is one package member's content (Present=false when
 // the file does not exist on disk).
@@ -583,7 +583,7 @@ func CheckIntegrity(in IntegrityInput, mode string) IntegrityReport {
 			if deferralRe.MatchString(line) {
 				add(Finding{Kind: "deferral_pending", ReasonCode: core.ReasonIntegrityDeferralPending,
 					File: in.Pkg.Truth.Path, Line: i + 1, Detail: strings.TrimSpace(line),
-					RepairRoute: "beacon-gen-change"})
+					RepairRoute: core.RouteChange})
 			}
 		}
 	}
