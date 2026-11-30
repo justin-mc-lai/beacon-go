@@ -12,19 +12,19 @@ import (
 
 // DeprecateDraft is the single draft->deprecated writer. Nonempty parents
 // require explicit child disposition first; deprecation never silently cascades.
-func DeprecateDraft(st *store.Store, dir, versionID, id, summary, by, base string) (ChangeRecord, error) {
+func DeprecateDraft(st *store.Store, projectRoot, dir, versionID, id, summary, by, base string) (ChangeRecord, error) {
 	bad := func(detail string) (ChangeRecord, error) {
 		return ChangeRecord{}, core.NewError("tree_deprecate_invalid", "intenttree.DeprecateDraft", detail)
 	}
 	if strings.TrimSpace(summary) == "" || strings.TrimSpace(by) == "" || strings.TrimSpace(base) == "" {
 		return bad("summary, by and base fingerprint required")
 	}
-	unlock, err := lockTreeChange(dir)
+	unlock, err := lockTreeChange(projectRoot)
 	if err != nil {
 		return ChangeRecord{}, err
 	}
 	defer unlock()
-	if err := recoverTreeChange(dir, st); err != nil {
+	if err := recoverTreeChange(projectRoot, dir, st); err != nil {
 		return ChangeRecord{}, err
 	}
 	idx, n, err := readMutationNode(dir, id)
@@ -89,7 +89,7 @@ func DeprecateDraft(st *store.Store, dir, versionID, id, summary, by, base strin
 	if err != nil {
 		return ChangeRecord{}, err
 	}
-	if err := persistMutation(st, dir, idx, n, map[string][]byte{path: append(raw, '\n')}, ""); err != nil {
+	if err := persistMutation(st, projectRoot, dir, idx, n, map[string][]byte{path: append(raw, '\n')}, ""); err != nil {
 		return ChangeRecord{}, err
 	}
 	return rec, nil

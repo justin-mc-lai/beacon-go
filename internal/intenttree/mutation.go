@@ -10,13 +10,13 @@ import (
 	"beacon-go/internal/store"
 )
 
-func loadMutationNode(st *store.Store, dir, nodeID string) (Index, Node, error) {
-	unlock, err := lockTreeChange(dir)
+func loadMutationNode(st *store.Store, projectRoot, dir, nodeID string) (Index, Node, error) {
+	unlock, err := lockTreeChange(projectRoot)
 	if err != nil {
 		return Index{}, Node{}, err
 	}
 	defer unlock()
-	if err := recoverTreeChange(dir, st); err != nil {
+	if err := recoverTreeChange(projectRoot, dir, st); err != nil {
 		return Index{}, Node{}, err
 	}
 	return readMutationNode(dir, nodeID)
@@ -47,7 +47,7 @@ func readMutationNode(dir, nodeID string) (Index, Node, error) {
 	return idx, node, nil
 }
 
-func persistMutation(st *store.Store, dir string, idx Index, node Node, files map[string][]byte, snapshotID string) (resultErr error) {
+func persistMutation(st *store.Store, projectRoot, dir string, idx Index, node Node, files map[string][]byte, snapshotID string) (resultErr error) {
 	cached, err := st.Tree().GetTreeNode(node.ID)
 	if err != nil {
 		return err
@@ -66,13 +66,13 @@ func persistMutation(st *store.Store, dir string, idx Index, node Node, files ma
 			return core.NewError(ReasonStateConflict, "intenttree.persistMutation", "snapshot already exists")
 		}
 	}
-	if err := writeMutationJournal(dir, paths, []store.TreeNode{cached}, removeDirs); err != nil {
+	if err := writeMutationJournal(projectRoot, dir, paths, []store.TreeNode{cached}, removeDirs); err != nil {
 		return err
 	}
 	committed := false
 	defer func() {
 		if !committed {
-			resultErr = errors.Join(resultErr, recoverTreeChange(dir, st))
+			resultErr = errors.Join(resultErr, recoverTreeChange(projectRoot, dir, st))
 		}
 	}()
 	if err := WriteNode(dir, node); err != nil {
@@ -113,7 +113,7 @@ func persistMutation(st *store.Store, dir string, idx Index, node Node, files ma
 	if err := st.UpdateTreeNodeProjection(projection); err != nil {
 		return err
 	}
-	if err := os.Remove(changeJournalPath(dir)); err != nil {
+	if err := os.Remove(changeJournalPath(projectRoot)); err != nil {
 		return err
 	}
 	committed = true

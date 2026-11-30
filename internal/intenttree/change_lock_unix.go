@@ -7,12 +7,12 @@ import (
 	"syscall"
 )
 
-func lockTreeChange(dir string) (func(), error) {
-	lockDir := lockDirForTree(dir)
+func lockTreeChange(projectRoot string) (func(), error) {
+	lockDir := lockDirForProject(projectRoot)
 	if err := os.MkdirAll(lockDir, 0o755); err != nil {
 		return nil, err
 	}
-	f, err := os.OpenFile(lockPathForTree(dir), os.O_CREATE|os.O_RDWR, 0o600)
+	f, err := os.OpenFile(lockPathForProject(projectRoot), os.O_CREATE|os.O_RDWR, 0o600)
 	if err != nil {
 		return nil, err
 	}

@@ -13,7 +13,6 @@ import (
 	"net/url"
 	"os"
 	"os/signal"
-	"path/filepath"
 	"strings"
 	"sync"
 	"time"
@@ -36,7 +35,7 @@ func newTreeServeCmd() *cobra.Command {
 				return err
 			}
 			defer st.Close()
-			dir, _, _, err := resolveTree(st, project, version)
+			dir, projRoot, _, err := resolveTree(st, project, version)
 			if err != nil {
 				return err
 			}
@@ -50,7 +49,7 @@ func newTreeServeCmd() *cobra.Command {
 				return err
 			}
 			origin := "http://" + listener.Addr().String()
-			server := &http.Server{Handler: newTreeBindingHandler(st, dir, origin, hex.EncodeToString(secret)),
+			server := &http.Server{Handler: newTreeBindingHandler(st, projRoot, dir, origin, hex.EncodeToString(secret)),
 				ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: time.Minute}
 			ctx, stop := signal.NotifyContext(cmd.Context(), os.Interrupt)
 			defer stop()
@@ -79,7 +78,7 @@ func newTreeServeCmd() *cobra.Command {
 	return cmd
 }
 
-func newTreeBindingHandler(st *store.Store, dir, origin, token string) http.Handler {
+func newTreeBindingHandler(st *store.Store, projRoot, dir, origin, token string) http.Handler {
 	var mu sync.Mutex
 	address, _ := url.Parse(origin)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -100,7 +99,7 @@ func newTreeBindingHandler(st *store.Store, dir, origin, token string) http.Hand
 				http.Error(w, err.Error(), 500)
 				return
 			}
-			project := filepath.Dir(filepath.Dir(filepath.Dir(filepath.Dir(dir))))
+			project := projRoot
 			page, err := renderCurrentTree(dir, project, idx, intenttree.RenderContext{
 				RequirementVersion: idx.Version, BindingURL: "/binding", BindingToken: token,
 			})
@@ -136,7 +135,7 @@ func newTreeBindingHandler(st *store.Store, dir, origin, token string) http.Hand
 				http.Error(w, "tree_binding_token_forbidden", 403)
 				return
 			}
-			node, status, err := updateTreeBinding(st, dir, r.PostForm.Get("node"), r.PostForm.Get("base_fingerprint"), r.PostForm.Get("test_case_id"), r.PostForm.Get("ac_id"))
+			node, status, err := updateTreeBinding(st, projRoot, dir, r.PostForm.Get("node"), r.PostForm.Get("base_fingerprint"), r.PostForm.Get("test_case_id"), r.PostForm.Get("ac_id"))
 			if err != nil {
 				http.Error(w, err.Error(), status)
 				return
@@ -153,8 +152,8 @@ func newTreeBindingHandler(st *store.Store, dir, origin, token string) http.Hand
 	})
 }
 
-func updateTreeBinding(st *store.Store, dir, nodeID, base, caseID, acID string) (intenttree.Node, int, error) {
-	updated, err := intenttree.UpdateNode(st, dir, nodeID, intenttree.NodePatch{
+func updateTreeBinding(st *store.Store, projRoot, dir, nodeID, base, caseID, acID string) (intenttree.Node, int, error) {
+	updated, err := intenttree.UpdateNode(st, projRoot, dir, nodeID, intenttree.NodePatch{
 		ExpectedFingerprint: base, TestCaseBinding: &intenttree.TestCaseBinding{ID: caseID, ACID: acID},
 	})
 	if err != nil {

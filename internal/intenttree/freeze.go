@@ -24,13 +24,13 @@ type FreezeReport struct {
 // need ACs + executable verification; modules need children; parents
 // need every child frozen. The parent's frozen fingerprint binds the
 // ordered child fingerprints, so a later child change is detectable.
-func FreezeNode(st *store.Store, dir, versionID, nodeID string) (FreezeReport, error) {
-	unlock, err := lockTreeChange(dir)
+func FreezeNode(st *store.Store, projectRoot, dir, versionID, nodeID string) (FreezeReport, error) {
+	unlock, err := lockTreeChange(projectRoot)
 	if err != nil {
 		return FreezeReport{}, err
 	}
 	defer unlock()
-	if err := recoverTreeChange(dir, st); err != nil {
+	if err := recoverTreeChange(projectRoot, dir, st); err != nil {
 		return FreezeReport{}, err
 	}
 	idx, n, err := readMutationNode(dir, nodeID)
@@ -143,7 +143,7 @@ func FreezeNode(st *store.Store, dir, versionID, nodeID string) (FreezeReport, e
 			snapshotID = ""
 		}
 	}
-	if err := persistMutation(st, dir, idx, n, nil, snapshotID); err != nil {
+	if err := persistMutation(st, projectRoot, dir, idx, n, nil, snapshotID); err != nil {
 		return FreezeReport{}, err
 	}
 	return rep, nil

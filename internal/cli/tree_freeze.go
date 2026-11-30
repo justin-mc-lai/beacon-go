@@ -42,7 +42,7 @@ func newTruthNodeFreezeCmd() *cobra.Command {
 			if nodeID == "" {
 				return fail("tree_node_required", "truth node freeze", "--node is required")
 			}
-			rep, err := intenttree.FreezeNode(st, dir, ver.ID, nodeID)
+			rep, err := intenttree.FreezeNode(st, projRoot, dir, ver.ID, nodeID)
 			if err != nil {
 				return err
 			}

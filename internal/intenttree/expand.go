@@ -182,13 +182,13 @@ func PrepareExpansion(idx Index, parent IndexEntry, p Proposal) ([]Node, Index, 
 // ApplyProposal validates and persists a draft expansion. All children
 // are written before the index, so a failed write leaves the previous
 // index authoritative.
-func ApplyProposal(st *store.Store, dir, versionID, parentID string, p Proposal) (result []Node, resultErr error) {
-	unlock, err := lockTreeChange(dir)
+func ApplyProposal(st *store.Store, projectRoot, dir, versionID, parentID string, p Proposal) (result []Node, resultErr error) {
+	unlock, err := lockTreeChange(projectRoot)
 	if err != nil {
 		return nil, err
 	}
 	defer unlock()
-	if err := recoverTreeChange(dir, st); err != nil {
+	if err := recoverTreeChange(projectRoot, dir, st); err != nil {
 		return nil, err
 	}
 	idx, _, err := readMutationNode(dir, parentID)
@@ -223,13 +223,13 @@ func ApplyProposal(st *store.Store, dir, versionID, parentID string, p Proposal)
 		paths = append(paths, NodePath(dir, n.ID))
 	}
 	paths = append(paths, IndexPath(dir), recordPath)
-	if err := writeMutationJournal(dir, paths, oldCache, nil, versionID); err != nil {
+	if err := writeMutationJournal(projectRoot, dir, paths, oldCache, nil, versionID); err != nil {
 		return nil, err
 	}
 	committed := false
 	defer func() {
 		if !committed {
-			resultErr = errors.Join(resultErr, recoverTreeChange(dir, st))
+			resultErr = errors.Join(resultErr, recoverTreeChange(projectRoot, dir, st))
 		}
 	}()
 	var cache []store.TreeNode
@@ -263,7 +263,7 @@ func ApplyProposal(st *store.Store, dir, versionID, parentID string, p Proposal)
 	if err := atomicWrite(recordPath, raw); err != nil {
 		return nil, err
 	}
-	if err := os.Remove(changeJournalPath(dir)); err != nil {
+	if err := os.Remove(changeJournalPath(projectRoot)); err != nil {
 		return nil, err
 	}
 	committed = true

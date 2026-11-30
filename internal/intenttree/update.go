@@ -30,13 +30,13 @@ type TestCaseBinding struct {
 // UpdateNode rewrites a draft or change_pending node body. It is the
 // host's safe edit path after `change request`; frozen bodies stay
 // immutable until changed.
-func UpdateNode(st *store.Store, dir, nodeID string, patch NodePatch) (Node, error) {
-	unlock, err := lockTreeChange(dir)
+func UpdateNode(st *store.Store, projectRoot, dir, nodeID string, patch NodePatch) (Node, error) {
+	unlock, err := lockTreeChange(projectRoot)
 	if err != nil {
 		return Node{}, err
 	}
 	defer unlock()
-	if err := recoverTreeChange(dir, st); err != nil {
+	if err := recoverTreeChange(projectRoot, dir, st); err != nil {
 		return Node{}, err
 	}
 	idx, n, err := readMutationNode(dir, nodeID)
@@ -126,7 +126,7 @@ func UpdateNode(st *store.Store, dir, nodeID string, patch NodePatch) (Node, err
 	if err != nil {
 		return Node{}, err
 	}
-	if err := persistMutation(st, dir, idx, n, nil, ""); err != nil {
+	if err := persistMutation(st, projectRoot, dir, idx, n, nil, ""); err != nil {
 		return Node{}, err
 	}
 	return n, nil

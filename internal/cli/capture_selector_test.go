@@ -80,7 +80,7 @@ func setCaptureSelector(t *testing.T, proj string) {
 		t.Fatal(err)
 	}
 	defer st.Close()
-	if _, err := intenttree.UpdateNode(st, dir, "t1", intenttree.NodePatch{Verification: &intenttree.Verification{Type: "test", Spec: string(spec)}}); err != nil {
+	if _, err := intenttree.UpdateNode(st, proj, dir, "t1", intenttree.NodePatch{Verification: &intenttree.Verification{Type: "test", Spec: string(spec)}}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := freeze(t, proj, "t1"); err != nil {

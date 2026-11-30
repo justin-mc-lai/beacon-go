@@ -10,17 +10,17 @@ import (
 )
 
 // MoveChange relocates an editable module/feature while preserving node and AC IDs.
-func MoveChange(st *store.Store, dir, versionID, node, parent, summary, by, base string) (ChangeRecord, error) {
+func MoveChange(st *store.Store, projectRoot, dir, versionID, node, parent, summary, by, base string) (ChangeRecord, error) {
 	var rec ChangeRecord
 	if strings.TrimSpace(node) == "" || strings.TrimSpace(parent) == "" || strings.TrimSpace(summary) == "" || strings.TrimSpace(by) == "" {
 		return rec, controlledChangeError("node, parent, summary and by required")
 	}
-	unlock, err := lockTreeChange(dir)
+	unlock, err := lockTreeChange(projectRoot)
 	if err != nil {
 		return rec, err
 	}
 	defer unlock()
-	if err = recoverTreeChange(dir, st); err != nil {
+	if err = recoverTreeChange(projectRoot, dir, st); err != nil {
 		return rec, err
 	}
 	idx, nodes, cache, err := readControlledTree(st, dir, versionID, nil)
@@ -160,5 +160,5 @@ func MoveChange(st *store.Store, dir, versionID, node, parent, summary, by, base
 		}
 	}
 	rec = newControlledRecord(idx, versionID, node, summary, by, base, "move", ids, dependency)
-	return rec, persistControlledChange(st, dir, versionID, idx, cache, rec, bodies, bodies)
+	return rec, persistControlledChange(st, projectRoot, dir, versionID, idx, cache, rec, bodies, bodies)
 }

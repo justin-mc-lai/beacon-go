@@ -228,7 +228,7 @@ func applyRepairPaths(nodes map[string]Node, desired map[string]ReconcileTarget)
 
 // Projection-only reconcile passes no bodies. Explicit repair-path batches
 // journal each authorized draft body alongside the complete old scoped cache.
-func persistControlledChange(st *store.Store, dir, versionID string, idx Index, cache []store.TreeNode, rec any, bodies []Node, projections []Node) (resultErr error) {
+func persistControlledChange(st *store.Store, projectRoot, dir, versionID string, idx Index, cache []store.TreeNode, rec any, bodies []Node, projections []Node) (resultErr error) {
 	var record ChangeRecord
 	switch r := rec.(type) {
 	case ChangeRecord:
@@ -243,12 +243,12 @@ func persistControlledChange(st *store.Store, dir, versionID string, idx Index, 
 	for _, n := range bodies {
 		paths = append(paths, NodePath(dir, n.ID))
 	}
-	if err := writeMutationJournal(dir, paths, cache, nil); err != nil {
+	if err := writeMutationJournal(projectRoot, dir, paths, cache, nil); err != nil {
 		return err
 	}
 	// Replace the scoped cache in one transaction, including path swaps between
 	// authorized targets. Recovery must use the same replacement operation.
-	journalRaw, err := os.ReadFile(changeJournalPath(dir))
+	journalRaw, err := os.ReadFile(changeJournalPath(projectRoot))
 	if err != nil {
 		return err
 	}
@@ -261,13 +261,13 @@ func persistControlledChange(st *store.Store, dir, versionID string, idx Index, 
 	if err != nil {
 		return err
 	}
-	if err = atomicWrite(changeJournalPath(dir), journalRaw); err != nil {
+	if err = atomicWrite(changeJournalPath(projectRoot), journalRaw); err != nil {
 		return err
 	}
 	committed := false
 	defer func() {
 		if !committed {
-			resultErr = errors.Join(resultErr, recoverTreeChange(dir, st))
+			resultErr = errors.Join(resultErr, recoverTreeChange(projectRoot, dir, st))
 		}
 	}()
 	for _, n := range bodies {
@@ -326,7 +326,7 @@ func persistControlledChange(st *store.Store, dir, versionID string, idx Index, 
 	if err = st.ReplaceTreeNodes(journal.ReplaceVersion, cache); err != nil {
 		return err
 	}
-	if err = os.Remove(changeJournalPath(dir)); err != nil {
+	if err = os.Remove(changeJournalPath(projectRoot)); err != nil {
 		return err
 	}
 	committed = true
@@ -341,8 +341,8 @@ func newControlledRecord(idx Index, versionID, node, summary, by, base, action s
 }
 
 // ReconcileIndex projects one valid canonical body without altering its identity.
-func ReconcileIndex(st *store.Store, dir, versionID, node, summary, by, base string) (ChangeRecord, error) {
-	rec, err := ReconcileIndexes(st, dir, versionID, []ReconcileTarget{{NodeID: node, BaseFingerprint: base}}, summary, by)
+func ReconcileIndex(st *store.Store, projectRoot, dir, versionID, node, summary, by, base string) (ChangeRecord, error) {
+	rec, err := ReconcileIndexes(st, projectRoot, dir, versionID, []ReconcileTarget{{NodeID: node, BaseFingerprint: base}}, summary, by)
 	return rec.ChangeRecord, err
 }
 
@@ -359,7 +359,7 @@ type ReconcileRecord struct {
 	Nodes []ReconcileTarget `json:"nodes"`
 }
 
-func ReconcileIndexes(st *store.Store, dir, versionID string, targets []ReconcileTarget, summary, by string) (ReconcileRecord, error) {
+func ReconcileIndexes(st *store.Store, projectRoot, dir, versionID string, targets []ReconcileTarget, summary, by string) (ReconcileRecord, error) {
 	var rec ReconcileRecord
 	if len(targets) == 0 || strings.TrimSpace(summary) == "" || strings.TrimSpace(by) == "" {
 		return rec, controlledChangeError("nonempty targets, summary and by required")
@@ -389,12 +389,12 @@ func ReconcileIndexes(st *store.Store, dir, versionID string, targets []Reconcil
 		}
 		ids = append(ids, t.NodeID)
 	}
-	unlock, err := lockTreeChange(dir)
+	unlock, err := lockTreeChange(projectRoot)
 	if err != nil {
 		return rec, err
 	}
 	defer unlock()
-	if err = recoverTreeChange(dir, st); err != nil {
+	if err = recoverTreeChange(projectRoot, dir, st); err != nil {
 		return rec, err
 	}
 	// Keep the original source hash in the change record, while validation and
@@ -435,5 +435,5 @@ func ReconcileIndexes(st *store.Store, dir, versionID string, targets []Reconcil
 		action = "repair-path"
 	}
 	rec = ReconcileRecord{ChangeRecord: newControlledRecord(before, versionID, ids[0], summary, by, repairs[ids[0]], action, changed, nil), Nodes: append([]ReconcileTarget{}, targets...)}
-	return rec, persistControlledChange(st, dir, versionID, idx, cache, rec, bodies, projections)
+	return rec, persistControlledChange(st, projectRoot, dir, versionID, idx, cache, rec, bodies, projections)
 }

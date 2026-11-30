@@ -54,8 +54,8 @@ type changeFileCopy struct {
 // recoverTreeChange restores a tree left half-written by an interrupted
 // change. Callers hold the tree lock. The journal lives outside the tree so
 // the canonical artifact never gains runtime files.
-func recoverTreeChange(dir string, stores ...*store.Store) error {
-	path := changeJournalPath(dir)
+func recoverTreeChange(projectRoot, dir string, stores ...*store.Store) error {
+	path := changeJournalPath(projectRoot)
 	raw, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil
@@ -136,29 +136,29 @@ func recoverTreeChange(dir string, stores ...*store.Store) error {
 	return os.Remove(path)
 }
 
-func changeJournalPath(dir string) string {
-	return filepath.Join(lockDirForTree(dir), "tree-change-journal.json")
+func changeJournalPath(projectRoot string) string {
+	return filepath.Join(lockDirForProject(projectRoot), "tree-change-journal.json")
 }
 
-func writeChangeJournal(dir string, paths []string) error {
-	return writeMutationJournal(dir, paths, nil, nil)
+func writeChangeJournal(projectRoot, dir string, paths []string) error {
+	return writeMutationJournal(projectRoot, dir, paths, nil, nil)
 }
 
 // writeInitJournal marks an InitTree mutation so recovery can tell a
 // committed init from an interrupted one.
-func writeInitJournal(dir, versionID string, paths []string) error {
-	return writeMutationJournalFull(dir, paths, nil, nil, "", versionID)
+func writeInitJournal(projectRoot, dir, versionID string, paths []string) error {
+	return writeMutationJournalFull(projectRoot, dir, paths, nil, nil, "", versionID)
 }
 
-func writeMutationJournal(dir string, paths []string, cache []store.TreeNode, removeDirs []string, replaceVersion ...string) error {
+func writeMutationJournal(projectRoot, dir string, paths []string, cache []store.TreeNode, removeDirs []string, replaceVersion ...string) error {
 	rv := ""
 	if len(replaceVersion) > 0 {
 		rv = replaceVersion[0]
 	}
-	return writeMutationJournalFull(dir, paths, cache, removeDirs, rv, "")
+	return writeMutationJournalFull(projectRoot, dir, paths, cache, removeDirs, rv, "")
 }
 
-func writeMutationJournalFull(dir string, paths []string, cache []store.TreeNode, removeDirs []string, replaceVersion, initVersion string) error {
+func writeMutationJournalFull(projectRoot, dir string, paths []string, cache []store.TreeNode, removeDirs []string, replaceVersion, initVersion string) error {
 	j := changeJournal{TreeDir: dir, Cache: cache, RemoveDirs: removeDirs, ReplaceVersion: replaceVersion, InitVersion: initVersion}
 	for _, p := range paths {
 		old, err := os.ReadFile(p)
@@ -175,23 +175,23 @@ func writeMutationJournalFull(dir string, paths []string, cache []store.TreeNode
 	if err != nil {
 		return err
 	}
-	return atomicWrite(changeJournalPath(dir), append(raw, '\n'))
+	return atomicWrite(changeJournalPath(projectRoot), append(raw, '\n'))
 }
 
 // RequestChange invalidates one frozen subtree: the target and every
 // descendant become draft, every ancestor becomes change_pending, and
 // one immutable change record is written. The caller must pass the target's
 // current fingerprint; a stale base is refused before anything is written.
-func RequestChange(st *store.Store, dir, versionID, nodeID, summary, by, base string) (ChangeRecord, error) {
+func RequestChange(st *store.Store, projectRoot, dir, versionID, nodeID, summary, by, base string) (ChangeRecord, error) {
 	if strings.TrimSpace(summary) == "" {
 		return ChangeRecord{}, core.NewError(ReasonChangeSummaryMissing, "intenttree.RequestChange", "summary is required")
 	}
-	unlock, err := lockTreeChange(dir)
+	unlock, err := lockTreeChange(projectRoot)
 	if err != nil {
 		return ChangeRecord{}, err
 	}
 	defer unlock()
-	if err := recoverTreeChange(dir, st); err != nil {
+	if err := recoverTreeChange(projectRoot, dir, st); err != nil {
 		return ChangeRecord{}, err
 	}
 	idx, err := ReadIndex(dir)
@@ -272,13 +272,13 @@ func RequestChange(st *store.Store, dir, versionID, nodeID, summary, by, base st
 	for _, node := range append(append([]string{}, affected...), ancestors...) {
 		paths = append(paths, NodePath(dir, node))
 	}
-	if err := writeChangeJournal(dir, paths); err != nil {
+	if err := writeChangeJournal(projectRoot, dir, paths); err != nil {
 		return ChangeRecord{}, err
 	}
 	committed := false
 	defer func() {
 		if !committed {
-			_ = recoverTreeChange(dir, st)
+			_ = recoverTreeChange(projectRoot, dir, st)
 		}
 	}()
 
@@ -300,7 +300,7 @@ func RequestChange(st *store.Store, dir, versionID, nodeID, summary, by, base st
 	if err := WriteIndex(dir, idx); err != nil {
 		return ChangeRecord{}, err
 	}
-	if err := os.Remove(changeJournalPath(dir)); err != nil {
+	if err := os.Remove(changeJournalPath(projectRoot)); err != nil {
 		return ChangeRecord{}, err
 	}
 	committed = true

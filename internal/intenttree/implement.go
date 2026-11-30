@@ -26,14 +26,14 @@ type ImplementationReport struct {
 // ReportImplementation records a leaf execution. Success moves
 // frozen→implemented once; a failure keeps the frozen fact and stores
 // the reason instead of pretending progress.
-func ReportImplementation(st *store.Store, dir, nodeID, by, outcome, artifact, reason string) (ImplementationReport, error) {
+func ReportImplementation(st *store.Store, projectRoot, dir, nodeID, by, outcome, artifact, reason string) (ImplementationReport, error) {
 	if strings.TrimSpace(by) == "" {
 		return ImplementationReport{}, core.NewError(ReasonInvalidIndex, "intenttree.ReportImplementation", "--by is required")
 	}
 	if outcome != "done" && outcome != "failed" {
 		return ImplementationReport{}, core.NewError(ReasonOutcomeInvalid, "intenttree.ReportImplementation", "outcome must be done or failed")
 	}
-	idx, n, err := loadMutationNode(st, dir, nodeID)
+	idx, n, err := loadMutationNode(st, projectRoot, dir, nodeID)
 	if err != nil {
 		return ImplementationReport{}, err
 	}
@@ -74,12 +74,12 @@ func ReportImplementation(st *store.Store, dir, nodeID, by, outcome, artifact, r
 			return ImplementationReport{}, core.NewError(ReasonArtifactRequired, "intenttree.ReportImplementation", "artifact must contain non-whitespace evidence")
 		}
 	}
-	unlock, err := lockTreeChange(dir)
+	unlock, err := lockTreeChange(projectRoot)
 	if err != nil {
 		return ImplementationReport{}, err
 	}
 	defer unlock()
-	if err := recoverTreeChange(dir, st); err != nil {
+	if err := recoverTreeChange(projectRoot, dir, st); err != nil {
 		return ImplementationReport{}, err
 	}
 	idx, n, err = readMutationNode(dir, nodeID)
@@ -140,7 +140,7 @@ func ReportImplementation(st *store.Store, dir, nodeID, by, outcome, artifact, r
 		return ImplementationReport{}, err
 	}
 	eventPath := filepath.Join(dir, "events", nodeID+"."+eventTime.Format("20060102T150405.000000000Z")+".json")
-	if err := persistMutation(st, dir, idx, n, map[string][]byte{eventPath: append(raw, '\n')}, ""); err != nil {
+	if err := persistMutation(st, projectRoot, dir, idx, n, map[string][]byte{eventPath: append(raw, '\n')}, ""); err != nil {
 		return ImplementationReport{}, err
 	}
 	return ImplementationReport{NodeID: nodeID, Status: string(n.Status), Already: already, Outcome: outcome, Artifact: rec.ArtifactPath}, nil

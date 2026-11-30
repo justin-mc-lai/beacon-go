@@ -23,7 +23,7 @@ func newTruthNodeUpdateCmd() *cobra.Command {
 				return err
 			}
 			defer st.Close()
-			dir, _, idx, err := resolveTree(st, project, version)
+			dir, projRoot, idx, err := resolveTree(st, project, version)
 			if err != nil {
 				return err
 			}
@@ -46,7 +46,7 @@ func newTruthNodeUpdateCmd() *cobra.Command {
 			if err := json.Unmarshal(raw, &patch); err != nil {
 				return err
 			}
-			n, err := intenttree.UpdateNode(st, dir, nodeID, patch)
+			n, err := intenttree.UpdateNode(st, projRoot, dir, nodeID, patch)
 			if err != nil {
 				return err
 			}

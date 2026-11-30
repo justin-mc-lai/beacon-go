@@ -19,7 +19,7 @@ func newImplementReportCmd() *cobra.Command {
 				return err
 			}
 			defer st.Close()
-			dir, _, _, err := resolveTree(st, project, version)
+			dir, projRoot, _, err := resolveTree(st, project, version)
 			if err != nil {
 				return err
 			}
@@ -29,7 +29,7 @@ func newImplementReportCmd() *cobra.Command {
 			if outcome == "" {
 				outcome = "done"
 			}
-			rep, err := intenttree.ReportImplementation(st, dir, nodeID, by, outcome, artifact, reason)
+			rep, err := intenttree.ReportImplementation(st, projRoot, dir, nodeID, by, outcome, artifact, reason)
 			if err != nil {
 				return err
 			}

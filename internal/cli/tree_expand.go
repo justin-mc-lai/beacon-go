@@ -98,7 +98,7 @@ func newPlanApplyCmd() *cobra.Command {
 				return err
 			}
 			defer st.Close()
-			dir, _, idx, err := resolveTree(st, project, version)
+			dir, projRoot, idx, err := resolveTree(st, project, version)
 			if err != nil {
 				return err
 			}
@@ -124,7 +124,7 @@ func newPlanApplyCmd() *cobra.Command {
 			if err := json.Unmarshal(raw, &p); err != nil {
 				return core.NewError("tree_proposal_invalid", "plan apply", err.Error())
 			}
-			nodes, err := intenttree.ApplyProposal(st, dir, ver.ID, nodeID, p)
+			nodes, err := intenttree.ApplyProposal(st, projRoot, dir, ver.ID, nodeID, p)
 			if err != nil {
 				return err
 			}

@@ -2,13 +2,15 @@ package intenttree
 
 import "path/filepath"
 
-// lockDirForTree keeps runtime locks outside the canonical tree. dir is
-// <project>/docs/beacon/<version>/tree, so four parents up is the project.
-func lockDirForTree(dir string) string {
-	project := filepath.Dir(filepath.Dir(filepath.Dir(filepath.Dir(dir))))
-	return filepath.Join(project, ".beacon", "locks")
+// lockDirForProject keeps runtime locks under the project's .beacon, never
+// inside the canonical tree and never outside the project. The project root
+// is passed explicitly instead of being guessed from the tree directory's
+// depth: a custom docs root has a different depth, and guessing previously
+// placed the lock (and journal) outside the project.
+func lockDirForProject(projectRoot string) string {
+	return filepath.Join(projectRoot, ".beacon", "locks")
 }
 
-func lockPathForTree(dir string) string {
-	return filepath.Join(lockDirForTree(dir), "tree-change.lock")
+func lockPathForProject(projectRoot string) string {
+	return filepath.Join(lockDirForProject(projectRoot), "tree-change.lock")
 }

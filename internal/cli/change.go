@@ -30,7 +30,7 @@ func newChangeRequestCmd() *cobra.Command {
 				return err
 			}
 			defer st.Close()
-			dir, _, idx, err := resolveTree(st, project, version)
+			dir, projRoot, idx, err := resolveTree(st, project, version)
 			if err != nil {
 				return err
 			}
@@ -45,7 +45,7 @@ func newChangeRequestCmd() *cobra.Command {
 			if nodeID == "" {
 				return fail("tree_node_required", "change request", "--node is required")
 			}
-			rec, err := intenttree.RequestChange(st, dir, ver.ID, nodeID, summary, by, base)
+			rec, err := intenttree.RequestChange(st, projRoot, dir, ver.ID, nodeID, summary, by, base)
 			if err != nil {
 				return err
 			}

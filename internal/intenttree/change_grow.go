@@ -15,17 +15,17 @@ import (
 // GrowChange appends draft children without invalidating existing siblings.
 // The complete ancestor closure is recorded and made change_pending under the
 // same lock and rollback journal as other governed mutations.
-func GrowChange(st *store.Store, dir, versionID, parentID, summary, by, base string, p Proposal) (rec ChangeRecord, resultErr error) {
+func GrowChange(st *store.Store, projectRoot, dir, versionID, parentID, summary, by, base string, p Proposal) (rec ChangeRecord, resultErr error) {
 	bad := func(s string) error { return core.NewError(ReasonChangeNotAllowed, "intenttree.GrowChange", s) }
 	if strings.TrimSpace(summary) == "" || strings.TrimSpace(by) == "" {
 		return rec, bad("summary and by required")
 	}
-	unlock, err := lockTreeChange(dir)
+	unlock, err := lockTreeChange(projectRoot)
 	if err != nil {
 		return rec, err
 	}
 	defer unlock()
-	if err = recoverTreeChange(dir, st); err != nil {
+	if err = recoverTreeChange(projectRoot, dir, st); err != nil {
 		return rec, err
 	}
 	idx, parent, err := readMutationNode(dir, parentID)
@@ -150,12 +150,12 @@ func GrowChange(st *store.Store, dir, versionID, parentID, summary, by, base str
 	for _, n := range append(added, modified...) {
 		paths = append(paths, NodePath(dir, n.ID))
 	}
-	if err = writeMutationJournal(dir, paths, oldCache, nil); err != nil {
+	if err = writeMutationJournal(projectRoot, dir, paths, oldCache, nil); err != nil {
 		return rec, err
 	}
 	// Enrich the existing journal with full cache replacement, including removal
 	// of newly inserted rows if a write is interrupted.
-	journalRaw, err := os.ReadFile(changeJournalPath(dir))
+	journalRaw, err := os.ReadFile(changeJournalPath(projectRoot))
 	if err != nil {
 		return rec, err
 	}
@@ -168,13 +168,13 @@ func GrowChange(st *store.Store, dir, versionID, parentID, summary, by, base str
 	if err != nil {
 		return rec, err
 	}
-	if err = atomicWrite(changeJournalPath(dir), journalRaw); err != nil {
+	if err = atomicWrite(changeJournalPath(projectRoot), journalRaw); err != nil {
 		return rec, err
 	}
 	committed := false
 	defer func() {
 		if !committed {
-			resultErr = errors.Join(resultErr, recoverTreeChange(dir, st))
+			resultErr = errors.Join(resultErr, recoverTreeChange(projectRoot, dir, st))
 		}
 	}()
 	cache := append([]store.TreeNode{}, oldCache...)
@@ -219,7 +219,7 @@ func GrowChange(st *store.Store, dir, versionID, parentID, summary, by, base str
 	if err = st.ReplaceTreeNodes(versionID, cache); err != nil {
 		return rec, err
 	}
-	if err = os.Remove(changeJournalPath(dir)); err != nil {
+	if err = os.Remove(changeJournalPath(projectRoot)); err != nil {
 		return rec, err
 	}
 	committed = true

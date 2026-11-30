@@ -42,7 +42,7 @@ func TestTreeBindingCacheFailureRollsBack(t *testing.T) {
 }
 
 func TestTreeBindingIndependentWorkspacesRejectStaleWrite(t *testing.T) {
-	_, dir, first, firstOrigin := bindingFixture(t)
+	project, dir, first, firstOrigin := bindingFixture(t)
 	st, err := store.Open(storePathFromEnv(t))
 	if err != nil {
 		t.Fatal(err)
@@ -50,7 +50,7 @@ func TestTreeBindingIndependentWorkspacesRejectStaleWrite(t *testing.T) {
 	defer st.Close()
 	second := httptest.NewUnstartedServer(nil)
 	secondOrigin := "http://" + second.Listener.Addr().String()
-	second.Config.Handler = newTreeBindingHandler(st, dir, secondOrigin, "test-token")
+	second.Config.Handler = newTreeBindingHandler(st, project, dir, secondOrigin, "test-token")
 	second.Start()
 	defer second.Close()
 	seed, err := intenttree.ReadNode(dir, "t1")
@@ -61,7 +61,7 @@ func TestTreeBindingIndependentWorkspacesRejectStaleWrite(t *testing.T) {
 		seed.TestCases = append(seed.TestCases, intenttree.TestCase{ID: fmt.Sprintf("extra-%d", extra), ACID: "a1", Kind: "unit", Ref: "fixture", Status: "planned"})
 	}
 	for attempt := 0; attempt < 10; attempt++ {
-		if _, err := intenttree.UpdateNode(st, dir, "t1", intenttree.NodePatch{TestCases: seed.TestCases}); err != nil {
+		if _, err := intenttree.UpdateNode(st, project, dir, "t1", intenttree.NodePatch{TestCases: seed.TestCases}); err != nil {
 			t.Fatal(err)
 		}
 		firstValues, secondValues := bindingValues(t, dir), bindingValues(t, dir)

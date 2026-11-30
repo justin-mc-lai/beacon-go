@@ -38,7 +38,7 @@ func captureFixture(t *testing.T, command []string) string {
 	}
 	defer st.Close()
 	dir := filepath.Join(proj, "docs/beacon/v0.1.0/tree")
-	_, err = intenttree.UpdateNode(st, dir, "t1", intenttree.NodePatch{Verification: &intenttree.Verification{Type: "test", Spec: string(spec)}})
+	_, err = intenttree.UpdateNode(st, proj, dir, "t1", intenttree.NodePatch{Verification: &intenttree.Verification{Type: "test", Spec: string(spec)}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -183,7 +183,7 @@ func TestCaptureRejectsDuplicateAliasAndEmptyTests(t *testing.T) {
 			t.Fatal(err)
 		}
 		spec, _ := json.Marshal(map[string]any{"schema": "beacon-capture-command.v1", "argv": []string{"go", "test", "."}, "test_files": files, "required_tests": []string{"TestBehavior"}})
-		_, err = intenttree.UpdateNode(st, filepath.Join(proj, "docs/beacon/v0.1.0/tree"), "t1", intenttree.NodePatch{Verification: &intenttree.Verification{Type: "test", Spec: string(spec)}})
+		_, err = intenttree.UpdateNode(st, proj, filepath.Join(proj, "docs/beacon/v0.1.0/tree"), "t1", intenttree.NodePatch{Verification: &intenttree.Verification{Type: "test", Spec: string(spec)}})
 		st.Close()
 		if err != nil {
 			t.Fatal(err)

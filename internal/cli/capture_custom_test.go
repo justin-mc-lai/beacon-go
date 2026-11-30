@@ -44,7 +44,7 @@ sys.exit(0 if ok else 1)
 				t.Fatal(err)
 			}
 			spec, _ := json.Marshal(map[string]any{"schema": "beacon-capture-command.v1", "adapter": "custom-json", "argv": []string{command}, "test_files": []string{"custom.py"}, "required_tests": []string{"behavior"}})
-			_, err = intenttree.UpdateNode(st, filepath.Join(proj, "docs/beacon/v0.1.0/tree"), "t1", intenttree.NodePatch{Verification: &intenttree.Verification{Type: "test", Spec: string(spec)}})
+			_, err = intenttree.UpdateNode(st, proj, filepath.Join(proj, "docs/beacon/v0.1.0/tree"), "t1", intenttree.NodePatch{Verification: &intenttree.Verification{Type: "test", Spec: string(spec)}})
 			st.Close()
 			if err != nil {
 				t.Fatal(err)

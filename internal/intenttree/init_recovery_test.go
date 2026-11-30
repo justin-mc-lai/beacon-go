@@ -56,7 +56,7 @@ func TestInitTreeRollsBackWhenLedgerWriteFails(t *testing.T) {
 	if _, statErr := os.Stat(NodePath(dir, rootID)); !errors.Is(statErr, os.ErrNotExist) {
 		t.Fatalf("failed init left the root node behind: %v", statErr)
 	}
-	if _, statErr := os.Stat(changeJournalPath(dir)); !errors.Is(statErr, os.ErrNotExist) {
+	if _, statErr := os.Stat(changeJournalPath(root)); !errors.Is(statErr, os.ErrNotExist) {
 		t.Fatalf("failed init left the journal behind: %v", statErr)
 	}
 
@@ -86,7 +86,7 @@ func TestInitTreeKeepsCommittedTreeWhenJournalIsStale(t *testing.T) {
 	if err != nil {
 		t.Fatalf("initial init: %v", err)
 	}
-	if err := writeInitJournal(dir, ver.ID, []string{NodePath(dir, rootNode.ID), IndexPath(dir)}); err != nil {
+	if err := writeInitJournal(root, dir, ver.ID, []string{NodePath(dir, rootNode.ID), IndexPath(dir)}); err != nil {
 		t.Fatalf("write stale journal: %v", err)
 	}
 
@@ -103,8 +103,42 @@ func TestInitTreeKeepsCommittedTreeWhenJournalIsStale(t *testing.T) {
 	if _, err := st.Tree().GetTreeMigration(ver.ID); err != nil {
 		t.Fatalf("committed migration lost during recovery: %v", err)
 	}
-	if _, statErr := os.Stat(changeJournalPath(dir)); !errors.Is(statErr, os.ErrNotExist) {
+	if _, statErr := os.Stat(changeJournalPath(root)); !errors.Is(statErr, os.ErrNotExist) {
 		t.Fatalf("stale journal not cleared: %v", statErr)
+	}
+}
+
+// A custom docs root has a different depth than docs/beacon/<version>, so the
+// old "four parents up" guess placed the lock (and journal) outside the
+// project. The lock must stay under the explicit project root.
+func TestInitTreeLocksUnderExplicitProjectRoot(t *testing.T) {
+	root := t.TempDir()
+	dbPath := filepath.Join(t.TempDir(), "beacon.db")
+	st, err := store.Open(dbPath)
+	if err != nil {
+		t.Fatalf("open store: %v", err)
+	}
+	t.Cleanup(func() { _ = st.Close() })
+	proj, err := st.Projects().Register(store.Project{RootPath: root, Name: "demo"})
+	if err != nil {
+		t.Fatalf("register: %v", err)
+	}
+	const docsRoot = "custom/requirements"
+	ver, err := st.Projects().AddVersion(store.ProjectVersion{
+		ProjectID: proj.ID, Version: "v0.0.1", DocsRoot: docsRoot, IsCurrent: true,
+	})
+	if err != nil {
+		t.Fatalf("add version: %v", err)
+	}
+	if _, _, err := InitTree(st, root, docsRoot, ver.Version, ver.ID, "demo", "x"); err != nil {
+		t.Fatalf("init with custom docs root: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(root, ".beacon", "locks", "tree-change.lock")); err != nil {
+		t.Fatalf("lock not under explicit project root: %v", err)
+	}
+	escaped := filepath.Join(filepath.Dir(root), ".beacon", "locks", "tree-change.lock")
+	if _, err := os.Stat(escaped); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("lock escaped the project root to %s: %v", escaped, err)
 	}
 }
 
@@ -118,7 +152,7 @@ func TestInitTreeRecoversInterruptedInit(t *testing.T) {
 
 	// The journal is written before the files exist, matching a real
 	// interrupted init: its "old" content is empty for both paths.
-	if err := writeInitJournal(dir, ver.ID, []string{NodePath(dir, rootID), IndexPath(dir)}); err != nil {
+	if err := writeInitJournal(root, dir, ver.ID, []string{NodePath(dir, rootID), IndexPath(dir)}); err != nil {
 		t.Fatalf("write init journal: %v", err)
 	}
 	if err := os.MkdirAll(filepath.Join(dir, "nodes"), 0o755); err != nil {

@@ -47,7 +47,7 @@ func TestImplementReportRejectsEmptyArtifactWithoutWrites(t *testing.T) {
 			for _, entry := range []string{"service", "cli"} {
 				for _, path := range []string{artifact, relative} {
 					if entry == "service" {
-						_, err = intenttree.ReportImplementation(st, dir, "t1", "maker", "done", path, "")
+						_, err = intenttree.ReportImplementation(st, project, dir, "t1", "maker", "done", path, "")
 					} else {
 						_, err = runCLI(t, "implement", "report", "--project", project, "--version", "v0.1.0", "--node", "t1", "--by", "maker", "--artifact", path, "--json")
 					}
@@ -183,7 +183,7 @@ func TestLifecycleCacheFailureRollsBackAndRetries(t *testing.T) {
 					_, err := freeze(t, project, nodeID)
 					return err
 				default:
-					_, err := intenttree.UpdateNode(st, dir, "t1", intenttree.NodePatch{Title: "new accepted title"})
+					_, err := intenttree.UpdateNode(st, project, dir, "t1", intenttree.NodePatch{Title: "new accepted title"})
 					return err
 				}
 			}
@@ -316,7 +316,7 @@ func TestImplementReportConcurrentContractsAndNodes(t *testing.T) {
 				}
 				result := make(chan error, 1)
 				go func() {
-					_, err := intenttree.ReportImplementation(st, dir, nodeID, "maker", "done", path, "")
+					_, err := intenttree.ReportImplementation(st, project, dir, nodeID, "maker", "done", path, "")
 					result <- err
 				}()
 				writers := make(chan *os.File, 1)
@@ -376,13 +376,13 @@ func TestImplementReportConcurrentContractsAndNodes(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				if _, err := intenttree.RequestChange(st, dir, "test-version", "t1", "new requirement", "changer", node.Fingerprint); err != nil {
+				if _, err := intenttree.RequestChange(st, project, dir, "test-version", "t1", "new requirement", "changer", node.Fingerprint); err != nil {
 					t.Fatal(err)
 				}
-				if _, err := intenttree.UpdateNode(st, dir, "t1", intenttree.NodePatch{Title: "new accepted contract"}); err != nil {
+				if _, err := intenttree.UpdateNode(st, project, dir, "t1", intenttree.NodePatch{Title: "new accepted contract"}); err != nil {
 					t.Fatal(err)
 				}
-				if _, err := intenttree.FreezeNode(st, dir, "test-version", "t1"); err != nil {
+				if _, err := intenttree.FreezeNode(st, project, dir, "test-version", "t1"); err != nil {
 					t.Fatal(err)
 				}
 				if err := finish(writer, result); err == nil || !strings.Contains(err.Error(), intenttree.ReasonChangeBaseMismatch) {

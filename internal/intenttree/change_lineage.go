@@ -53,12 +53,12 @@ func ApplyContinuation(st *store.Store, root, dir, from, to, snapshot, base, pre
 	if strings.TrimSpace(by) == "" || strings.TrimSpace(summary) == "" || strings.TrimSpace(base) == "" {
 		return bad("by, summary and base source hash required")
 	}
-	unlock, err := lockTreeChange(dir)
+	unlock, err := lockTreeChange(store.ResolveRootPath(root))
 	if err != nil {
 		return LineagePreview{}, err
 	}
 	defer unlock()
-	if err = recoverTreeChange(dir, st); err != nil {
+	if err = recoverTreeChange(store.ResolveRootPath(root), dir, st); err != nil {
 		return LineagePreview{}, err
 	}
 	proj, err := st.Projects().GetByRootPath(store.ResolveRootPath(root))

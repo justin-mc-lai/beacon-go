@@ -68,7 +68,7 @@ func TestTreeBindingRollbackFailureRetainsRecoveryJournal(t *testing.T) {
 		t.Fatal(err)
 	}
 	stale := values.Get("base_fingerprint")
-	node, err := intenttree.UpdateNode(st, dir, "t1", intenttree.NodePatch{ExpectedFingerprint: stale})
+	node, err := intenttree.UpdateNode(st, project, dir, "t1", intenttree.NodePatch{ExpectedFingerprint: stale})
 	if err != nil || node.Fingerprint != stale || hashTreeFiles(t, dir) != before {
 		t.Fatalf("next shared update did not recover original state: %+v %v", node, err)
 	}

@@ -29,7 +29,7 @@ func newChangeGrowCmd() *cobra.Command {
 			return err
 		}
 		defer st.Close()
-		dir, _, idx, err := resolveTree(st, project, version)
+		dir, projRoot, idx, err := resolveTree(st, project, version)
 		if err != nil {
 			return err
 		}
@@ -41,7 +41,7 @@ func newChangeGrowCmd() *cobra.Command {
 		if err != nil {
 			return err
 		}
-		rec, err := intenttree.GrowChange(st, dir, ver.ID, node, summary, by, base, p)
+		rec, err := intenttree.GrowChange(st, projRoot, dir, ver.ID, node, summary, by, base, p)
 		if err != nil {
 			return err
 		}

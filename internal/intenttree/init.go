@@ -22,12 +22,12 @@ func InitTree(st *store.Store, projectRoot, docsRoot, version, versionID, title,
 	if resolveErr != nil {
 		return Node{}, "", resolveErr
 	}
-	unlock, lockErr := lockTreeChange(dir)
+	unlock, lockErr := lockTreeChange(projectRoot)
 	if lockErr != nil {
 		return Node{}, "", lockErr
 	}
 	defer unlock()
-	if err := recoverTreeChange(dir, st); err != nil {
+	if err := recoverTreeChange(projectRoot, dir, st); err != nil {
 		return Node{}, "", err
 	}
 	if HasIndex(dir) {
@@ -42,13 +42,13 @@ func InitTree(st *store.Store, projectRoot, docsRoot, version, versionID, title,
 	if err != nil {
 		return Node{}, "", err
 	}
-	if err := writeInitJournal(dir, versionID, []string{NodePath(dir, root.ID), IndexPath(dir)}); err != nil {
+	if err := writeInitJournal(projectRoot, dir, versionID, []string{NodePath(dir, root.ID), IndexPath(dir)}); err != nil {
 		return Node{}, "", err
 	}
 	committed := false
 	defer func() {
 		if !committed {
-			resultErr = errors.Join(resultErr, recoverTreeChange(dir, st))
+			resultErr = errors.Join(resultErr, recoverTreeChange(projectRoot, dir, st))
 		}
 	}()
 	if err := WriteNode(dir, root); err != nil {
@@ -75,7 +75,7 @@ func InitTree(st *store.Store, projectRoot, docsRoot, version, versionID, title,
 	}}, mig); err != nil {
 		return Node{}, "", err
 	}
-	if err := os.Remove(changeJournalPath(dir)); err != nil {
+	if err := os.Remove(changeJournalPath(projectRoot)); err != nil {
 		return Node{}, "", err
 	}
 	committed = true

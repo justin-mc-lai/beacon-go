@@ -59,7 +59,7 @@ func newControlledTreeChangeCmd(move bool) *cobra.Command {
 			return err
 		}
 		defer st.Close()
-		dir, _, idx, err := resolveTree(st, project, version)
+		dir, projRoot, idx, err := resolveTree(st, project, version)
 		if err != nil {
 			return err
 		}
@@ -72,13 +72,13 @@ func newControlledTreeChangeCmd(move bool) *cobra.Command {
 			return err
 		}
 		if move {
-			rec, err := intenttree.MoveChange(st, dir, ver.ID, node, parent, summary, by, base)
+			rec, err := intenttree.MoveChange(st, projRoot, dir, ver.ID, node, parent, summary, by, base)
 			if err != nil {
 				return err
 			}
 			return printJSON(cmd, rec)
 		}
-		rec, err := intenttree.ReconcileIndexes(st, dir, ver.ID, targets, summary, by)
+		rec, err := intenttree.ReconcileIndexes(st, projRoot, dir, ver.ID, targets, summary, by)
 		if err != nil {
 			return err
 		}

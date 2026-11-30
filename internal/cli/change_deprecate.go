@@ -14,7 +14,7 @@ func newChangeDeprecateCmd() *cobra.Command {
 			return err
 		}
 		defer st.Close()
-		dir, _, idx, err := resolveTree(st, project, version)
+		dir, projRoot, idx, err := resolveTree(st, project, version)
 		if err != nil {
 			return err
 		}
@@ -26,7 +26,7 @@ func newChangeDeprecateCmd() *cobra.Command {
 		if err != nil {
 			return err
 		}
-		record, err := intenttree.DeprecateDraft(st, dir, ver.ID, id, summary, by, base)
+		record, err := intenttree.DeprecateDraft(st, projRoot, dir, ver.ID, id, summary, by, base)
 		if err != nil {
 			return err
 		}

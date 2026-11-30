@@ -30,7 +30,7 @@ func newGenerateCmd(use, short string) *cobra.Command {
 				return err
 			}
 			defer st.Close()
-			dir, _, idx, err := resolveTree(st, project, version)
+			dir, projRoot, idx, err := resolveTree(st, project, version)
 			if err != nil {
 				return err
 			}
@@ -55,7 +55,7 @@ func newGenerateCmd(use, short string) *cobra.Command {
 				if by == "" {
 					by = "cli"
 				}
-				if _, err := intenttree.RequestChange(st, dir, idx.Version, nodeID, summary, by, n.Fingerprint); err != nil {
+				if _, err := intenttree.RequestChange(st, projRoot, dir, idx.Version, nodeID, summary, by, n.Fingerprint); err != nil {
 					return err
 				}
 				n, err = intenttree.ReadNode(dir, nodeID)
@@ -69,7 +69,7 @@ func newGenerateCmd(use, short string) *cobra.Command {
 				report = intenttree.GeneratedReport{NodeID: n.ID, Applied: apply, TestCases: generated, Added: len(generated)}
 				if apply {
 					merged := append(append([]intenttree.TestCase{}, n.TestCases...), generated...)
-					n, err = intenttree.UpdateNode(st, dir, nodeID, intenttree.NodePatch{TestCases: merged})
+					n, err = intenttree.UpdateNode(st, projRoot, dir, nodeID, intenttree.NodePatch{TestCases: merged})
 					if err != nil {
 						return err
 					}
@@ -79,7 +79,7 @@ func newGenerateCmd(use, short string) *cobra.Command {
 				doc := intenttree.GenerateDoc(n)
 				report = intenttree.GeneratedReport{NodeID: n.ID, Applied: apply, Doc: doc}
 				if apply {
-					n, err = intenttree.UpdateNode(st, dir, nodeID, intenttree.NodePatch{Doc: doc})
+					n, err = intenttree.UpdateNode(st, projRoot, dir, nodeID, intenttree.NodePatch{Doc: doc})
 					if err != nil {
 						return err
 					}

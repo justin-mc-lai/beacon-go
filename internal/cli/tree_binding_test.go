@@ -27,7 +27,7 @@ func bindingFixture(t *testing.T) (string, string, *httptest.Server, string) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { st.Close() })
-	_, err = intenttree.UpdateNode(st, dir, "t1", intenttree.NodePatch{
+	_, err = intenttree.UpdateNode(st, project, dir, "t1", intenttree.NodePatch{
 		ACs: []intenttree.AC{{ID: "a1", Text: "first"}, {ID: "a2", Text: "second"}},
 		TestCases: []intenttree.TestCase{
 			{ID: "tc1", ACID: "a1", Kind: "unit", Ref: "go test ./...", Status: "existing"},
@@ -40,7 +40,7 @@ func bindingFixture(t *testing.T) (string, string, *httptest.Server, string) {
 	}
 	server := httptest.NewUnstartedServer(nil)
 	origin := "http://" + server.Listener.Addr().String()
-	server.Config.Handler = newTreeBindingHandler(st, dir, origin, "test-token")
+	server.Config.Handler = newTreeBindingHandler(st, project, dir, origin, "test-token")
 	server.Start()
 	t.Cleanup(server.Close)
 	return project, dir, server, origin

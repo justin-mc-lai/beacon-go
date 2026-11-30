@@ -32,7 +32,7 @@ func prepareCaptureTree(t *testing.T, proj string) {
 	}
 	defer st.Close()
 	for _, id := range []string{"t1", "t2"} {
-		_, err := intenttree.UpdateNode(st, filepath.Join(proj, "docs/beacon/v0.1.0/tree"), id, intenttree.NodePatch{Verification: &intenttree.Verification{Type: "test", Spec: string(spec)}})
+		_, err := intenttree.UpdateNode(st, proj, filepath.Join(proj, "docs/beacon/v0.1.0/tree"), id, intenttree.NodePatch{Verification: &intenttree.Verification{Type: "test", Spec: string(spec)}})
 		if err != nil {
 			t.Fatal(err)
 		}
