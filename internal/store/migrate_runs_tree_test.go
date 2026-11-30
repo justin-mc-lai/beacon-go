@@ -32,7 +32,7 @@ func treeMigrationFixture(t *testing.T) string {
 		if strings.Contains(ddl, "CREATE TABLE IF NOT EXISTS lifecycle_events (") {
 			ddl = strings.Replace(ddl, "feature_id TEXT,", "feature_id TEXT NOT NULL,", 1)
 		}
-		if strings.Contains(ddl, "idx_runs_tree_scope") || strings.Contains(ddl, "record_origin") && !strings.Contains(ddl, "CREATE TABLE ") || strings.Contains(ddl, "trg_events_no_replace") {
+		if strings.Contains(ddl, "idx_runs_tree_scope") || strings.Contains(ddl, "record_origin") && !strings.Contains(ddl, "CREATE TABLE ") || strings.Contains(ddl, "trg_events_no_replace") || strings.Contains(ddl, "run_bindings") {
 			continue
 		}
 		if _, err := db.Exec(ddl); err != nil {
@@ -432,8 +432,8 @@ func TestTreeLedgerMigrationPreservesHistoryAndAllowsNoPackageRun(t *testing.T) 
 		t.Fatal(err)
 	}
 	defer s.Close()
-	if v, _ := s.UserVersion(); v != 3 {
-		t.Fatalf("schema version=%d want 3", v)
+	if v, _ := s.UserVersion(); v != SchemaVersion {
+		t.Fatalf("schema version=%d want %d", v, SchemaVersion)
 	}
 	if err := s.VerifySchemaContract(); err != nil {
 		t.Fatal(err)
@@ -473,5 +473,84 @@ func TestTreeLedgerMigrationPreservesHistoryAndAllowsNoPackageRun(t *testing.T) 
 	defer rows.Close()
 	if rows.Next() {
 		t.Fatal("migration left broken foreign keys")
+	}
+}
+
+// treeMigrationV3Fixture builds a v3 pre-state (current tables minus the
+// v4 run_bindings table) so the v3->v4 step is exercised on its own.
+func treeMigrationV3Fixture(t *testing.T) string {
+	t.Helper()
+	file := filepath.Join(t.TempDir(), "v3.db")
+	db, err := sql.Open("sqlite", file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	for _, ddl := range schemaDDL() {
+		if strings.Contains(ddl, "run_bindings") {
+			continue
+		}
+		if _, err := db.Exec(ddl); err != nil {
+			t.Fatalf("fixture DDL: %v\n%s", err, ddl)
+		}
+	}
+	a, b := strings.Repeat("a", 64), strings.Repeat("b", 64)
+	for _, stmt := range []string{
+		`INSERT INTO store_meta VALUES('writer_track','track_v2_go')`,
+		`INSERT INTO projects VALUES('p','/fixture','fixture','now')`,
+		`INSERT INTO project_versions VALUES('v','p','v0.0.1','docs/beacon/v0.0.1',1)`,
+		`INSERT INTO feature_packages VALUES('old','v','old','old/truth.md','old/tests.md','verified')`,
+		`INSERT INTO runs(id,feature_id,run_kind,status,iteration,started_at,metadata_json,record_origin) VALUES('old-run','old','goal','Running',4,'now','{ "old": true }','package')`,
+		`INSERT INTO runs(id,run_kind,status,iteration,started_at,record_origin,project_version_id,node_id,contract_fingerprint,scope_hash) VALUES('tree-run','goal','Running',0,'now','tree','v','node','` + a + `','` + b + `')`,
+		`INSERT INTO lifecycle_events(id,feature_id,run_id,event_type,payload_json,created_at) VALUES('event','old','old-run','old-event','{ "raw": 1 }','now')`,
+		`INSERT INTO gate_results VALUES('gate','old','release','pass','[]','now')`,
+		`INSERT INTO artifact_refs VALUES('artifact','old-run','qa_report','/fixture/report','oldhash',3,'now','feature','old')`,
+		`PRAGMA user_version=3`,
+	} {
+		if _, err := db.Exec(stmt); err != nil {
+			t.Fatalf("fixture: %v\n%s", err, stmt)
+		}
+	}
+	return file
+}
+
+func TestTreeLedgerV3AddsImmutableBindings(t *testing.T) {
+	file := treeMigrationV3Fixture(t)
+	s, err := OpenWithOptions(file, OpenOptions{AllowMigration: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if v, _ := s.UserVersion(); v != SchemaVersion {
+		t.Fatalf("version=%d want %d", v, SchemaVersion)
+	}
+	if err := s.VerifySchemaContract(); err != nil {
+		t.Fatal(err)
+	}
+	// A v3 package run keeps its origin; v4 is additive and must not rewrite it.
+	var origin, node, fp string
+	if err := s.db.QueryRow(`SELECT record_origin FROM runs WHERE id='old-run'`).Scan(&origin); err != nil || origin != "package" {
+		t.Fatalf("v3 origin rewritten: %q %v", origin, err)
+	}
+	if err := s.db.QueryRow(`SELECT node_id,contract_fingerprint FROM runs WHERE id='tree-run'`).Scan(&node, &fp); err != nil || node != "node" {
+		t.Fatalf("v3 tree run altered: %q %q %v", node, fp, err)
+	}
+	var bindings int
+	if err := s.db.QueryRow(`SELECT count(*) FROM run_bindings`).Scan(&bindings); err != nil || bindings != 0 {
+		t.Fatalf("fresh run_bindings count=%d %v", bindings, err)
+	}
+	if _, err := s.db.Exec(`INSERT INTO run_bindings(id,run_id,generation,project_version_id,node_id,scope_hash,contract_fingerprint,authorized_by,created_at)
+		VALUES('bind1','tree-run',1,'v','node',?,?,'owner','now')`, strings.Repeat("b", 64), strings.Repeat("a", 64)); err != nil {
+		t.Fatalf("insert binding: %v", err)
+	}
+	if _, err := s.db.Exec(`INSERT INTO run_bindings(id,run_id,generation,project_version_id,node_id,scope_hash,contract_fingerprint,authorized_by,created_at)
+		VALUES('bind2','tree-run',1,'v','node',?,?,'owner','now')`, strings.Repeat("b", 64), strings.Repeat("a", 64)); err == nil {
+		t.Fatal("duplicate (run_id, generation) accepted")
+	}
+	if _, err := s.db.Exec(`UPDATE run_bindings SET generation=2 WHERE id='bind1'`); err == nil {
+		t.Fatal("binding update accepted")
+	}
+	if _, err := s.db.Exec(`DELETE FROM run_bindings WHERE id='bind1'`); err == nil {
+		t.Fatal("binding delete accepted")
 	}
 }

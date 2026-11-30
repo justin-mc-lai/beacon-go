@@ -11,7 +11,7 @@ import (
 
 // SchemaVersion is the current PRAGMA user_version (migration skeleton,
 // AC-080). Bumping it requires a migration step in Open.
-const SchemaVersion = 3
+const SchemaVersion = 4
 
 // SchemaContract is the frozen column contract per table, in DDL order.
 var SchemaContract = map[string][]string{
@@ -27,6 +27,9 @@ var SchemaContract = map[string][]string{
 	"tree_nodes": {"id", "project_version_id", "parent_id", "kind", "path", "status",
 		"title", "fingerprint", "fingerprint_alg", "doc_path", "created_at", "updated_at"},
 	"tree_migrations": {"id", "project_version_id", "source", "snapshot_path", "node_count", "created_at"},
+	"run_bindings": {"id", "run_id", "generation", "project_version_id", "node_id", "scope_hash",
+		"contract_fingerprint", "scope_contract_hash", "candidate_sha256", "authorized_by",
+		"supersedes_generation", "created_at"},
 }
 
 // internalTables are bookkeeping tables excluded from the nine-table
@@ -222,6 +225,31 @@ func schemaDDL() []string {
 		`CREATE TRIGGER IF NOT EXISTS trg_artifact_history_no_delete BEFORE DELETE ON artifact_refs
 		 WHEN EXISTS(SELECT 1 FROM runs WHERE id=OLD.run_id AND record_origin='history')
 		 BEGIN SELECT RAISE(ABORT,'history_read_only'); END`,
+		// Immutable contract-binding records. A run can install successive
+		// generations (each row names the generation it supersedes); rows are
+		// insert-only, never updated or deleted.
+		`CREATE TABLE IF NOT EXISTS run_bindings (
+			id TEXT PRIMARY KEY,
+			run_id TEXT NOT NULL REFERENCES runs(id),
+			generation INTEGER NOT NULL CHECK (generation > 0),
+			project_version_id TEXT NOT NULL REFERENCES project_versions(id),
+			node_id TEXT NOT NULL,
+			scope_hash TEXT NOT NULL,
+			contract_fingerprint TEXT NOT NULL,
+			scope_contract_hash TEXT NOT NULL DEFAULT '',
+			candidate_sha256 TEXT NOT NULL DEFAULT '',
+			authorized_by TEXT NOT NULL,
+			supersedes_generation INTEGER NOT NULL DEFAULT 0,
+			created_at TEXT NOT NULL,
+			UNIQUE (run_id, generation)
+		)`,
+		`CREATE TRIGGER IF NOT EXISTS trg_run_bindings_no_update BEFORE UPDATE ON run_bindings
+		 BEGIN SELECT RAISE(ABORT,'run_bindings_immutable'); END`,
+		`CREATE TRIGGER IF NOT EXISTS trg_run_bindings_no_delete BEFORE DELETE ON run_bindings
+		 BEGIN SELECT RAISE(ABORT,'run_bindings_immutable'); END`,
+		`CREATE TRIGGER IF NOT EXISTS trg_run_bindings_no_replace BEFORE INSERT ON run_bindings
+		 WHEN EXISTS(SELECT 1 FROM run_bindings WHERE id=NEW.id)
+		 BEGIN SELECT RAISE(ABORT,'run_bindings_immutable'); END`,
 	}
 }
 

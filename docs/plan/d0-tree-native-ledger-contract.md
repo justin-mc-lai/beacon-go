@@ -134,13 +134,15 @@
 
 目标：同一账本（runs/events/checkpoints/gate/artifacts）承载树原生运行；不建第二账本。
 
-拟 `SchemaVersion 3 → 4`：
+分两步，避免一次性破坏性重建。
 
-1. `runs`：新增 `binding_generation INTEGER DEFAULT 0`、`runtime_revision INTEGER DEFAULT 0`；tree origin 允许“未绑定”（`contract_fingerprint`/`scope_hash` 可空），CHECK 改为“已绑定则 64 位非空、generation>0”；历史 package/history 行不变。
-2. 新增不可变 `run_bindings`（generation、scope_hash、合同指纹集合、candidate、批准人、时间、superseded_by）。
-3. `gate_results`：`feature_id` 可空 + 新增 `run_id`/`project_version_id`/`binding_generation`/`scope_hash`/`candidate_sha`，CHECK 为 feature-or-tree 二选一；历史行保全。
-4. `artifact_refs`：新增绑定 generation/candidate 的 provenance 列（或经关联表）。
-5. `lifecycle_events` 已允许 `feature_id NULL` 且 tree 事件必须关联 tree run；保持 append-only 触发器。
+**v4（本批，已实现）**：加性迁移，只新增不可变 `run_bindings`（generation、`supersedes_generation`、scope_hash、合同指纹、scope 合同 hash、candidate、批准人、时间）。`runs`/`gate_results`/`artifact_refs` 不动；`run_bindings` 由 insert-only 触发器 + `UNIQUE(run_id, generation)` 保护；历史 run 的 `record_origin` 不被改写。
+
+**v5（下一批，需单独失败注入与授权）**：破坏性重建
+1. `runs`：新增 `binding_generation`/`runtime_revision`；tree origin 允许“未绑定”（`contract_fingerprint`/`scope_hash` 可空），CHECK 改为“已绑定则 64 位非空、generation>0”。
+2. `gate_results`：`feature_id` 可空 + tree 绑定列，CHECK 为 feature-or-tree 二选一；历史行保全。
+3. `artifact_refs`：新增绑定 generation/candidate 的 provenance 列。
+4. `lifecycle_events` 已允许 `feature_id NULL` 且 tree 事件必须关联 tree run；保持 append-only 触发器。
 
 迁移保证（沿用现有迁移模式）：
 
@@ -204,7 +206,8 @@ internal/orchestrator/tree_stage.go
 - [ ] §4 存量消费矩阵与生产接手记录形态
 - [ ] §5 发布批准是否升级为一等记录
 - [ ] §6 门禁 key 与 gate 表放宽
-- [ ] §8 schema v3→v4 形状与受保护文件清单
+- [x] v4（新增 `run_bindings`，加性，已实现）
+- [ ] v5（runs/gate/artifact 破坏性重建）形状与受保护文件清单
 - [ ] 真实用户账本升级与发布语义变更（受保护）
 - [ ] §10 六个开放问题的最终选择
 

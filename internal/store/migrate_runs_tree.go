@@ -51,7 +51,7 @@ func (s *Store) migrateTreeRuns(probe func(string) error) (resultErr error) {
 	if err := tx.QueryRow(`PRAGMA user_version`).Scan(&version); err != nil {
 		return err
 	}
-	if version != 0 && version != 1 && version != 2 && version != SchemaVersion {
+	if version < 0 || version > SchemaVersion {
 		return core.NewError(ReasonDowngradeForbidden, "store.migrateTreeRuns", "unsupported schema")
 	}
 	if version == SchemaVersion {
@@ -76,9 +76,13 @@ func (s *Store) migrateTreeRuns(probe func(string) error) (resultErr error) {
 		for table, columns := range SchemaContract {
 			oldContract[table] = append([]string(nil), columns...)
 		}
-		oldContract["runs"] = oldContract["runs"][:8]
-		if version == 1 {
-			oldContract["artifact_refs"] = oldContract["artifact_refs"][:7]
+		// run_bindings is created by this migration; the pre-state has none.
+		delete(oldContract, "run_bindings")
+		if version <= 2 {
+			oldContract["runs"] = oldContract["runs"][:8]
+			if version == 1 {
+				oldContract["artifact_refs"] = oldContract["artifact_refs"][:7]
+			}
 		}
 		if err := verifySchemaContract(tx, oldContract, false); err != nil {
 			return err
@@ -93,45 +97,47 @@ func (s *Store) migrateTreeRuns(probe func(string) error) (resultErr error) {
 				}
 			}
 		}
-		for _, table := range []string{"runs", "lifecycle_events"} {
-			var definition string
-			for _, ddl := range schemaDDL() {
-				if strings.Contains(ddl, "CREATE TABLE IF NOT EXISTS "+table+" (") {
-					definition = strings.Replace(ddl, "CREATE TABLE IF NOT EXISTS "+table, "CREATE TABLE "+table+"_tree_new", 1)
-					break
+		if version <= 2 {
+			for _, table := range []string{"runs", "lifecycle_events"} {
+				var definition string
+				for _, ddl := range schemaDDL() {
+					if strings.Contains(ddl, "CREATE TABLE IF NOT EXISTS "+table+" (") {
+						definition = strings.Replace(ddl, "CREATE TABLE IF NOT EXISTS "+table, "CREATE TABLE "+table+"_tree_new", 1)
+						break
+					}
 				}
-			}
-			if _, err := tx.Exec(definition); err != nil {
-				return err
-			}
-			columns := "id,feature_id,run_id,event_type,payload_json,created_at"
-			selectColumns := columns
-			if table == "runs" {
-				columns = "id,feature_id,run_kind,status,iteration,started_at,ended_at,metadata_json,record_origin"
-				selectColumns = "id,feature_id,run_kind,status,iteration,started_at,ended_at,metadata_json,'history'"
-			}
-			if _, err := tx.Exec("INSERT INTO " + table + "_tree_new(rowid," + columns + ") SELECT rowid," + selectColumns + " FROM " + table); err != nil {
-				return err
-			}
-			if probe != nil {
-				if err := probe(table + ":copied"); err != nil {
+				if _, err := tx.Exec(definition); err != nil {
 					return err
 				}
-			}
-			if _, err := tx.Exec("DROP TABLE " + table); err != nil {
-				return err
-			}
-			if probe != nil {
-				if err := probe(table + ":dropped"); err != nil {
+				columns := "id,feature_id,run_id,event_type,payload_json,created_at"
+				selectColumns := columns
+				if table == "runs" {
+					columns = "id,feature_id,run_kind,status,iteration,started_at,ended_at,metadata_json,record_origin"
+					selectColumns = "id,feature_id,run_kind,status,iteration,started_at,ended_at,metadata_json,'history'"
+				}
+				if _, err := tx.Exec("INSERT INTO " + table + "_tree_new(rowid," + columns + ") SELECT rowid," + selectColumns + " FROM " + table); err != nil {
 					return err
 				}
-			}
-			if _, err := tx.Exec("ALTER TABLE " + table + "_tree_new RENAME TO " + table); err != nil {
-				return err
-			}
-			if probe != nil {
-				if err := probe(table + ":renamed"); err != nil {
+				if probe != nil {
+					if err := probe(table + ":copied"); err != nil {
+						return err
+					}
+				}
+				if _, err := tx.Exec("DROP TABLE " + table); err != nil {
 					return err
+				}
+				if probe != nil {
+					if err := probe(table + ":dropped"); err != nil {
+						return err
+					}
+				}
+				if _, err := tx.Exec("ALTER TABLE " + table + "_tree_new RENAME TO " + table); err != nil {
+					return err
+				}
+				if probe != nil {
+					if err := probe(table + ":renamed"); err != nil {
+						return err
+					}
 				}
 			}
 		}
