@@ -1,10 +1,15 @@
 package orchestrator
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -33,6 +38,7 @@ type InitManifest struct {
 	Version   string     `json:"version"`
 	Target    string     `json:"target"`
 	Steps     []InitStep `json:"steps"`
+	SourceSig string     `json:"source_sig,omitempty"`
 	UpdatedAt string     `json:"updated_at"`
 }
 
@@ -99,6 +105,52 @@ func intakeJSONExists(root, feature string) bool {
 	return err == nil
 }
 
+// sourceSignature is a cheap, deterministic fingerprint of the source inputs
+// (relative path + size + mtime). Generated state (.beacon, docs/beacon) and
+// VCS metadata are excluded so re-running initialization does not look like a
+// source change. A drift means intake must re-run rather than reuse stale
+// support evidence.
+func sourceSignature(root string) (string, error) {
+	h := sha256.New()
+	var rows []string
+	err := filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
+		if err != nil {
+			return nil
+		}
+		rel, rerr := filepath.Rel(root, path)
+		if rerr != nil {
+			return nil
+		}
+		rel = filepath.ToSlash(rel)
+		if info.IsDir() {
+			if path == root {
+				return nil
+			}
+			switch info.Name() {
+			case ".git", ".beacon", "node_modules":
+				return filepath.SkipDir
+			}
+			if rel == "docs/beacon" || strings.HasPrefix(rel, "docs/beacon/") {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if info.Mode()&os.ModeSymlink != 0 || !info.Mode().IsRegular() {
+			return nil
+		}
+		rows = append(rows, rel+"\x00"+strconv.FormatInt(info.Size(), 10)+"\x00"+strconv.FormatInt(info.ModTime().UnixNano(), 10))
+		return nil
+	})
+	if err != nil {
+		return "", err
+	}
+	sort.Strings(rows)
+	for _, r := range rows {
+		fmt.Fprintf(h, "%s\n", r)
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
+}
+
 // InitializeProject runs the kernel-side first-time initialization steps and
 // writes a resumable manifest. It produces support evidence only: the candidate
 // requirement tree is the host's job (plan apply/truth review), so that step is
@@ -125,6 +177,11 @@ func (e *Engine) InitializeProject(opts InitializeOptions) (InitManifest, error)
 	}
 	m := InitManifest{Schema: InitManifestSchema, Feature: opts.Feature, Version: ver.Version, Target: opts.Target}
 
+	sig, err := sourceSignature(opts.Target)
+	if err != nil {
+		return InitManifest{}, err
+	}
+	m.SourceSig = sig
 	done := map[string]InitStep{}
 	if prev, ok, err := readInitManifest(root, opts.Feature); err != nil {
 		return InitManifest{}, err
@@ -133,6 +190,10 @@ func (e *Engine) InitializeProject(opts InitializeOptions) (InitManifest, error)
 			if s.Status == "done" {
 				done[s.Name] = s
 			}
+		}
+		// Source drift invalidates the intake reuse even without --force.
+		if prev.SourceSig != "" && prev.SourceSig != sig {
+			delete(done, "intake")
 		}
 	}
 

@@ -205,7 +205,7 @@ internal/orchestrator/tree_stage.go
 ## 13. 授权清单（逐项，实施前需明确批准）
 
 - [x] §3 绑定 generation/runtime revision 语义（已实现：CAS + supersede）
-- [x] §4 存量消费矩阵与生产接手记录形态（已实现 sidecar + 未变基线消费；`current_regression_passed` 待做）
+- [x] §4 存量消费矩阵与生产接手记录形态（已实现 sidecar、未变基线消费与 `current_regression_passed`）
 - [x] §5 发布批准升级为一等不可变记录（已实现 `release_approvals`）
 - [x] §6 门禁 key 与 gate 表放宽（已实现 tree gate 绑定 generation/scope/candidate）
 - [x] v4（`run_bindings`，加性）
@@ -233,4 +233,6 @@ internal/orchestrator/tree_stage.go
 | 初始化 | `plan initialize` 可恢复编排（intake/architecture/adoption/manifest；候选树始终 host 产） | `internal/orchestrator/initialize.go`、`internal/cli/plan_initialize.go` |
 | 旧包写保护 | canonical 树存在时拒绝旧 feature-package 写入，覆盖剩余 truth 命令 | `internal/cli/legacy_guard.go` |
 
-仍未实现（显式）：`current_regression_passed`（合同未变但受影响依赖的当前回归证据）与未知依赖保守回归；发布门（tag/Release）执行；跨机 portable 证据重建；宿主侧候选树/coverage 的完整 skill 自动化（下一步）。
+仍未实现（显式）：未知依赖的保守回归策略（依赖图缺失）；发布门（tag/Release）执行；跨机 portable 证据重建；宿主侧候选树/coverage 的完整 skill 自动化；两轮真实业务迭代与多宿主 trace。
+
+已实现补充：`current_regression_passed` sidecar（`intenttree/regression.go`，`truth regression record/list`）仅在合同指纹未变且回归工件哈希匹配时满足 gate；source epoch 硬校验（inventory `source_epoch`）与 initialize `source_sig` 漂移重跑；claim 覆盖校验拒绝引用未入清单的来源。

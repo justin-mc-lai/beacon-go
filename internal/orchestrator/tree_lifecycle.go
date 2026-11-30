@@ -2,9 +2,13 @@ package orchestrator
 
 import (
 	"context"
+	"crypto/sha256"
 	"database/sql"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 
@@ -417,6 +421,10 @@ func (e *Engine) EvaluateTreeGate(runID, gateType, by string) (store.TreeGateRec
 	if err != nil {
 		return store.TreeGateRecord{}, err
 	}
+	regressions, err := intenttree.ActiveRegressionCoverage(dir)
+	if err != nil {
+		return store.TreeGateRecord{}, err
+	}
 	children := map[string][]intenttree.IndexEntry{}
 	byID := map[string]intenttree.IndexEntry{}
 	for _, en := range idx.Nodes {
@@ -425,6 +433,7 @@ func (e *Engine) EvaluateTreeGate(runID, gateType, by string) (store.TreeGateRec
 	}
 	var reasons []string
 	var baseline []string
+	var regression []string
 	leaves := 0
 	var walk func(string) error
 	walk = func(id string) error {
@@ -438,11 +447,16 @@ func (e *Engine) EvaluateTreeGate(runID, gateType, by string) (store.TreeGateRec
 		}
 		if en.Kind == intenttree.KindTouchpoint {
 			leaves++
-			used, err := e.evaluateLeafEvidence(proj.RootPath, dir, id, coverage)
+			category, err := e.evaluateLeafEvidence(proj.RootPath, dir, id, coverage, regressions)
 			if err != nil {
 				reasons = append(reasons, err.Error())
-			} else if used {
-				baseline = append(baseline, id)
+			} else {
+				switch category {
+				case "baseline":
+					baseline = append(baseline, id)
+				case "regression":
+					regression = append(regression, id)
+				}
 			}
 		}
 		for _, ch := range children[id] {
@@ -483,6 +497,12 @@ func (e *Engine) EvaluateTreeGate(runID, gateType, by string) (store.TreeGateRec
 			reasons = append(reasons, "baseline_accepted:"+id)
 		}
 	}
+	if verdict == "pass" && len(regression) > 0 {
+		sort.Strings(regression)
+		for _, id := range regression {
+			reasons = append(reasons, "current_regression_passed:"+id)
+		}
+	}
 	return e.store.Gates().RecordTree(store.TreeGateRecord{
 		RunID: runID, GateType: gateType, Verdict: verdict, ReasonCodes: reasons,
 		ProjectVersionID: binding.ProjectVersionID, ScopeHash: binding.ScopeHash,
@@ -490,26 +510,47 @@ func (e *Engine) EvaluateTreeGate(runID, gateType, by string) (store.TreeGateRec
 	})
 }
 
-// evaluateLeafEvidence satisfies a leaf via either an unchanged
-// production-adoption baseline or the FULL current verification chain:
-// verified/delivered plus ValidateVerifiedDelivery, which replays the
-// registered artifact hash, evidence file metadata, and the capture-delivery
-// receipt (Red/Green, independent review). A changed contract must re-verify.
-func (e *Engine) evaluateLeafEvidence(projectRoot, dir, nodeID string, coverage map[string]intenttree.AdoptionMember) (bool, error) {
+// evaluateLeafEvidence classifies how one leaf satisfies a tree gate:
+//   - "baseline": active production adoption with an unchanged contract
+//   - "regression": active current-regression evidence with an unchanged
+//     contract and still-matching artifact hash
+//   - "": full current verification (verified/delivered + ValidateVerifiedDelivery
+//     replaying the capture-delivery receipt)
+//
+// A changed contract invalidates both baseline and regression.
+func (e *Engine) evaluateLeafEvidence(projectRoot, dir, nodeID string, coverage map[string]intenttree.AdoptionMember, regressions map[string]intenttree.RegressionRecord) (string, error) {
 	n, err := intenttree.ReadNode(dir, nodeID)
 	if err != nil {
-		return false, errors.New("tree_leaf_unreadable:" + nodeID)
+		return "", errors.New("tree_leaf_unreadable:" + nodeID)
 	}
-	if m, ok := coverage[nodeID]; ok {
-		if cf, err := intenttree.ContractFingerprint(n); err == nil && cf == m.ContractFingerprint {
-			return true, nil // baseline_accepted: unchanged production behaviour
+	cf, cfErr := intenttree.ContractFingerprint(n)
+	if m, ok := coverage[nodeID]; ok && cfErr == nil && cf == m.ContractFingerprint {
+		return "baseline", nil // unchanged production behaviour
+	}
+	if rec, ok := regressions[nodeID]; ok && cfErr == nil && cf == rec.ContractFingerprint {
+		if ok, herr := regressionArtifactValid(projectRoot, rec); herr == nil && ok {
+			return "regression", nil
 		}
 	}
 	if n.Status != intenttree.StatusVerified && n.Status != intenttree.StatusDelivered {
-		return false, errors.New("tree_leaf_unverified:" + nodeID)
+		return "", errors.New("tree_leaf_unverified:" + nodeID)
 	}
 	if err := intenttree.ValidateVerifiedDelivery(e.store, projectRoot, dir, n); err != nil {
-		return false, errors.New("tree_leaf_evidence_invalid:" + nodeID)
+		return "", errors.New("tree_leaf_evidence_invalid:" + nodeID)
 	}
-	return false, nil
+	return "", nil
+}
+
+// regressionArtifactValid re-hashes the recorded regression artifact.
+func regressionArtifactValid(projectRoot string, rec intenttree.RegressionRecord) (bool, error) {
+	path := rec.ArtifactPath
+	if !filepath.IsAbs(path) {
+		path = filepath.Join(projectRoot, filepath.FromSlash(path))
+	}
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return false, err
+	}
+	sum := sha256.Sum256(raw)
+	return hex.EncodeToString(sum[:]) == rec.ArtifactSHA256, nil
 }

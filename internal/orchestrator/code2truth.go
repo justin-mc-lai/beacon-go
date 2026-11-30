@@ -22,12 +22,17 @@
 package orchestrator
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
+
+	"beacon-go/internal/core"
 )
 
 // EventTruthCode2Truth trails one intake that materialized a
@@ -115,6 +120,7 @@ type Code2TruthInventory struct {
 	TestFiles   []string             `json:"test_files"`
 	DocFiles    []string             `json:"doc_files"`
 	Truncated   bool                 `json:"truncated"`
+	SourceEpoch string               `json:"source_epoch,omitempty"`
 	Unreadable  []string             `json:"unreadable,omitempty"`
 	Skipped     []string             `json:"skipped,omitempty"`
 	Oversized   []string             `json:"oversized,omitempty"`
@@ -285,7 +291,75 @@ func collectCode2TruthInventory(root string) Code2TruthInventory {
 		Routes:          capStrings(routes, 50),
 		Models:          capStrings(models, 50),
 	}
+	inv.SourceEpoch = code2truthSourceEpoch(root, inv)
 	return inv
+}
+
+// code2truthSourceEpoch binds the intake to the exact file set + content it
+// read. Re-running on a changed tree yields a different epoch, so callers can
+// detect source drift instead of reusing stale support evidence.
+func code2truthSourceEpoch(root string, inv Code2TruthInventory) string {
+	h := sha256.New()
+	rels := make([]string, 0, len(inv.Files))
+	for _, f := range inv.Files {
+		rels = append(rels, f.Path)
+	}
+	sort.Strings(rels)
+	for _, rel := range rels {
+		sum := "unreadable"
+		if raw, err := os.ReadFile(filepath.Join(root, rel)); err == nil {
+			s := sha256.Sum256(raw)
+			sum = hex.EncodeToString(s[:])
+		}
+		fmt.Fprintf(h, "%s\x00%s\x00%s\n", rel, sum, code2truthFileKind(rel))
+	}
+	if inv.Truncated {
+		h.Write([]byte("truncated\n"))
+	}
+	for _, s := range inv.Skipped {
+		fmt.Fprintf(h, "skip\x00%s\n", s)
+	}
+	for _, s := range inv.Oversized {
+		fmt.Fprintf(h, "big\x00%s\n", s)
+	}
+	return hex.EncodeToString(h.Sum(nil))
+}
+
+// validateIntakeCoverage hard-fails when a claim carries no source ref or
+// cites a repository source that the inventory never read. Understand-Anything
+// provider refs (dot-prefixed) and non-file refs are exempt.
+func validateIntakeCoverage(inv Code2TruthInventory, claims []Code2TruthClaim) error {
+	if len(claims) == 0 {
+		return core.NewError("code2truth_coverage_invalid", "orchestrator.validateIntakeCoverage", "intake produced no claims")
+	}
+	known := map[string]bool{}
+	for _, f := range inv.Files {
+		known[f.Path] = true
+	}
+	for _, ev := range inv.Evidence {
+		known[ev.Path] = true
+	}
+	for _, c := range claims {
+		if len(c.SourceRefs) == 0 {
+			return core.NewError("code2truth_coverage_invalid", "orchestrator.validateIntakeCoverage", c.ID+" has no source refs")
+		}
+		for _, ref := range c.SourceRefs {
+			path := ref
+			if i := strings.LastIndex(path, ":"); i > 0 {
+				if _, err := strconv.Atoi(path[i+1:]); err == nil {
+					path = path[:i]
+				}
+			}
+			if path == "" || filepath.IsAbs(path) || strings.HasPrefix(path, ".") {
+				continue
+			}
+			if !known[path] {
+				return core.NewError("code2truth_coverage_invalid", "orchestrator.validateIntakeCoverage",
+					c.ID+" references a source not in the inventory: "+path)
+			}
+		}
+	}
+	return nil
 }
 
 func code2truthPriority(rel string) int {

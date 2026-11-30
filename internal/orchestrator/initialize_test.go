@@ -76,4 +76,22 @@ func TestInitializeProjectResumable(t *testing.T) {
 	if step(m3, "intake").Status != "done" {
 		t.Fatalf("intake not reused: %+v", m3.Steps)
 	}
+	if m3.SourceSig == "" {
+		t.Fatal("manifest missing source_sig")
+	}
+
+	// A source change must change the signature (intake re-runs, not reused).
+	if err := os.WriteFile(filepath.Join(root, "main.go"), []byte("package main\n\nfunc Hello() string { return \"changed\" }\n\nfunc main() {}\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	m4, err := eng.InitializeProject(InitializeOptions{ProjectRoot: root, Feature: "demo", Target: root, ArchitectureFile: arch, By: "host"})
+	if err != nil {
+		t.Fatalf("re-initialize after source change: %v", err)
+	}
+	if m4.SourceSig == m3.SourceSig {
+		t.Fatal("source signature did not change after edit")
+	}
+	if step(m4, "intake").Status != "done" {
+		t.Fatalf("intake not re-run after drift: %+v", m4.Steps)
+	}
 }

@@ -43,10 +43,10 @@ func newTruthCmd() *cobra.Command {
 		newTruthRolesCmd(),
 		newTruthSemanticReviewCmd(),
 		newTruthMigrateCmd(), newTruthTreeCmd(), newTruthNodeCmd(), newTruthSnapshotCmd(),
-		newTruthAdoptCmd(), newTruthAdoptionCmd(), newTruthArchitectureCmd(),
+		newTruthAdoptCmd(), newTruthAdoptionCmd(), newTruthArchitectureCmd(), newTruthRegressionCmd(),
 		newTruthFeatureCmd(),
 	)
-	hideAllBut(c, "create", "intent", "confirm", "freeze", "refreeze", "show", "tree", "node", "adopt", "adoption", "architecture")
+	hideAllBut(c, "create", "intent", "confirm", "freeze", "refreeze", "show", "tree", "node", "adopt", "adoption", "architecture", "regression")
 	return c
 }
 

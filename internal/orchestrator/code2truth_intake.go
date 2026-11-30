@@ -97,6 +97,9 @@ func (e *Engine) code2TruthIntake(projectRoot, version, slug, targetRoot, by str
 		return Code2TruthView{}, core.NewError(core.ReasonCode2TruthClaimsEmpty, "truth.Code2Truth",
 			"intake produced no reviewable claim; empty claim tables are an intake failure")
 	}
+	if err := validateIntakeCoverage(inv, claims); err != nil {
+		return Code2TruthView{}, err
+	}
 	if ambiguity == nil {
 		ambiguity = []Code2TruthAmbiguity{}
 	}

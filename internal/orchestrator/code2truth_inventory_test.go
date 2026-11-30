@@ -33,3 +33,35 @@ func TestCode2TruthInventoryRecordsSymlinksAndOversized(t *testing.T) {
 		t.Fatalf("oversized not recorded: %v", inv.Oversized)
 	}
 }
+
+func TestSourceEpochChangesWithContent(t *testing.T) {
+	root := t.TempDir()
+	p := filepath.Join(root, "main.go")
+	if err := os.WriteFile(p, []byte("package main\nfunc A(){}\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	e1 := collectCode2TruthInventory(root).SourceEpoch
+	if e1 == "" {
+		t.Fatal("empty source epoch")
+	}
+	if err := os.WriteFile(p, []byte("package main\nfunc A(){}\nfunc B(){}\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	e2 := collectCode2TruthInventory(root).SourceEpoch
+	if e1 == e2 {
+		t.Fatalf("source epoch did not change after edit: %s", e1)
+	}
+}
+
+func TestValidateIntakeCoverage(t *testing.T) {
+	inv := Code2TruthInventory{Files: []Code2TruthFile{{Path: "a.go"}}}
+	if err := validateIntakeCoverage(inv, []Code2TruthClaim{{ID: "C1", SourceRefs: []string{"a.go:1"}}}); err != nil {
+		t.Fatalf("valid ref rejected: %v", err)
+	}
+	if err := validateIntakeCoverage(inv, []Code2TruthClaim{{ID: "C2", SourceRefs: []string{"b.go:1"}}}); err == nil {
+		t.Fatal("non-inventoried source accepted")
+	}
+	if err := validateIntakeCoverage(inv, []Code2TruthClaim{{ID: "C3"}}); err == nil {
+		t.Fatal("claim without refs accepted")
+	}
+}
