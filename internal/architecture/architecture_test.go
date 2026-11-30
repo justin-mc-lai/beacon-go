@@ -57,11 +57,14 @@ func TestValidateRejectsDanglingReferences(t *testing.T) {
 }
 
 func TestRenderHTMLDrillDown(t *testing.T) {
-	got := string(RenderHTML(baseModel(), RenderOptions{Version: "v0.0.1", Hash: "abc123", TreeHref: "../tree/index.html"}))
+	got := string(RenderHTML(baseModel(), RenderOptions{Version: "v0.0.1", Hash: "abc123", TreeHref: "../tree/index.html", HomeHref: "/"}))
 	if !strings.Contains(got, `id="entity-svc"`) || !strings.Contains(got, `href="../tree/index.html#t1"`) {
 		t.Fatalf("render missing entity/drill-down: %s", got)
 	}
 	if !strings.Contains(got, "abc123") {
 		t.Fatal("render missing source hash")
+	}
+	if !strings.Contains(got, `href="/"`) || !strings.Contains(got, "需求树视图") {
+		t.Fatal("render missing workbench switch link")
 	}
 }

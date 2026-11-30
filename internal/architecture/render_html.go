@@ -11,6 +11,7 @@ type RenderOptions struct {
 	Version  string
 	Hash     string
 	TreeHref string // e.g. "../../tree/v0.0.1/index.html"; empty -> "#node"
+	HomeHref string // link back to the tree workbench root, e.g. "/"
 }
 
 func nodeHref(opts RenderOptions, nodeID string) string {
@@ -53,8 +54,12 @@ func RenderHTML(m Model, opts RenderOptions) []byte {
 	b.WriteString("h2{margin:0 0 4px;font-size:16px}.muted{color:#57606a;font-size:12px}")
 	b.WriteString("code{background:#eff1f3;border-radius:4px;padding:1px 4px;font-size:12px}")
 	b.WriteString(".rel li,.map li{margin:2px 0}a.node{color:#0969da}</style></head><body>\n")
-	fmt.Fprintf(&b, "<header><strong>Architecture</strong> · %s · entities %d · relations %d · mappings %d<br><span class=\"muted\">source hash <code>%s</code></span></header>\n",
-		html.EscapeString(opts.Version), len(m.Entities), len(m.Relations), len(m.Mappings), html.EscapeString(opts.Hash))
+	fmt.Fprintf(&b, "<header><strong>Architecture</strong> · %s · entities %d · relations %d · mappings %d",
+		html.EscapeString(opts.Version), len(m.Entities), len(m.Relations), len(m.Mappings))
+	if opts.HomeHref != "" {
+		fmt.Fprintf(&b, " · <a href=\"%s\">需求树视图</a>", html.EscapeString(opts.HomeHref))
+	}
+	fmt.Fprintf(&b, "<br><span class=\"muted\">source hash <code>%s</code></span></header>\n", html.EscapeString(opts.Hash))
 	b.WriteString("<main><nav>\n")
 	for _, e := range m.Entities {
 		fmt.Fprintf(&b, "<a href=\"#entity-%s\">%s <span class=\"k\">%s · %s</span></a>\n",

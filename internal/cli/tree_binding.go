@@ -17,6 +17,7 @@ import (
 	"sync"
 	"time"
 
+	"beacon-go/internal/architecture"
 	"beacon-go/internal/core"
 	"beacon-go/internal/intenttree"
 	"beacon-go/internal/store"
@@ -102,11 +103,28 @@ func newTreeBindingHandler(st *store.Store, projRoot, dir, origin, token string)
 			project := projRoot
 			page, err := renderCurrentTree(dir, project, idx, intenttree.RenderContext{
 				RequirementVersion: idx.Version, BindingURL: "/binding", BindingToken: token,
+				ArchitectureURL: "/architecture",
 			})
 			if err != nil {
 				http.Error(w, err.Error(), 500)
 				return
 			}
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write(page)
+		case r.URL.Path == "/architecture" && r.Method == http.MethodGet:
+			model, err := architecture.Load(dir)
+			if err != nil {
+				http.Error(w, err.Error(), 500)
+				return
+			}
+			version := ""
+			if idx, ierr := intenttree.ReadIndex(dir); ierr == nil {
+				version = idx.Version
+			}
+			hash, _ := model.Hash()
+			page := architecture.RenderHTML(model, architecture.RenderOptions{
+				Version: version, Hash: hash, TreeHref: "/", HomeHref: "/",
+			})
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			_, _ = w.Write(page)
 		case r.URL.Path == "/binding" && r.Method == http.MethodPost:

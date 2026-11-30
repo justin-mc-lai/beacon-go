@@ -30,6 +30,7 @@ type RenderContext struct {
 	BackURL            string
 	BindingURL         string
 	BindingToken       string
+	ArchitectureURL    string
 }
 
 // GateVerdictStatus is the read-only gate result shown in a node's
@@ -142,7 +143,7 @@ func RenderHTMLTreeWithContext(idx Index, bodies map[string]Node, truth map[stri
 func writeHTMLHead(b *strings.Builder, idx Index, bodies map[string]Node, rc RenderContext) {
 	fmt.Fprintf(b, "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n")
 	fmt.Fprintf(b, "<!-- source: %s -->\n", SourceHash(idx))
-	fmt.Fprintf(b, "<title>需求工作台 · %s</title><style>%s</style></head><body>\n", esc(idx.Version), css)
+	fmt.Fprintf(b, "<title>需求工作台 · %s</title><style>%s</style></head><body data-version=\"%s\">\n", esc(idx.Version), css, esc(idx.Version))
 }
 
 const css = `
@@ -156,7 +157,7 @@ const css = `
 .brand{font-weight:700;font-size:16px;letter-spacing:-.01em;margin:0 0 2px}
 .sub{color:var(--muted);font-size:12px;margin:0 0 16px}
 .filter{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;font:12px/1.4 inherit;margin:0 0 14px}
-.tree{list-style:none;margin:0;padding:0}.tree-item{margin:1px 0}.tree-children{list-style:none;margin:0;padding:0;display:none}.tree-item.open>.tree-children{display:block}.tree-row{display:flex;align-items:center;gap:2px}.tree-toggle{width:18px;height:22px;border:0;background:transparent;cursor:pointer;color:#6b7280;padding:0;font-size:13px}.tree-toggle:before{content:"▸"}.tree-item.open>.tree-row .tree-toggle:before{content:"▾"}.tree-spacer{width:18px;flex:none}.tree-tools{display:flex;gap:6px;margin:0 0 8px}.tree-tools button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 7px;font-size:11px;color:#374151;cursor:pointer}.tree-tools button:hover{background:var(--accent-soft)}.status-legend{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}.status-badge{font-size:10px;line-height:1.5;border-radius:999px;padding:0 5px;border:1px solid var(--line);color:#6b7280;white-space:nowrap}.status-draft{color:#6b7280;background:#f3f4f6}.status-frozen{color:#2f6f4e;background:#f1f8f4;border-color:#b7d7c5}.status-implemented{color:#1d4ed8;background:#eff6ff;border-color:#bfdbfe}.status-verified{color:#166534;background:#dcfce7;border-color:#86efac}.status-change_pending{color:#9a5b13;background:#fffaf1;border-color:#efd4ad}.status-deprecated{color:#6b7280;background:#f3f4f6}.status-blocked{color:#991b1b;background:#fef2f2;border-color:#fecaca}
+.tree{list-style:none;margin:0;padding:0}.tree-item{margin:1px 0}.tree-children{list-style:none;margin:0;padding:0;display:none}.tree-item.open>.tree-children{display:block}.tree-row{display:flex;align-items:center;gap:2px}.tree-toggle{width:18px;height:22px;border:0;background:transparent;cursor:pointer;color:#6b7280;padding:0;font-size:13px}.tree-toggle:before{content:"▸"}.tree-item.open>.tree-row .tree-toggle:before{content:"▾"}.tree-spacer{width:18px;flex:none}.tree-tools{display:flex;gap:6px;margin:0 0 8px}.tree-tools button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 7px;font-size:11px;color:#374151;cursor:pointer}.tree-tools button:hover{background:var(--accent-soft)}.tree-tools a{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 7px;font-size:11px;color:var(--accent);cursor:pointer;text-decoration:none;white-space:nowrap}.tree-tools a:hover{background:var(--accent-soft)}.status-legend{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}.status-badge{font-size:10px;line-height:1.5;border-radius:999px;padding:0 5px;border:1px solid var(--line);color:#6b7280;white-space:nowrap}.status-draft{color:#6b7280;background:#f3f4f6}.status-frozen{color:#2f6f4e;background:#f1f8f4;border-color:#b7d7c5}.status-implemented{color:#1d4ed8;background:#eff6ff;border-color:#bfdbfe}.status-verified{color:#166534;background:#dcfce7;border-color:#86efac}.status-change_pending{color:#9a5b13;background:#fffaf1;border-color:#efd4ad}.status-deprecated{color:#6b7280;background:#f3f4f6}.status-blocked{color:#991b1b;background:#fef2f2;border-color:#fecaca}
 .node{display:flex;align-items:center;gap:6px;width:100%;border:0;background:transparent;text-align:left;color:var(--ink);padding:4px 7px;border-radius:7px;cursor:pointer;font:13px/1.5 inherit}
 .node:hover{background:#efede8}.node.active{background:#e8f0eb;color:#17412c;font-weight:600}
 .node .label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -210,6 +211,11 @@ func writeTreePane(b *strings.Builder, idx Index, children map[string][]IndexEnt
 	}
 	b.WriteString(`<aside class="pane tree-pane">`)
 	fmt.Fprintf(b, `<div class="brand">%s</div><div class="sub">需求树 · %d 节点</div>`, esc(root.Title), len(idx.Nodes))
+	b.WriteString(`<div class="tree-tools"><button id="copy-ref" type="button">复制节点引用</button>`)
+	if rc.ArchitectureURL != "" {
+		fmt.Fprintf(b, `<a href="%s">架构视图</a>`, esc(rc.ArchitectureURL))
+	}
+	b.WriteString(`</div>`)
 	requirement := rc.RequirementVersion
 	if requirement == "" {
 		requirement = idx.Version
@@ -407,8 +413,10 @@ const byId=Object.fromEntries(buttons.map(b=>[b.dataset.node,b]));
 const slots=[...document.querySelectorAll('.fsm-slot')];
 const head=document.getElementById('fsm-head'), title=document.getElementById('fsm-title');
 const empty=document.getElementById('fsm-empty');
+let currentId='';
 function select(id){
  const btn=byId[id]; if(!btn)return;
+ currentId=id;
  buttons.forEach(b=>b.classList.toggle('active',b===btn));
  panels.forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==id));
  const owner=btn.dataset.fsm; const own=btn.dataset.own==='1';
@@ -458,6 +466,8 @@ function ownMatch(li,text,status){const b=li.querySelector(':scope > .tree-row .
 function applyFilter(){const raw=(filter&&filter.value.trim().toLowerCase())||'';let status=activeStatus,text=raw;if(raw.startsWith('status:')){status=raw.slice(7).trim();text='';}function walk(li){const kids=[...li.querySelectorAll(':scope > .tree-children > .tree-item')];let child=false;kids.forEach(k=>{if(walk(k))child=true;});const own=ownMatch(li,text,status);const show=own||child;li.classList.toggle('hidden',!show);if(child)li.classList.add('open');return show;}treeItems().filter(i=>!i.parentElement.closest('.tree-item')).forEach(walk);}
 if(filter){filter.addEventListener('input',applyFilter);}
 restoreTree();
+const copyRef=document.getElementById('copy-ref');
+if(copyRef){copyRef.addEventListener('click',()=>{if(!currentId)return;const ref=(document.body.dataset.version||'')+'#'+currentId;const done=()=>{copyRef.textContent='已复制';setTimeout(()=>copyRef.textContent='复制节点引用',1200);};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(ref).then(done,done);}else{done();}});}
 select(location.hash.slice(1)||'%s');
 </script>`, esc(idx.RootID))
 }
