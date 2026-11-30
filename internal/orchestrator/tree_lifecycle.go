@@ -2,12 +2,17 @@ package orchestrator
 
 import (
 	"context"
+	"crypto/sha256"
 	"database/sql"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"os"
+	"path/filepath"
 	"strings"
 
 	"beacon-go/internal/core"
+	"beacon-go/internal/intenttree"
 	"beacon-go/internal/store"
 )
 
@@ -367,4 +372,138 @@ func (e *Engine) CompleteTreeRun(runID, approvedBy string) (RunView, error) {
 // LatestTreeGate returns the newest tree gate of a run/type (read-only).
 func (e *Engine) LatestTreeGate(runID, gateType string) (store.TreeGateRecord, error) {
 	return e.store.Gates().LatestTree(runID, gateType)
+}
+
+// EvaluateTreeGate evaluates a tree gate from real leaf evidence in the run's
+// current binding scope, then records the verdict (pass/blocked) bound to the
+// binding generation/scope/candidate. A leaf counts only when it is verified
+// or delivered AND its recorded evidence artifact still matches its hash.
+// `release` additionally requires a current passing `verify` tree gate.
+func (e *Engine) EvaluateTreeGate(runID, gateType, by string) (store.TreeGateRecord, error) {
+	run, err := e.store.Runs().GetByID(runID)
+	if err != nil {
+		return store.TreeGateRecord{}, err
+	}
+	if run.Origin != "tree" {
+		return store.TreeGateRecord{}, core.NewError("tree_gate_invalid", "goal.EvaluateTreeGate", "only tree runs evaluate tree gates")
+	}
+	binding, err := e.store.RunBindings().Current(runID)
+	if err != nil {
+		return store.TreeGateRecord{}, core.NewError("tree_binding_required", "goal.EvaluateTreeGate", "install a binding before evaluating a gate")
+	}
+	ver, err := e.store.Projects().GetVersionByID(run.ProjectVersionID)
+	if err != nil {
+		return store.TreeGateRecord{}, err
+	}
+	proj, err := e.store.Projects().GetByID(ver.ProjectID)
+	if err != nil {
+		return store.TreeGateRecord{}, err
+	}
+	dir, err := intenttree.ResolveTreeLocation(proj.RootPath, ver.DocsRoot)
+	if err != nil {
+		return store.TreeGateRecord{}, err
+	}
+	idx, err := intenttree.ReadIndex(dir)
+	if err != nil {
+		return store.TreeGateRecord{}, err
+	}
+	children := map[string][]intenttree.IndexEntry{}
+	byID := map[string]intenttree.IndexEntry{}
+	for _, en := range idx.Nodes {
+		children[en.ParentID] = append(children[en.ParentID], en)
+		byID[en.ID] = en
+	}
+	var reasons []string
+	leaves := 0
+	var walk func(string) error
+	walk = func(id string) error {
+		en, ok := byID[id]
+		if !ok {
+			reasons = append(reasons, "tree_node_missing:"+id)
+			return nil
+		}
+		if en.Status == intenttree.StatusDeprecated {
+			return nil
+		}
+		if en.Kind == intenttree.KindTouchpoint {
+			leaves++
+			if err := e.evaluateLeafEvidence(dir, id); err != nil {
+				reasons = append(reasons, err.Error())
+			}
+		}
+		for _, ch := range children[id] {
+			if err := walk(ch.ID); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	if err := walk(binding.NodeID); err != nil {
+		return store.TreeGateRecord{}, err
+	}
+	if leaves == 0 {
+		reasons = append(reasons, "tree_scope_no_leaf")
+	}
+	if gateType == "release" {
+		if ok, reason := e.treeGatePasses(runID, "verify"); !ok {
+			reasons = append(reasons, reason)
+		}
+	}
+	verdict := "pass"
+	if len(reasons) > 0 {
+		verdict = "blocked"
+		// de-duplicate
+		seen := map[string]bool{}
+		uniq := reasons[:0]
+		for _, r := range reasons {
+			if !seen[r] {
+				seen[r] = true
+				uniq = append(uniq, r)
+			}
+		}
+		reasons = uniq
+	}
+	return e.store.Gates().RecordTree(store.TreeGateRecord{
+		RunID: runID, GateType: gateType, Verdict: verdict, ReasonCodes: reasons,
+		ProjectVersionID: binding.ProjectVersionID, ScopeHash: binding.ScopeHash,
+		CandidateSHA256: binding.CandidateSHA256, BindingGeneration: binding.Generation,
+	})
+}
+
+// evaluateLeafEvidence requires a verified/delivered leaf whose recorded
+// evidence artifact still exists and matches the recorded content hash.
+func (e *Engine) evaluateLeafEvidence(dir, nodeID string) error {
+	n, err := intenttree.ReadNode(dir, nodeID)
+	if err != nil {
+		return errors.New("tree_leaf_unreadable:" + nodeID)
+	}
+	if n.Status != intenttree.StatusVerified && n.Status != intenttree.StatusDelivered {
+		return errors.New("tree_leaf_unverified:" + nodeID)
+	}
+	if n.VerificationEvidence == nil {
+		return errors.New("tree_leaf_evidence_missing:" + nodeID)
+	}
+	arts, err := e.store.Artifacts().ListByScope("node", nodeID)
+	if err != nil {
+		return errors.New("tree_leaf_evidence_unreadable:" + nodeID)
+	}
+	for _, art := range arts {
+		if art.ID != n.VerificationEvidence.ArtifactID {
+			continue
+		}
+		raw, rerr := os.ReadFile(art.AbsPath)
+		if rerr != nil {
+			return errors.New("tree_leaf_evidence_missing:" + nodeID)
+		}
+		sum := sha256.Sum256(raw)
+		got := hex.EncodeToString(sum[:])
+		if got != art.ContentHash || got != n.VerificationEvidence.ContentHash {
+			return errors.New("tree_leaf_evidence_mismatch:" + nodeID)
+		}
+		if filepath.Clean(art.AbsPath) == "" {
+			return errors.New("tree_leaf_evidence_path_invalid:" + nodeID)
+		}
+		return nil
+	}
+	return errors.New("tree_leaf_evidence_not_registered:" + nodeID)
 }

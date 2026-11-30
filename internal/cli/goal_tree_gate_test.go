@@ -44,4 +44,8 @@ func TestGoalTreeGateAndApproveReleaseCLI(t *testing.T) {
 	if _, err := runCLI(t, "goal", "gate", "record-tree", "--run-id", run.ID, "--type", "nope", "--verdict", "pass", "--by", "qa"); err == nil {
 		t.Fatal("invalid gate type accepted")
 	}
+	// evaluate-tree is wired but must refuse when no canonical tree exists.
+	if _, err := runCLI(t, "goal", "gate", "evaluate-tree", "--run-id", run.ID, "--type", "verify", "--by", "qa"); err == nil {
+		t.Fatal("evaluate-tree accepted a run with no canonical tree")
+	}
 }

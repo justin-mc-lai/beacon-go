@@ -130,3 +130,53 @@ func newGoalApproveReleaseCmd() *cobra.Command {
 	_ = c.MarkFlagRequired("approved-by")
 	return c
 }
+
+// newGoalTreeGateEvaluateCmd evaluates a tree gate from real leaf evidence and
+// records the verdict bound to the run's current binding.
+func newGoalTreeGateEvaluateCmd() *cobra.Command {
+	var runID, gateType, by string
+	var asJSON bool
+	c := &cobra.Command{
+		Use:   "evaluate-tree",
+		Short: "Evaluate a tree gate from leaf evidence and record the verdict",
+		Args:  cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if gateType != "verify" && gateType != "release" {
+				return fail("tree_gate_invalid", "goal gate evaluate-tree", "--type must be verify or release")
+			}
+			eng, closeFn, err := goalEngine("")
+			if err != nil {
+				return err
+			}
+			defer closeFn()
+			rec, err := eng.EvaluateTreeGate(runID, gateType, by)
+			if err != nil {
+				return err
+			}
+			if asJSON {
+				if perr := printJSON(cmd, rec); perr != nil {
+					return perr
+				}
+			} else {
+				fmt.Fprintf(cmd.OutOrStdout(), "gate %s %s %s generation=%d reasons=%s\n",
+					rec.GateType, rec.Verdict, rec.RunID, rec.BindingGeneration, strings.Join(rec.ReasonCodes, ","))
+			}
+			if rec.Verdict != "pass" {
+				code := "tree_gate_blocked"
+				if len(rec.ReasonCodes) > 0 {
+					code = rec.ReasonCodes[0]
+				}
+				return fail(code, "goal gate evaluate-tree", "tree gate blocked")
+			}
+			return nil
+		},
+	}
+	c.Flags().StringVar(&runID, "run-id", "", "goal run id (required)")
+	c.Flags().StringVar(&gateType, "type", "", "gate type: verify | release (required)")
+	c.Flags().StringVar(&by, "by", "", "evaluator identity (required)")
+	c.Flags().BoolVar(&asJSON, "json", false, "emit one JSON document")
+	_ = c.MarkFlagRequired("run-id")
+	_ = c.MarkFlagRequired("type")
+	_ = c.MarkFlagRequired("by")
+	return c
+}

@@ -2,10 +2,12 @@ package orchestrator
 
 import (
 	"context"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
+	"beacon-go/internal/intenttree"
 	"beacon-go/internal/store"
 )
 
@@ -130,5 +132,100 @@ func TestTreeCompleteRequiresGateAndApproval(t *testing.T) {
 	v, err := eng.CompleteTreeRun(run.ID, "human")
 	if err != nil || v.Status != "completed" {
 		t.Fatalf("complete: %+v %v", v, err)
+	}
+}
+
+func hasReason(list []string, want string) bool {
+	for _, s := range list {
+		if s == want {
+			return true
+		}
+	}
+	return false
+}
+
+func TestEvaluateTreeGateUsesRealLeafEvidence(t *testing.T) {
+	root := t.TempDir()
+	st, err := store.Open(filepath.Join(t.TempDir(), "beacon.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	proj, err := st.Projects().Register(store.Project{RootPath: root, Name: "demo"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ver, err := st.Projects().AddVersion(store.ProjectVersion{ProjectID: proj.ID, Version: "v0.0.1", DocsRoot: "docs/beacon/v0.0.1", IsCurrent: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := intenttree.TreeDir(root, ver.DocsRoot)
+	verif := &intenttree.Verification{Type: "test", Spec: "go test ./..."}
+	nodes := []intenttree.Node{
+		{ID: "root", Kind: intenttree.KindIntent, Path: "root", Status: intenttree.StatusFrozen},
+		{ID: "m", Kind: intenttree.KindModule, ParentID: "root", Path: "m", Status: intenttree.StatusFrozen},
+		{ID: "f", Kind: intenttree.KindFeature, ParentID: "m", Path: "m/f", Status: intenttree.StatusFrozen},
+		{ID: "t1", Kind: intenttree.KindTouchpoint, ParentID: "f", Path: "m/f/t1", Status: intenttree.StatusFrozen,
+			ACs: []intenttree.AC{{ID: "a1", Text: "x"}}, Verification: verif},
+	}
+	write := func(ns []intenttree.Node) {
+		t.Helper()
+		idx := intenttree.Index{Schema: intenttree.Schema, Version: ver.Version, RootID: "root"}
+		for i := range ns {
+			n, err := intenttree.Stamp(ns[i])
+			if err != nil {
+				t.Fatal(err)
+			}
+			ns[i] = n
+			if err := intenttree.WriteNode(dir, n); err != nil {
+				t.Fatal(err)
+			}
+			idx.Nodes = append(idx.Nodes, intenttree.IndexEntry{ID: n.ID, ParentID: n.ParentID, Kind: n.Kind,
+				Status: n.Status, Title: n.Title, Path: n.Path, Fingerprint: n.Fingerprint, FingerprintAlg: n.FingerprintAlg})
+		}
+		if err := intenttree.WriteIndex(dir, idx); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(nodes)
+	eng := NewEngine(st)
+	run, err := eng.CreateInvestigationRun(InvestigationRunOptions{ProjectRoot: root, NodeID: "t1", By: "host"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := eng.InstallRunBinding(InstallBindingOptions{RunID: run.ID, NodeID: "t1",
+		ScopeHash: strings.Repeat("b", 64), ContractFingerprint: strings.Repeat("a", 64), By: "owner"}); err != nil {
+		t.Fatal(err)
+	}
+	proof := filepath.Join(root, "proof.txt")
+	if err := os.WriteFile(proof, []byte("evidence-v1\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	reg, err := eng.RegisterScopedArtifact("node", "t1", "test_result", proof, "qa")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range nodes {
+		if nodes[i].ID == "t1" {
+			nodes[i].Status = intenttree.StatusVerified
+			nodes[i].VerificationEvidence = &intenttree.EvidenceRef{ArtifactID: reg.Artifact.ID, ContentHash: reg.Artifact.ContentHash, By: "qa", At: "now"}
+		}
+	}
+	write(nodes)
+
+	rec, err := eng.EvaluateTreeGate(run.ID, "verify", "host")
+	if err != nil || rec.Verdict != "pass" {
+		t.Fatalf("verify gate: %+v %v", rec, err)
+	}
+	rel, err := eng.EvaluateTreeGate(run.ID, "release", "host")
+	if err != nil || rel.Verdict != "pass" {
+		t.Fatalf("release gate: %+v %v", rel, err)
+	}
+	if err := os.WriteFile(proof, []byte("tampered\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	bad, err := eng.EvaluateTreeGate(run.ID, "verify", "host")
+	if err != nil || bad.Verdict != "blocked" || !hasReason(bad.ReasonCodes, "tree_leaf_evidence_mismatch:t1") {
+		t.Fatalf("tamper: %+v %v", bad, err)
 	}
 }
