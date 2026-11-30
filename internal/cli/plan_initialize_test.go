@@ -30,4 +30,10 @@ func TestPlanInitializeCLI(t *testing.T) {
 	}
 	// Re-run is idempotent.
 	mustRun(t, "plan", "initialize", "--project", proj, "--feature", "demo", "--target", proj, "--by", "host", "--json")
+
+	// local-only keeps the SDD state out of git and flips the project mode.
+	mustRun(t, "plan", "initialize", "--project", proj, "--feature", "demo", "--target", proj, "--by", "host", "--local-only", "--json")
+	if !localOnlyMode(proj) {
+		t.Fatal("local-only mode not set")
+	}
 }

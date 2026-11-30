@@ -6,11 +6,12 @@ import (
 	"github.com/spf13/cobra"
 
 	"beacon-go/internal/orchestrator"
+	"beacon-go/internal/store"
 )
 
 func newPlanInitializeCmd() *cobra.Command {
 	var project, version, feature, target, archFile, by, adoptNode string
-	var adopt, force, asJSON bool
+	var adopt, force, asJSON, localOnly bool
 	c := &cobra.Command{
 		Use:   "initialize",
 		Short: "Resumable first-time init: code2truth intake + optional architecture/adoption; never fabricates the tree",
@@ -21,6 +22,18 @@ func newPlanInitializeCmd() *cobra.Command {
 				return err
 			}
 			defer st.Close()
+			root := store.ResolveRootPath(project)
+			if localOnly {
+				if err := setLocalOnlyMode(root); err != nil {
+					return err
+				}
+				if err := ensureArtifactsIgnored(root); err != nil {
+					return err
+				}
+				if err := ensureDocsIgnored(root); err != nil {
+					return err
+				}
+			}
 			eng := orchestrator.NewEngine(st)
 			m, err := eng.InitializeProject(orchestrator.InitializeOptions{
 				ProjectRoot: project, Version: version, Feature: feature, Target: target,
@@ -49,6 +62,7 @@ func newPlanInitializeCmd() *cobra.Command {
 	c.Flags().StringVar(&adoptNode, "adopt-node", "", "adoption scope node (empty = whole project)")
 	c.Flags().StringVar(&by, "by", "", "host/human identity")
 	c.Flags().BoolVar(&force, "force", false, "redo completed steps")
+	c.Flags().BoolVar(&localOnly, "local-only", false, "keep .beacon/ and docs/beacon/ local (never commit SDD state)")
 	c.Flags().BoolVar(&asJSON, "json", false, "emit one JSON document")
 	_ = c.MarkFlagRequired("feature")
 	_ = c.MarkFlagRequired("target")
