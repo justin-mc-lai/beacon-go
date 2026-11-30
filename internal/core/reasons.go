@@ -756,8 +756,8 @@ const (
 )
 
 // PlannerReviewRouteCode builds record_review_decision's drift
-// routing code for one drift route (canonical beacon-go-truth /
-// beacon-go-change, or deprecated beacon-gen-* aliases): it spells it
+// routing code for one drift route (beacon-go-truth / beacon-go-change):
+// it spells it
 // planner_review_route_<route> with dashes folded to underscores.
 func PlannerReviewRouteCode(route string) string {
 	return "planner_review_route_" + strings.ReplaceAll(route, "-", "_")

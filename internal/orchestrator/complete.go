@@ -37,7 +37,7 @@ func (e *Engine) AttachVerifier(runID string, refs []string, source, executorID 
 		return RunView{}, err
 	}
 	if source == "" {
-		source = "beacon-eval-qa" // v1 default
+		source = "beacon-go-verify"
 	}
 	executor := executorID
 	if executor == "" {

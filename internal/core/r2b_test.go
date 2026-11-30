@@ -28,12 +28,13 @@ func TestRouteReviewDecisionBranches(t *testing.T) {
 	if res.NextStage != LoopDriftRouting || res.ReasonCode != "planner_review_route_beacon_go_change" {
 		t.Errorf("drift: %+v", res)
 	}
-	// Deprecated v1 alias still routes to drift (older reviewer packets).
+	// Legacy v1 route tokens were removed: an old token on a non-blocking
+	// finding no longer routes to drift and fails closed as unhandled.
 	res = RouteReviewDecision(ReviewRouteInput{
-		Packet: pkt("beacon-gen-change", ReviewFinding{Severity: "P0"}), AutoDecide: true,
+		Packet: pkt("beacon-gen-change", ReviewFinding{Severity: "P3"}), AutoDecide: true,
 	})
-	if res.NextStage != LoopDriftRouting || res.ReasonCode != "planner_review_route_beacon_gen_change" {
-		t.Errorf("legacy drift alias: %+v", res)
+	if res.NextStage != LoopErrorRecovery || res.ReasonCode != ReasonPlannerReviewRouteUnhandled {
+		t.Errorf("legacy route not removed: %+v", res)
 	}
 	// User decision required + cache miss -> wait for the human.
 	p := pkt("", ReviewFinding{Severity: "P2"})

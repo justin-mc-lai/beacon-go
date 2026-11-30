@@ -496,7 +496,7 @@ func newGoalAttachVerifierCmd() *cobra.Command {
 	}
 	c.Flags().StringVar(&runID, "run-id", "", "goal run id (required)")
 	c.Flags().StringArrayVar(&refs, "ref", nil, "verifier evidence refs (repeatable, at least one required)")
-	c.Flags().StringVar(&source, "source", "beacon-eval-qa", "verifier identity (checker; must differ from the executor)")
+	c.Flags().StringVar(&source, "source", "beacon-go-verify", "verifier identity (checker; must differ from the executor)")
 	c.Flags().StringVar(&executorID, "executor-id", "", "executor identity override for the maker!=checker check")
 	c.Flags().StringVarP(&project, "project", "p", "", "project root path (accepted for v1 parity)")
 	c.Flags().BoolVar(&asJSON, "json", false, "emit one JSON document")

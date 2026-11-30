@@ -74,43 +74,22 @@ type AgentCatalog struct {
 	Authority        map[string]bool     `json:"authority"`
 }
 
-// hostCoreForSkill ports agent_eval_kit's _resolve_host_core_for_skill:
-// legacy/merged skill ids map to their 1+6 host core.
-var hostCoreForSkill = map[string]string{
-	"beacon-eval-qa": "beacon-qa", "beacon-eval-qa-deep": "beacon-qa",
-	"beacon-eval-real-project": "beacon-qa", "beacon-eval-release": "beacon-release",
-	"beacon-gen-change": "beacon-truth", "beacon-gen-refreeze": "beacon-truth",
-	"beacon-gen-truth": "beacon-truth", "beacon-gen-truth-init": "beacon-truth",
-	"beacon-gen-implement":  "beacon-implement",
-	"beacon-pln-brainstorm": "beacon-plan", "beacon-pln-friction": "beacon-plan",
-	"beacon-pln-review": "beacon-plan", "beacon-pln-source": "beacon-plan",
-	"beacon-goal": "beacon-goal",
-}
-
-// harnessShortFromSkillID ports _harness_short_from_skill_id.
+// harnessShortFromSkillID maps a canonical beacon-go-<core> skill to the
+// harness that drives it. Unknown names return "" (caller falls back).
 func harnessShortFromSkillID(skillID string) string {
-	if skillID == "beacon-loop-goal" {
-		return "gov"
-	}
-	if core, ok := strings.CutPrefix(skillID, "beacon-go-"); ok {
-		switch core {
-		case "plan", "truth", "change":
-			return "pln"
-		case "implement":
-			return "gen"
-		case "verify", "release":
-			return "eval"
-		case "goal":
-			return "gov"
-		}
-	}
-	parts := strings.Split(skillID, "-")
-	if len(parts) < 3 || parts[0] != "beacon" {
+	short, ok := strings.CutPrefix(skillID, "beacon-go-")
+	if !ok {
 		return ""
 	}
-	switch parts[1] {
-	case "pln", "gen", "eval", "gov":
-		return parts[1]
+	switch short {
+	case "plan", "truth", "change":
+		return "pln"
+	case "implement":
+		return "gen"
+	case "verify", "release":
+		return "eval"
+	case "goal":
+		return "gov"
 	}
 	return ""
 }
@@ -135,11 +114,7 @@ func BuildAgentCatalog() AgentCatalog {
 			continue
 		}
 		seenSkill[name] = true
-		coreName := hostCoreForSkill[name]
-		if coreName == "" {
-			coreName = name
-		}
-		present := embedded[coreName]
+		present := embedded[name]
 		harness := harnessShortFromSkillID(name)
 		if harness == "" {
 			harness = "eval"
