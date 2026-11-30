@@ -17,6 +17,30 @@ const oldRunDDL = `CREATE TABLE runs (
  run_kind TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN (%s)), iteration INTEGER NOT NULL DEFAULT 0,
  started_at TEXT NOT NULL, ended_at TEXT, metadata_json TEXT NOT NULL DEFAULT '{}')`
 
+const oldV3RunsDDL = `CREATE TABLE runs (
+ id TEXT PRIMARY KEY, feature_id TEXT REFERENCES feature_packages(id),
+ run_kind TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN (%s)), iteration INTEGER NOT NULL DEFAULT 0,
+ started_at TEXT NOT NULL, ended_at TEXT, metadata_json TEXT NOT NULL DEFAULT '{}',
+ record_origin TEXT NOT NULL DEFAULT 'package', project_version_id TEXT REFERENCES project_versions(id),
+ node_id TEXT, contract_fingerprint TEXT, scope_hash TEXT,
+ CHECK (
+  (record_origin IN ('package','history') AND feature_id IS NOT NULL
+   AND project_version_id IS NULL AND node_id IS NULL AND contract_fingerprint IS NULL AND scope_hash IS NULL)
+  OR (record_origin='tree' AND feature_id IS NULL AND project_version_id IS NOT NULL
+   AND node_id IS NOT NULL AND length(trim(node_id))>0
+   AND contract_fingerprint IS NOT NULL AND length(contract_fingerprint)=64
+   AND scope_hash IS NOT NULL AND length(scope_hash)=64)))`
+
+const oldGateDDL = `CREATE TABLE gate_results (
+ id TEXT PRIMARY KEY, feature_id TEXT NOT NULL REFERENCES feature_packages(id),
+ gate_type TEXT NOT NULL, verdict TEXT NOT NULL, reason_codes_json TEXT NOT NULL DEFAULT '[]',
+ evaluated_at TEXT NOT NULL)`
+
+const oldArtifactDDL = `CREATE TABLE artifact_refs (
+ id TEXT PRIMARY KEY, run_id TEXT NOT NULL, kind TEXT NOT NULL, abs_path TEXT NOT NULL,
+ content_hash TEXT NOT NULL, size_bytes INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL,
+ scope_kind TEXT NOT NULL DEFAULT 'feature', scope_id TEXT NOT NULL DEFAULT '')`
+
 func treeMigrationFixture(t *testing.T) string {
 	t.Helper()
 	file := filepath.Join(t.TempDir(), "v2.db")
@@ -26,13 +50,18 @@ func treeMigrationFixture(t *testing.T) string {
 	}
 	defer db.Close()
 	for _, ddl := range schemaDDL() {
-		if strings.Contains(ddl, "CREATE TABLE IF NOT EXISTS runs (") {
+		switch {
+		case strings.Contains(ddl, "CREATE TABLE IF NOT EXISTS runs ("):
 			ddl = fmt.Sprintf(oldRunDDL, runStatusCheckList())
-		}
-		if strings.Contains(ddl, "CREATE TABLE IF NOT EXISTS lifecycle_events (") {
+		case strings.Contains(ddl, "CREATE TABLE IF NOT EXISTS lifecycle_events ("):
 			ddl = strings.Replace(ddl, "feature_id TEXT,", "feature_id TEXT NOT NULL,", 1)
+		case strings.Contains(ddl, "CREATE TABLE IF NOT EXISTS gate_results ("):
+			ddl = oldGateDDL
+		case strings.Contains(ddl, "CREATE TABLE IF NOT EXISTS artifact_refs ("):
+			ddl = oldArtifactDDL
 		}
-		if strings.Contains(ddl, "idx_runs_tree_scope") || strings.Contains(ddl, "record_origin") && !strings.Contains(ddl, "CREATE TABLE ") || strings.Contains(ddl, "trg_events_no_replace") || strings.Contains(ddl, "run_bindings") {
+		if strings.Contains(ddl, "run_bindings") || strings.Contains(ddl, "CREATE TRIGGER") ||
+			strings.Contains(ddl, "idx_gate_results_run") || strings.Contains(ddl, "idx_runs_tree_scope") {
 			continue
 		}
 		if _, err := db.Exec(ddl); err != nil {
@@ -59,7 +88,7 @@ func treeMigrationFixture(t *testing.T) string {
 }
 
 func TestTreeLedgerMigrationRollsBackEveryDestructiveStep(t *testing.T) {
-	for _, step := range []string{"runs:copied", "runs:dropped", "runs:renamed", "lifecycle_events:copied", "lifecycle_events:dropped", "lifecycle_events:renamed", "triggers-created", "before-commit"} {
+	for _, step := range []string{"runs:copied", "runs:dropped", "runs:renamed", "lifecycle_events:copied", "lifecycle_events:dropped", "lifecycle_events:renamed", "gate_results:copied", "gate_results:dropped", "gate_results:renamed", "artifact-refs:upgraded", "triggers-created", "before-commit"} {
 		t.Run(step, func(t *testing.T) {
 			file := treeMigrationFixture(t)
 			db, err := sql.Open("sqlite", file+"?_pragma=foreign_keys(1)")
@@ -476,8 +505,8 @@ func TestTreeLedgerMigrationPreservesHistoryAndAllowsNoPackageRun(t *testing.T) 
 	}
 }
 
-// treeMigrationV3Fixture builds a v3 pre-state (current tables minus the
-// v4 run_bindings table) so the v3->v4 step is exercised on its own.
+// treeMigrationV3Fixture builds a v3 pre-state (13-col runs, 6-col gates,
+// 9-col artifacts, no run_bindings) so the v3->v5 step is exercised directly.
 func treeMigrationV3Fixture(t *testing.T) string {
 	t.Helper()
 	file := filepath.Join(t.TempDir(), "v3.db")
@@ -487,7 +516,16 @@ func treeMigrationV3Fixture(t *testing.T) string {
 	}
 	defer db.Close()
 	for _, ddl := range schemaDDL() {
-		if strings.Contains(ddl, "run_bindings") {
+		switch {
+		case strings.Contains(ddl, "CREATE TABLE IF NOT EXISTS runs ("):
+			ddl = fmt.Sprintf(oldV3RunsDDL, runStatusCheckList())
+		case strings.Contains(ddl, "CREATE TABLE IF NOT EXISTS gate_results ("):
+			ddl = oldGateDDL
+		case strings.Contains(ddl, "CREATE TABLE IF NOT EXISTS artifact_refs ("):
+			ddl = oldArtifactDDL
+		}
+		if strings.Contains(ddl, "run_bindings") || strings.Contains(ddl, "CREATE TRIGGER") ||
+			strings.Contains(ddl, "idx_gate_results_run") {
 			continue
 		}
 		if _, err := db.Exec(ddl); err != nil {
@@ -552,5 +590,34 @@ func TestTreeLedgerV3AddsImmutableBindings(t *testing.T) {
 	}
 	if _, err := s.db.Exec(`DELETE FROM run_bindings WHERE id='bind1'`); err == nil {
 		t.Fatal("binding delete accepted")
+	}
+}
+
+// v5 allows an unbound tree run (no fingerprints), and the run projection may
+// carry a binding only when a matching immutable run_bindings row exists at a
+// higher generation.
+func TestTreeLedgerV5UnboundRunAndBindingProjection(t *testing.T) {
+	file := treeMigrationV3Fixture(t)
+	s, err := OpenWithOptions(file, OpenOptions{AllowMigration: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if _, err := s.DB().Exec(`INSERT INTO runs(id,run_kind,status,iteration,started_at,record_origin,project_version_id)
+		VALUES('draft','goal','Running',0,'now','tree','v')`); err != nil {
+		t.Fatalf("unbound tree run rejected: %v", err)
+	}
+	if _, err := s.RunBindings().Insert(RunBinding{
+		RunID: "draft", Generation: 1, ProjectVersionID: "v", NodeID: "n",
+		ScopeHash: strings.Repeat("b", 64), ContractFingerprint: strings.Repeat("a", 64), AuthorizedBy: "owner",
+	}); err != nil {
+		t.Fatalf("install binding: %v", err)
+	}
+	if _, err := s.DB().Exec(`UPDATE runs SET node_id='n', contract_fingerprint=?, scope_hash=?, binding_generation=1 WHERE id='draft'`,
+		strings.Repeat("a", 64), strings.Repeat("b", 64)); err != nil {
+		t.Fatalf("matching projection update rejected: %v", err)
+	}
+	if _, err := s.DB().Exec(`UPDATE runs SET binding_generation=2 WHERE id='draft'`); err == nil {
+		t.Fatal("projection update without a matching binding row accepted")
 	}
 }

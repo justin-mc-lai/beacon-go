@@ -11,7 +11,7 @@ import (
 
 // SchemaVersion is the current PRAGMA user_version (migration skeleton,
 // AC-080). Bumping it requires a migration step in Open.
-const SchemaVersion = 4
+const SchemaVersion = 5
 
 // SchemaContract is the frozen column contract per table, in DDL order.
 var SchemaContract = map[string][]string{
@@ -19,10 +19,10 @@ var SchemaContract = map[string][]string{
 	"project_versions":  {"id", "project_id", "version", "docs_root", "is_current"},
 	"feature_packages":  {"id", "project_version_id", "slug", "truth_path", "tests_path", "status"},
 	"feature_lifecycle": {"feature_id", "stage", "status", "reason_codes_json", "updated_at"},
-	"runs":              {"id", "feature_id", "run_kind", "status", "iteration", "started_at", "ended_at", "metadata_json", "record_origin", "project_version_id", "node_id", "contract_fingerprint", "scope_hash"},
+	"runs":              {"id", "feature_id", "run_kind", "status", "iteration", "started_at", "ended_at", "metadata_json", "record_origin", "project_version_id", "node_id", "contract_fingerprint", "scope_hash", "binding_generation", "runtime_revision"},
 	"lifecycle_events":  {"id", "feature_id", "run_id", "event_type", "payload_json", "created_at"},
-	"gate_results":      {"id", "feature_id", "gate_type", "verdict", "reason_codes_json", "evaluated_at"},
-	"artifact_refs":     {"id", "run_id", "kind", "abs_path", "content_hash", "size_bytes", "created_at", "scope_kind", "scope_id"},
+	"gate_results":      {"id", "feature_id", "gate_type", "verdict", "reason_codes_json", "evaluated_at", "run_id", "project_version_id", "binding_generation", "scope_hash", "candidate_sha256"},
+	"artifact_refs":     {"id", "run_id", "kind", "abs_path", "content_hash", "size_bytes", "created_at", "scope_kind", "scope_id", "binding_generation", "candidate_sha256"},
 	"checkpoints":       {"id", "run_id", "iteration", "state_json", "created_at"},
 	"tree_nodes": {"id", "project_version_id", "parent_id", "kind", "path", "status",
 		"title", "fingerprint", "fingerprint_alg", "doc_path", "created_at", "updated_at"},
@@ -99,15 +99,33 @@ func schemaDDL() []string {
 			node_id TEXT,
 			contract_fingerprint TEXT,
 			scope_hash TEXT,
+			binding_generation INTEGER NOT NULL DEFAULT 0,
+			runtime_revision INTEGER NOT NULL DEFAULT 0,
 			CHECK (
 			 (record_origin IN ('package','history') AND feature_id IS NOT NULL
 			  AND project_version_id IS NULL AND node_id IS NULL AND contract_fingerprint IS NULL AND scope_hash IS NULL)
 			 OR (record_origin='tree' AND feature_id IS NULL AND project_version_id IS NOT NULL
-			  AND node_id IS NOT NULL AND length(trim(node_id))>0
-			  AND contract_fingerprint IS NOT NULL AND length(contract_fingerprint)=64
-			  AND scope_hash IS NOT NULL AND length(scope_hash)=64))
+			  AND ((contract_fingerprint IS NULL AND scope_hash IS NULL)
+			   OR (node_id IS NOT NULL AND length(trim(node_id))>0
+			    AND contract_fingerprint IS NOT NULL AND length(contract_fingerprint)=64
+			    AND scope_hash IS NOT NULL AND length(scope_hash)=64))))
 		)`, runStatusCheckList()),
 		`CREATE INDEX IF NOT EXISTS idx_runs_tree_scope ON runs(project_version_id,node_id,contract_fingerprint,scope_hash) WHERE record_origin='tree'`,
+		`CREATE TABLE IF NOT EXISTS run_bindings (
+			id TEXT PRIMARY KEY,
+			run_id TEXT NOT NULL REFERENCES runs(id),
+			generation INTEGER NOT NULL CHECK (generation > 0),
+			project_version_id TEXT NOT NULL REFERENCES project_versions(id),
+			node_id TEXT NOT NULL,
+			scope_hash TEXT NOT NULL,
+			contract_fingerprint TEXT NOT NULL,
+			scope_contract_hash TEXT NOT NULL DEFAULT '',
+			candidate_sha256 TEXT NOT NULL DEFAULT '',
+			authorized_by TEXT NOT NULL,
+			supersedes_generation INTEGER NOT NULL DEFAULT 0,
+			created_at TEXT NOT NULL,
+			UNIQUE (run_id, generation)
+		)`,
 		`CREATE TABLE IF NOT EXISTS lifecycle_events (
 			id TEXT PRIMARY KEY,
 			feature_id TEXT,
@@ -125,12 +143,19 @@ func schemaDDL() []string {
 			BEGIN SELECT RAISE(ABORT, 'lifecycle_events_append_only'); END`,
 		`CREATE TABLE IF NOT EXISTS gate_results (
 			id TEXT PRIMARY KEY,
-			feature_id TEXT NOT NULL REFERENCES feature_packages(id),
+			feature_id TEXT REFERENCES feature_packages(id),
 			gate_type TEXT NOT NULL,
 			verdict TEXT NOT NULL,
 			reason_codes_json TEXT NOT NULL DEFAULT '[]',
-			evaluated_at TEXT NOT NULL
+			evaluated_at TEXT NOT NULL,
+			run_id TEXT REFERENCES runs(id),
+			project_version_id TEXT REFERENCES project_versions(id),
+			binding_generation INTEGER NOT NULL DEFAULT 0,
+			scope_hash TEXT NOT NULL DEFAULT '',
+			candidate_sha256 TEXT NOT NULL DEFAULT '',
+			CHECK ((feature_id IS NOT NULL AND run_id IS NULL) OR (feature_id IS NULL AND run_id IS NOT NULL))
 		)`,
+		`CREATE INDEX IF NOT EXISTS idx_gate_results_run ON gate_results(run_id, gate_type) WHERE run_id IS NOT NULL`,
 		`CREATE TABLE IF NOT EXISTS artifact_refs (
 			id TEXT PRIMARY KEY,
 			run_id TEXT NOT NULL,
@@ -140,7 +165,9 @@ func schemaDDL() []string {
 			size_bytes INTEGER NOT NULL DEFAULT 0,
 			created_at TEXT NOT NULL,
 			scope_kind TEXT NOT NULL DEFAULT 'feature',
-			scope_id TEXT NOT NULL DEFAULT ''
+			scope_id TEXT NOT NULL DEFAULT '',
+			binding_generation INTEGER NOT NULL DEFAULT 0,
+			candidate_sha256 TEXT NOT NULL DEFAULT ''
 		)`,
 		`CREATE INDEX IF NOT EXISTS idx_artifact_refs_scope ON artifact_refs(scope_kind, scope_id, abs_path)`,
 		`CREATE TABLE IF NOT EXISTS checkpoints (
@@ -187,9 +214,15 @@ func schemaDDL() []string {
 		 BEGIN SELECT RAISE(ABORT,'run_binding_immutable'); END`,
 		`CREATE TRIGGER IF NOT EXISTS trg_runs_binding_immutable BEFORE UPDATE ON runs
 		 WHEN OLD.record_origin IS NOT NEW.record_origin OR OLD.feature_id IS NOT NEW.feature_id
-		 OR OLD.project_version_id IS NOT NEW.project_version_id OR OLD.node_id IS NOT NEW.node_id
-		 OR OLD.contract_fingerprint IS NOT NEW.contract_fingerprint OR OLD.scope_hash IS NOT NEW.scope_hash
+		 OR OLD.project_version_id IS NOT NEW.project_version_id
 		 OR (OLD.record_origin='tree' AND OLD.metadata_json IS NOT NEW.metadata_json)
+		 OR ((OLD.node_id IS NOT NEW.node_id OR OLD.contract_fingerprint IS NOT NEW.contract_fingerprint
+		      OR OLD.scope_hash IS NOT NEW.scope_hash OR OLD.binding_generation IS NOT NEW.binding_generation)
+		     AND NOT (NEW.record_origin='tree'
+		      AND NEW.binding_generation > OLD.binding_generation
+		      AND EXISTS(SELECT 1 FROM run_bindings rb WHERE rb.run_id=NEW.id
+		       AND rb.generation=NEW.binding_generation AND rb.node_id=NEW.node_id
+		       AND rb.scope_hash=NEW.scope_hash AND rb.contract_fingerprint=NEW.contract_fingerprint)))
 		 BEGIN SELECT RAISE(ABORT,'run_binding_immutable'); END`,
 		`CREATE TRIGGER IF NOT EXISTS trg_events_history_no_append BEFORE INSERT ON lifecycle_events
 		 WHEN EXISTS(SELECT 1 FROM runs WHERE id=NEW.run_id AND record_origin='history')
@@ -225,24 +258,6 @@ func schemaDDL() []string {
 		`CREATE TRIGGER IF NOT EXISTS trg_artifact_history_no_delete BEFORE DELETE ON artifact_refs
 		 WHEN EXISTS(SELECT 1 FROM runs WHERE id=OLD.run_id AND record_origin='history')
 		 BEGIN SELECT RAISE(ABORT,'history_read_only'); END`,
-		// Immutable contract-binding records. A run can install successive
-		// generations (each row names the generation it supersedes); rows are
-		// insert-only, never updated or deleted.
-		`CREATE TABLE IF NOT EXISTS run_bindings (
-			id TEXT PRIMARY KEY,
-			run_id TEXT NOT NULL REFERENCES runs(id),
-			generation INTEGER NOT NULL CHECK (generation > 0),
-			project_version_id TEXT NOT NULL REFERENCES project_versions(id),
-			node_id TEXT NOT NULL,
-			scope_hash TEXT NOT NULL,
-			contract_fingerprint TEXT NOT NULL,
-			scope_contract_hash TEXT NOT NULL DEFAULT '',
-			candidate_sha256 TEXT NOT NULL DEFAULT '',
-			authorized_by TEXT NOT NULL,
-			supersedes_generation INTEGER NOT NULL DEFAULT 0,
-			created_at TEXT NOT NULL,
-			UNIQUE (run_id, generation)
-		)`,
 		`CREATE TRIGGER IF NOT EXISTS trg_run_bindings_no_update BEFORE UPDATE ON run_bindings
 		 BEGIN SELECT RAISE(ABORT,'run_bindings_immutable'); END`,
 		`CREATE TRIGGER IF NOT EXISTS trg_run_bindings_no_delete BEFORE DELETE ON run_bindings

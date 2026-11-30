@@ -108,7 +108,7 @@ func TestAddUpsertsByPath(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := "abs_path,content_hash,created_at,id,kind,run_id,scope_id,scope_kind,size_bytes"
+	want := "abs_path,binding_generation,candidate_sha256,content_hash,created_at,id,kind,run_id,scope_id,scope_kind,size_bytes"
 	if strings.Join(cols, ",") != want {
 		t.Fatalf("artifact_refs columns = %v, want %s", cols, want)
 	}
