@@ -326,6 +326,7 @@ func (e *Engine) CreateTreeRun(opts TreeRunOptions) (store.Run, error) {
 		RunID: run.ID, NodeID: scope.NodeID, ScopeHash: scope.ScopeHash,
 		ContractFingerprint: scope.ContractFingerprint, AuthorizedBy: opts.By,
 	}); err != nil {
+		_ = e.store.Runs().UpdateStatus(run.ID, core.RunFailed)
 		return store.Run{}, err
 	}
 	return run, nil

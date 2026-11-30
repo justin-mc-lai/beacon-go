@@ -191,11 +191,12 @@ type CompleteOptions struct {
 // see p2a report).
 func (e *Engine) Complete(runID string, opts CompleteOptions) (RunView, error) {
 	if stored, gerr := e.store.Runs().GetByID(runID); gerr == nil && stored.Origin == "tree" {
-		if !opts.HumanConfirmed || strings.TrimSpace(opts.ConfirmedBy) == "" {
+		id := strings.TrimSpace(opts.ConfirmedBy)
+		if !opts.HumanConfirmed || id == "" || strings.EqualFold(id, "cli") {
 			return RunView{}, core.NewError(core.ReasonReleaseConfirmIDRequired, "goal.Complete",
-				"human release confirmation requires the confirming identity (--confirmed-by)")
+				"tree completion requires an explicit --confirmed-by identity (not the CLI default)")
 		}
-		return e.CompleteTreeRun(runID, opts.ConfirmedBy)
+		return e.CompleteTreeRun(runID, id)
 	}
 	run, m, slug, err := e.loadRun(runID)
 	if err != nil {

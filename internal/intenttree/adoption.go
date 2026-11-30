@@ -14,8 +14,10 @@ import (
 
 // AdoptionSchema is the canonical production-adoption sidecar format. It
 // records a human's "this existing production behaviour is delivered" fact. It
-// is NOT verification evidence: it never changes Node.Status, never creates
-// capture/QA evidence, and never authorizes a current release.
+// is NOT verification evidence: it never changes Node.Status and never
+// creates capture/QA evidence. It does not itself authorize a release: gates
+// consume it only for an unchanged baseline under the approved coverage
+// policy, and release still needs the gate plus human approval.
 const AdoptionSchema = "beacon-production-adoption-v1"
 
 // AdoptionMember is one covered node pinned at its contract fingerprint.
@@ -157,6 +159,12 @@ func BuildAdoption(dir, version, nodeID, declaredBy, productionRef, limitations,
 		}
 		if e.Status == StatusDeprecated {
 			return nil
+		}
+		switch e.Status {
+		case StatusFrozen, StatusImplemented, StatusVerified, StatusDelivered:
+		default:
+			return core.NewError("adoption_requires_frozen", "intenttree.BuildAdoption",
+				"adoption scope must be frozen-or-later: "+id+" is "+string(e.Status))
 		}
 		n, err := ReadNode(dir, id)
 		if err != nil {

@@ -151,7 +151,7 @@ func newTruthArchitectureRenderCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			data := architecture.RenderHTML(m, architecture.RenderOptions{Version: idx.Version, Hash: hash, TreeHref: rel})
+			data := architecture.RenderHTML(m, architecture.RenderOptions{Version: idx.Version, Hash: hash, TreeHref: rel, HomeHref: rel})
 			if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 				return err
 			}

@@ -69,3 +69,12 @@ func TestAdoptionDoesNotCoverFutureChildren(t *testing.T) {
 		t.Fatal("existing coverage lost")
 	}
 }
+
+func TestAdoptionRequiresFrozenScope(t *testing.T) {
+	dir := t.TempDir()
+	writeScopedTree(t, dir, baseScopedNodes())
+	// "dm" is a draft module in baseScopedNodes.
+	if _, err := BuildAdoption(dir, "v0.0.1", "dm", "human", "", "", "", ""); err == nil {
+		t.Fatal("adoption of a draft node accepted")
+	}
+}

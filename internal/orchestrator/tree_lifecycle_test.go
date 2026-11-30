@@ -295,3 +295,27 @@ func TestEvaluateTreeGateConsumesAdoptionOnlyWhenUnchanged(t *testing.T) {
 		t.Fatalf("changed contract must not inherit adoption: %+v %v", bad, err)
 	}
 }
+
+func TestCompleteTreeRejectsDefaultConfirmIdentity(t *testing.T) {
+	root := t.TempDir()
+	st, err := store.Open(filepath.Join(t.TempDir(), "beacon.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	proj, err := st.Projects().Register(store.Project{RootPath: root, Name: "demo"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.Projects().AddVersion(store.ProjectVersion{ProjectID: proj.ID, Version: "v0.0.1", DocsRoot: "docs/beacon/v0.0.1", IsCurrent: true}); err != nil {
+		t.Fatal(err)
+	}
+	eng := NewEngine(st)
+	run, err := eng.CreateInvestigationRun(InvestigationRunOptions{ProjectRoot: root, By: "host"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := eng.Complete(run.ID, CompleteOptions{HumanConfirmed: true, ConfirmedBy: "cli"}); err == nil || !strings.Contains(err.Error(), "explicit --confirmed-by") {
+		t.Fatalf("tree complete accepted the CLI default identity: %v", err)
+	}
+}

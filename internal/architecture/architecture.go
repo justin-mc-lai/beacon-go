@@ -151,8 +151,12 @@ func ValidateStructure(m Model) []string {
 		if strings.TrimSpace(mp.NodeID) == "" {
 			f = append(f, "mapping missing node id")
 		}
-		if fp := strings.TrimSpace(mp.ContractFingerprint); fp != "" && len(fp) != 64 {
-			f = append(f, "mapping contract fingerprint must be 64 hex: "+mp.NodeID)
+		if fp := strings.TrimSpace(mp.ContractFingerprint); fp != "" {
+			if len(fp) != 64 {
+				f = append(f, "mapping contract fingerprint must be 64 hex: "+mp.NodeID)
+			} else if _, err := hex.DecodeString(fp); err != nil {
+				f = append(f, "mapping contract fingerprint must be hex: "+mp.NodeID)
+			}
 		}
 		key := mp.EntityID + "|" + mp.NodeID
 		if mapSeen[key] {

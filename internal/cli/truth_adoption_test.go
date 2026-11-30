@@ -5,6 +5,11 @@ import "testing"
 func TestTruthAdoptAndList(t *testing.T) {
 	proj := treeTestEnv(t)
 	seedFreezeTree(t, proj, false)
+	for _, id := range []string{"t1", "t2", "f"} {
+		if _, err := freeze(t, proj, id); err != nil {
+			t.Fatalf("freeze %s: %v", id, err)
+		}
+	}
 
 	rec := parseDoc(t, mustRun(t, "truth", "adopt", "--project", proj, "--node", "f", "--by", "human", "--production-ref", "prod-1", "--json"))
 	if rec["scope"] != "feature" || rec["declared_by"] != "human" {

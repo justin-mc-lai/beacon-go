@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"sort"
 	"strings"
 
 	"beacon-go/internal/core"
@@ -73,7 +74,7 @@ func (e *Engine) treeState(run store.Run) (store.TreeRunInfo, TreeRunState, erro
 			stage = StageImplement
 		}
 	}
-	bound := info.BindingGeneration > 0 || (info.ContractFingerprint != "" && info.ScopeHash != "")
+	bound := info.BindingGeneration > 0
 	st := TreeRunState{
 		RunID: run.ID, Stage: stage, NextStage: treeNextStage(stage), Bound: bound,
 		BindingGeneration: info.BindingGeneration, RuntimeRevision: info.RuntimeRevision,
@@ -414,6 +415,7 @@ func (e *Engine) EvaluateTreeGate(runID, gateType, by string) (store.TreeGateRec
 		byID[en.ID] = en
 	}
 	var reasons []string
+	var baseline []string
 	leaves := 0
 	var walk func(string) error
 	walk = func(id string) error {
@@ -427,8 +429,11 @@ func (e *Engine) EvaluateTreeGate(runID, gateType, by string) (store.TreeGateRec
 		}
 		if en.Kind == intenttree.KindTouchpoint {
 			leaves++
-			if err := e.evaluateLeafEvidence(proj.RootPath, dir, id, coverage); err != nil {
+			used, err := e.evaluateLeafEvidence(proj.RootPath, dir, id, coverage)
+			if err != nil {
 				reasons = append(reasons, err.Error())
+			} else if used {
+				baseline = append(baseline, id)
 			}
 		}
 		for _, ch := range children[id] {
@@ -463,6 +468,12 @@ func (e *Engine) EvaluateTreeGate(runID, gateType, by string) (store.TreeGateRec
 		}
 		reasons = uniq
 	}
+	if verdict == "pass" && len(baseline) > 0 {
+		sort.Strings(baseline)
+		for _, id := range baseline {
+			reasons = append(reasons, "baseline_accepted:"+id)
+		}
+	}
 	return e.store.Gates().RecordTree(store.TreeGateRecord{
 		RunID: runID, GateType: gateType, Verdict: verdict, ReasonCodes: reasons,
 		ProjectVersionID: binding.ProjectVersionID, ScopeHash: binding.ScopeHash,
@@ -475,21 +486,21 @@ func (e *Engine) EvaluateTreeGate(runID, gateType, by string) (store.TreeGateRec
 // verified/delivered plus ValidateVerifiedDelivery, which replays the
 // registered artifact hash, evidence file metadata, and the capture-delivery
 // receipt (Red/Green, independent review). A changed contract must re-verify.
-func (e *Engine) evaluateLeafEvidence(projectRoot, dir, nodeID string, coverage map[string]intenttree.AdoptionMember) error {
+func (e *Engine) evaluateLeafEvidence(projectRoot, dir, nodeID string, coverage map[string]intenttree.AdoptionMember) (bool, error) {
 	n, err := intenttree.ReadNode(dir, nodeID)
 	if err != nil {
-		return errors.New("tree_leaf_unreadable:" + nodeID)
+		return false, errors.New("tree_leaf_unreadable:" + nodeID)
 	}
 	if m, ok := coverage[nodeID]; ok {
 		if cf, err := intenttree.ContractFingerprint(n); err == nil && cf == m.ContractFingerprint {
-			return nil // baseline_accepted: unchanged production behaviour
+			return true, nil // baseline_accepted: unchanged production behaviour
 		}
 	}
 	if n.Status != intenttree.StatusVerified && n.Status != intenttree.StatusDelivered {
-		return errors.New("tree_leaf_unverified:" + nodeID)
+		return false, errors.New("tree_leaf_unverified:" + nodeID)
 	}
 	if err := intenttree.ValidateVerifiedDelivery(e.store, projectRoot, dir, n); err != nil {
-		return errors.New("tree_leaf_evidence_invalid:" + nodeID)
+		return false, errors.New("tree_leaf_evidence_invalid:" + nodeID)
 	}
-	return nil
+	return false, nil
 }

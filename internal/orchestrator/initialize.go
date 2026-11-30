@@ -152,6 +152,10 @@ func (e *Engine) InitializeProject(opts InitializeOptions) (InitManifest, error)
 
 	treeDir := intenttree.TreeDir(root, ver.DocsRoot)
 	idx, idxErr := intenttree.ReadIndex(treeDir)
+	treeExists := idxErr == nil
+	if idxErr != nil && !errors.Is(idxErr, os.ErrNotExist) {
+		return InitManifest{}, idxErr
+	}
 
 	// 2. architecture (host-provided support model)
 	archStep := InitStep{Name: "architecture", Status: "pending", Detail: "no --architecture-file"}
@@ -188,7 +192,7 @@ func (e *Engine) InitializeProject(opts InitializeOptions) (InitManifest, error)
 		if strings.TrimSpace(opts.By) == "" {
 			return InitManifest{}, core.NewError("init_adopt_by_required", "plan.Initialize", "--adopt requires --by")
 		}
-		if idxErr != nil {
+		if !treeExists {
 			adoptStep = InitStep{Name: "adoption", Status: "pending", Detail: "needs_tree: run plan apply + truth freeze first"}
 		} else if s, ok := done["adoption"]; ok && !opts.Force {
 			m.Steps = append(m.Steps, s)

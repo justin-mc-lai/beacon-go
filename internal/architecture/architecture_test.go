@@ -68,3 +68,18 @@ func TestRenderHTMLDrillDown(t *testing.T) {
 		t.Fatal("render missing workbench switch link")
 	}
 }
+
+func TestValidateRejectsNonHexFingerprint(t *testing.T) {
+	m := baseModel()
+	m.Mappings[0].ContractFingerprint = strings.Repeat("z", 64)
+	f := ValidateStructure(m)
+	found := false
+	for _, item := range f {
+		if strings.Contains(item, "must be hex") {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("non-hex fingerprint accepted: %v", f)
+	}
+}
