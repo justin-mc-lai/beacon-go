@@ -140,6 +140,9 @@ func newTruthCreateCmd() *cobra.Command {
 				return err
 			}
 			defer st.Close()
+			if err := refuseLegacyPackageWrite(st, project, version, "truth create"); err != nil {
+				return err
+			}
 			eng := orchestrator.NewEngine(st)
 			var v orchestrator.TruthPackageView
 			if sdd {
@@ -184,6 +187,9 @@ func newTruthFreezeCmd(refreeze bool) *cobra.Command {
 				return err
 			}
 			defer st.Close()
+			if err := refuseLegacyPackageWrite(st, project, version, "truth "+use); err != nil {
+				return err
+			}
 			ctx, err := resolveGateFeature(st, project, feature, version)
 			if err != nil {
 				return err
@@ -232,6 +238,9 @@ func newTruthChangeCmd() *cobra.Command {
 				return err
 			}
 			defer st.Close()
+			if err := refuseLegacyPackageWrite(st, project, version, "change legacy"); err != nil {
+				return err
+			}
 			ctx, err := resolveGateFeature(st, project, feature, version)
 			if err != nil {
 				return err

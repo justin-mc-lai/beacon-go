@@ -7,7 +7,6 @@ import (
 	"database/sql"
 	"encoding/hex"
 	"encoding/json"
-	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -445,12 +444,4 @@ func (e *Engine) treeRunAdmission(run store.Run) (AdmissionResult, error) {
 		res.ReasonCode = core.ReasonGoalImplementAdmissOK
 	}
 	return res, nil
-}
-
-func (e *Engine) treeRunView(run store.Run) (RunView, error) {
-	admit, err := e.treeRunAdmission(run)
-	if err != nil {
-		return RunView{}, err
-	}
-	return RunView{RunID: run.ID, TreeNodeID: run.NodeID, TreeScopeHash: run.ScopeHash, Workflow: &WorkflowView{Mode: "tree", Ready: admit.AllowImplement}, Status: admit.Status, RunStatus: run.Status.String(), Blocked: admit.Blocked, ReasonCode: admit.ReasonCode, CurrentStage: StageImplement, ExecutorMode: "external", StartedAt: run.StartedAt, NextSkill: "beacon-go-implement", TickHint: fmt.Sprintf("tree-native admission=%s; later stage mutation is not enabled by this bootstrap slice", admit.Status)}, nil
 }

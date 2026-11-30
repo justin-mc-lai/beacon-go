@@ -117,7 +117,7 @@ def main():
         refused = cli("implement", "admit", "--run-id", created["run_id"], "--json", refuse=True)
         assert "tree_run_authorization_changed" in refused["reason_codes"]
         print(json.dumps({"result": "PASS", "scope": "tree-native create/status/admit binary fixture only",
-                          "package_created": False, "success": 1, "refusals": ["uncommitted", "unsupported-stage", "stale-review"],
+                          "package_created": False, "success": 1, "refusals": ["uncommitted", "verify-gate-pending", "stale-review"],
                           "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest()}))
 
 

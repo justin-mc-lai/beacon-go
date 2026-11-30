@@ -87,6 +87,9 @@ func (e *Engine) Tick(ctx context.Context, runID string) (RunView, error) {
 }
 
 func (e *Engine) TickBy(ctx context.Context, runID, by string) (RunView, error) {
+	if stored, gerr := e.store.Runs().GetByID(runID); gerr == nil && stored.Origin == "tree" {
+		return e.treeTick(ctx, stored, by)
+	}
 	run, m, slug, err := e.loadRun(runID)
 	if err != nil {
 		return RunView{}, err

@@ -107,8 +107,9 @@ func TestTreeNativeRunCreatesAdmitsWithoutPackage(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(root, "docs/beacon/v0.1.0/features")); !os.IsNotExist(err) {
 		t.Fatalf("derived package files created: %v", err)
 	}
-	if _, err := runCLI(t, "goal", "tick", "--run-id", runID, "--by", "maker", "--json"); err == nil || !strings.Contains(err.Error(), "tree_run_stage_not_supported") {
-		t.Fatalf("unsupported stage fell back to package path: %v", err)
+	tickOut, tickErr := runCLI(t, "goal", "tick", "--run-id", runID, "--by", "maker", "--json")
+	if tickErr == nil || !strings.Contains(tickOut+tickErr.Error(), "tree_verify_gate_not_supported") {
+		t.Fatalf("tree tick must be blocked by the T3c verify gate, not fall back to a package path: %s %v", tickOut, tickErr)
 	}
 	if err := os.WriteFile(filepath.Join(root, "review.json"), []byte("modified"), 0600); err != nil {
 		t.Fatal(err)

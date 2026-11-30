@@ -254,6 +254,9 @@ func validateWorkflowContract(c WorkflowContract, idx intenttree.Index, bodies m
 }
 
 func (e *Engine) WorkflowCheck(runID string) (WorkflowView, error) {
+	if stored, gerr := e.store.Runs().GetByID(runID); gerr == nil && stored.Origin == "tree" {
+		return e.treeWorkflowCheck(stored)
+	}
 	run, m, _, err := e.loadRun(runID)
 	if err != nil {
 		return WorkflowView{}, err

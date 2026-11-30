@@ -24,42 +24,15 @@ func writeJSON(t *testing.T, v any) string {
 	return p
 }
 
-func TestTruthCreateAutoLinksFeatureNode(t *testing.T) {
+func TestTruthCreateRefusedWhenCanonicalTreeExists(t *testing.T) {
 	proj := treeTestEnv(t)
 	mustRun(t, "plan", "init", "--project", proj, "--title", "root", "--intent", "root", "--json")
-	root := parseDoc(t, mustRun(t, "plan", "tree", "--project", proj, "--json"))["root_id"].(string)
-	mod := parseDoc(t, mustRun(t, "plan", "apply", "--project", proj, "--node", root, "--proposal", writeJSON(t, map[string]any{"children": []any{map[string]any{"kind": "module", "title": "auth", "intent": "auth"}}}), "--json"))["nodes"].([]any)[0].(map[string]any)["id"].(string)
-	_ = mod
-	feature := parseDoc(t, mustRun(t, "plan", "apply", "--project", proj, "--node", mod, "--proposal", writeJSON(t, map[string]any{"children": []any{map[string]any{"kind": "feature", "title": "auth", "intent": "auth"}}}), "--json"))["nodes"].([]any)[0].(map[string]any)["id"].(string)
-	_ = feature
-	if _, err := runCLI(t, "truth", "create", "--project", proj, "--slug", "auth", "--json"); err != nil {
-		t.Fatalf("create: %v", err)
+	if _, err := runCLI(t, "truth", "create", "--project", proj, "--slug", "auth", "--json"); err == nil || !strings.Contains(err.Error(), ReasonLegacyTreeConflict) {
+		t.Fatalf("tree-backed package write must be refused: %v", err)
 	}
-	tree := parseDoc(t, mustRun(t, "plan", "tree", "--project", proj, "--json"))
-	for _, raw := range tree["unlinked"].([]any) {
-		if raw == "auth" {
-			t.Fatal("plan tree still reports auth as unlinked after truth create")
-		}
+	if _, err := os.Stat(filepath.Join(proj, "docs", "beacon", "v0.1.0", "features", "auth", "truth.md")); !os.IsNotExist(err) {
+		t.Fatalf("legacy package was created despite tree guard: %v", err)
 	}
-	dir := filepath.Join(proj, "docs", "beacon", "v0.1.0", "tree")
-	idx, err := intenttree.ReadIndex(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, e := range idx.Nodes {
-		if e.Kind != intenttree.KindFeature || e.Title != "auth" {
-			continue
-		}
-		n, err := intenttree.ReadNode(dir, e.ID)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if n.EffectiveTruthPath() == "" {
-			t.Fatal("truth create must auto-link the same-slug feature node")
-		}
-		return
-	}
-	t.Fatal("feature node not found")
 }
 
 func TestPlanTreeReportsUnlinked(t *testing.T) {
@@ -205,49 +178,11 @@ func TestProposalChineseTitleWithoutSlugIsRejected(t *testing.T) {
 	}
 }
 
-func TestTruthNodeLinkChineseLegacyNodeByPackageSlug(t *testing.T) {
+func TestTruthNodeLinkRefusedWhenCanonicalTreeExists(t *testing.T) {
 	proj := treeTestEnv(t)
-	_, path := seedFeatureNode(t, proj, "派工会话复用", "node")
-	if !strings.HasSuffix(path, "/node") {
-		t.Fatalf("fixture path = %q", path)
-	}
-	if _, err := runCLI(t, "truth", "create", "--project", proj, "--slug", "dispatch-thread-reuse", "--json"); err != nil {
-		t.Fatal(err)
-	}
-	nodeID := ""
-	treeDir := filepath.Join(proj, "docs", "beacon", "v0.1.0", "tree")
-	idx, err := intenttree.ReadIndex(treeDir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, e := range idx.Nodes {
-		if e.Kind == intenttree.KindFeature {
-			nodeID = e.ID
-		}
-	}
-	if nodeID == "" {
-		t.Fatal("feature node not found")
-	}
-	mustRun(t, "truth", "node", "link", "--project", proj, "--node", nodeID,
-		"--truth", "docs/beacon/v0.1.0/features/dispatch-thread-reuse/truth.md", "--json")
-	ok, reason, err := intenttree.StageGate(treeDir, "implement", "dispatch-thread-reuse")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if reason == "tree_feature_not_found" {
-		t.Fatal("linked legacy node must match by truth_path directory slug")
-	}
-	if ok || reason != "tree_feature_not_frozen" {
-		t.Fatalf("StageGate = %v %q, want frozen gate after link", ok, reason)
-	}
-	// Once linked, the package status can be applied even though the node
-	// title/path are Chinese legacy values.
-	if err := os.WriteFile(filepath.Join(proj, "docs", "beacon", "v0.1.0", "features", "dispatch-thread-reuse", "truth.md"), []byte("---\nslug: dispatch-thread-reuse\nstatus: frozen\n---\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	mustRun(t, "truth", "node", "sync-status", "--project", proj, "--node", nodeID, "--apply", "--json")
-	if ok, reason, err := intenttree.StageGate(treeDir, "implement", "dispatch-thread-reuse"); err != nil || !ok {
-		t.Fatalf("after sync, linked legacy node must pass implement gate: ok=%v reason=%q err=%v", ok, reason, err)
+	_, _ = seedFeatureNode(t, proj, "派工会话复用", "node")
+	if _, err := runCLI(t, "truth", "create", "--project", proj, "--slug", "dispatch-thread-reuse", "--json"); err == nil || !strings.Contains(err.Error(), ReasonLegacyTreeConflict) {
+		t.Fatalf("legacy package creation must be refused on a tree-backed project: %v", err)
 	}
 }
 

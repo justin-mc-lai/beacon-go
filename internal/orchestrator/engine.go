@@ -125,6 +125,8 @@ func (e *Engine) RegisterExecutorForAllStages(ex StageExecutor) {
 type RunView struct {
 	TreeNodeID            string           `json:"tree_node_id,omitempty"`
 	TreeScopeHash         string           `json:"tree_scope_hash,omitempty"`
+	BindingGeneration     int              `json:"binding_generation,omitempty"`
+	RuntimeRevision       int              `json:"runtime_revision,omitempty"`
 	Workflow              *WorkflowView    `json:"workflow,omitempty"`
 	RunID                 string           `json:"run_id"`
 	FeatureID             string           `json:"feature_id"`
