@@ -144,7 +144,7 @@ func hasReason(list []string, want string) bool {
 	return false
 }
 
-func TestEvaluateTreeGateUsesRealLeafEvidence(t *testing.T) {
+func TestEvaluateTreeGateRejectsHashOnlyEvidence(t *testing.T) {
 	root := t.TempDir()
 	st, err := store.Open(filepath.Join(t.TempDir(), "beacon.db"))
 	if err != nil {
@@ -169,7 +169,6 @@ func TestEvaluateTreeGateUsesRealLeafEvidence(t *testing.T) {
 			ACs: []intenttree.AC{{ID: "a1", Text: "x"}}, Verification: verif},
 	}
 	write := func(ns []intenttree.Node) {
-		t.Helper()
 		idx := intenttree.Index{Schema: intenttree.Schema, Version: ver.Version, RootID: "root"}
 		for i := range ns {
 			n, err := intenttree.Stamp(ns[i])
@@ -212,21 +211,11 @@ func TestEvaluateTreeGateUsesRealLeafEvidence(t *testing.T) {
 		}
 	}
 	write(nodes)
-
+	// A registered artifact + hash is NOT the full capture-delivery chain; the
+	// gate must replay the receipt and reject it.
 	rec, err := eng.EvaluateTreeGate(run.ID, "verify", "host")
-	if err != nil || rec.Verdict != "pass" {
-		t.Fatalf("verify gate: %+v %v", rec, err)
-	}
-	rel, err := eng.EvaluateTreeGate(run.ID, "release", "host")
-	if err != nil || rel.Verdict != "pass" {
-		t.Fatalf("release gate: %+v %v", rel, err)
-	}
-	if err := os.WriteFile(proof, []byte("tampered\n"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	bad, err := eng.EvaluateTreeGate(run.ID, "verify", "host")
-	if err != nil || bad.Verdict != "blocked" || !hasReason(bad.ReasonCodes, "tree_leaf_evidence_mismatch:t1") {
-		t.Fatalf("tamper: %+v %v", bad, err)
+	if err != nil || rec.Verdict != "blocked" || !hasReason(rec.ReasonCodes, "tree_leaf_evidence_invalid:t1") {
+		t.Fatalf("hash-only evidence must fail the full chain: %+v %v", rec, err)
 	}
 }
 

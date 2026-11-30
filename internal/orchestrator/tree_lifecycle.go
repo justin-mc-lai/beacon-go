@@ -2,13 +2,9 @@ package orchestrator
 
 import (
 	"context"
-	"crypto/sha256"
 	"database/sql"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"os"
-	"path/filepath"
 	"strings"
 
 	"beacon-go/internal/core"
@@ -431,7 +427,7 @@ func (e *Engine) EvaluateTreeGate(runID, gateType, by string) (store.TreeGateRec
 		}
 		if en.Kind == intenttree.KindTouchpoint {
 			leaves++
-			if err := e.evaluateLeafEvidence(dir, id, coverage); err != nil {
+			if err := e.evaluateLeafEvidence(proj.RootPath, dir, id, coverage); err != nil {
 				reasons = append(reasons, err.Error())
 			}
 		}
@@ -474,12 +470,12 @@ func (e *Engine) EvaluateTreeGate(runID, gateType, by string) (store.TreeGateRec
 	})
 }
 
-// evaluateLeafEvidence satisfies a leaf via either current verification (a
-// verified/delivered leaf whose recorded evidence artifact still matches its
-// hash) or an active production-adoption record whose member contract
-// fingerprint still equals the node's current contract. Adoption therefore
-// only covers an unchanged baseline; a changed contract must be re-verified.
-func (e *Engine) evaluateLeafEvidence(dir, nodeID string, coverage map[string]intenttree.AdoptionMember) error {
+// evaluateLeafEvidence satisfies a leaf via either an unchanged
+// production-adoption baseline or the FULL current verification chain:
+// verified/delivered plus ValidateVerifiedDelivery, which replays the
+// registered artifact hash, evidence file metadata, and the capture-delivery
+// receipt (Red/Green, independent review). A changed contract must re-verify.
+func (e *Engine) evaluateLeafEvidence(projectRoot, dir, nodeID string, coverage map[string]intenttree.AdoptionMember) error {
 	n, err := intenttree.ReadNode(dir, nodeID)
 	if err != nil {
 		return errors.New("tree_leaf_unreadable:" + nodeID)
@@ -492,30 +488,8 @@ func (e *Engine) evaluateLeafEvidence(dir, nodeID string, coverage map[string]in
 	if n.Status != intenttree.StatusVerified && n.Status != intenttree.StatusDelivered {
 		return errors.New("tree_leaf_unverified:" + nodeID)
 	}
-	if n.VerificationEvidence == nil {
-		return errors.New("tree_leaf_evidence_missing:" + nodeID)
+	if err := intenttree.ValidateVerifiedDelivery(e.store, projectRoot, dir, n); err != nil {
+		return errors.New("tree_leaf_evidence_invalid:" + nodeID)
 	}
-	arts, err := e.store.Artifacts().ListByScope("node", nodeID)
-	if err != nil {
-		return errors.New("tree_leaf_evidence_unreadable:" + nodeID)
-	}
-	for _, art := range arts {
-		if art.ID != n.VerificationEvidence.ArtifactID {
-			continue
-		}
-		raw, rerr := os.ReadFile(art.AbsPath)
-		if rerr != nil {
-			return errors.New("tree_leaf_evidence_missing:" + nodeID)
-		}
-		sum := sha256.Sum256(raw)
-		got := hex.EncodeToString(sum[:])
-		if got != art.ContentHash || got != n.VerificationEvidence.ContentHash {
-			return errors.New("tree_leaf_evidence_mismatch:" + nodeID)
-		}
-		if filepath.Clean(art.AbsPath) == "" {
-			return errors.New("tree_leaf_evidence_path_invalid:" + nodeID)
-		}
-		return nil
-	}
-	return errors.New("tree_leaf_evidence_not_registered:" + nodeID)
+	return nil
 }
