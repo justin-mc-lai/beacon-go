@@ -77,6 +77,7 @@ func newCode2TruthCmd(planOnly bool) *cobra.Command {
 	var project, feature, version, by string
 	var targets []string
 	var asJSON bool
+	var maxFiles int
 	c := &cobra.Command{
 		Use:   "code2truth",
 		Short: "Reverse-draft a truth package from existing code (candidate claims only; freeze still needs the intent gate)",
@@ -127,9 +128,9 @@ func newCode2TruthCmd(planOnly bool) *cobra.Command {
 			}
 			var v orchestrator.Code2TruthView
 			if planOnly {
-				v, err = eng.PlanCode2TruthIntake(project, version, feature, targets[0], by)
+				v, err = eng.PlanCode2TruthIntakeLimit(project, version, feature, targets[0], by, maxFiles)
 			} else {
-				v, err = eng.Code2TruthIntake(project, version, feature, targets[0], by)
+				v, err = eng.Code2TruthIntakeLimit(project, version, feature, targets[0], by, maxFiles)
 			}
 			if err != nil {
 				return err
@@ -159,6 +160,7 @@ func newCode2TruthCmd(planOnly bool) *cobra.Command {
 	c.Flags().StringVar(&feature, "feature", "code2truth-project-intake", "feature slug for the draft package")
 	c.Flags().StringVar(&version, "version", "", "docs version (default: the project's current version)")
 	c.Flags().StringArrayVar(&targets, "target", nil, "existing codebase root to scan (repeat for multi-area intake)")
+	c.Flags().IntVar(&maxFiles, "max-files", 500, "inventory file cap; 0 scans every candidate")
 	c.Flags().StringVar(&by, "by", "cli", "who runs the intake")
 	c.Flags().BoolVar(&asJSON, "json", false, "emit one JSON document")
 	if planOnly {

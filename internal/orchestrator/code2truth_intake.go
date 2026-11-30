@@ -70,16 +70,28 @@ type Code2TruthBatchView struct {
 // normal create path, and stamp the claims into its truth.md
 // under the reverse-draft banner.
 func (e *Engine) Code2TruthIntake(projectRoot, version, slug, targetRoot, by string) (Code2TruthView, error) {
-	return e.code2TruthIntake(projectRoot, version, slug, targetRoot, by, true)
+	return e.code2TruthIntake(projectRoot, version, slug, targetRoot, by, 500, true)
+}
+
+// Code2TruthIntakeLimit is Code2TruthIntake with an explicit file cap
+// (maxFiles <= 0 scans every candidate).
+func (e *Engine) Code2TruthIntakeLimit(projectRoot, version, slug, targetRoot, by string, maxFiles int) (Code2TruthView, error) {
+	return e.code2TruthIntake(projectRoot, version, slug, targetRoot, by, maxFiles, true)
 }
 
 // PlanCode2TruthIntake works before any feature package or tree exists. It only
 // records support evidence; semantic reconstruction remains the host's work.
 func (e *Engine) PlanCode2TruthIntake(projectRoot, version, slug, targetRoot, by string) (Code2TruthView, error) {
-	return e.code2TruthIntake(projectRoot, version, slug, targetRoot, by, false)
+	return e.code2TruthIntake(projectRoot, version, slug, targetRoot, by, 500, false)
 }
 
-func (e *Engine) code2TruthIntake(projectRoot, version, slug, targetRoot, by string, createPackage bool) (Code2TruthView, error) {
+// PlanCode2TruthIntakeLimit is the plan intake with an explicit file cap
+// (maxFiles <= 0 scans every candidate).
+func (e *Engine) PlanCode2TruthIntakeLimit(projectRoot, version, slug, targetRoot, by string, maxFiles int) (Code2TruthView, error) {
+	return e.code2TruthIntake(projectRoot, version, slug, targetRoot, by, maxFiles, false)
+}
+
+func (e *Engine) code2TruthIntake(projectRoot, version, slug, targetRoot, by string, maxFiles int, createPackage bool) (Code2TruthView, error) {
 	requestedVersion := version
 	if !slugRe.MatchString(slug) {
 		return Code2TruthView{}, core.NewError(ReasonTruthSlugInvalid, "plan.Code2Truth", "invalid intake slug: "+slug)
@@ -90,7 +102,7 @@ func (e *Engine) code2TruthIntake(projectRoot, version, slug, targetRoot, by str
 		return Code2TruthView{}, err
 	}
 	targetAbs := targets[0]
-	inv := collectCode2TruthInventory(targetAbs)
+	inv := collectCode2TruthInventory(targetAbs, maxFiles)
 	providerAvailable, providerRefs := detectUnderstandAnything(targetAbs)
 	claims, ambiguity := buildCandidateClaims(inv, providerAvailable, providerRefs)
 	if len(claims) == 0 {

@@ -12,6 +12,7 @@ import (
 func newPlanInitializeCmd() *cobra.Command {
 	var project, version, feature, target, archFile, by, adoptNode string
 	var adopt, force, asJSON, localOnly bool
+	var maxFiles int
 	c := &cobra.Command{
 		Use:   "initialize",
 		Short: "Resumable first-time init: code2truth intake + optional architecture/adoption; never fabricates the tree",
@@ -37,7 +38,7 @@ func newPlanInitializeCmd() *cobra.Command {
 			eng := orchestrator.NewEngine(st)
 			m, err := eng.InitializeProject(orchestrator.InitializeOptions{
 				ProjectRoot: project, Version: version, Feature: feature, Target: target,
-				ArchitectureFile: archFile, Adopt: adopt, AdoptNode: adoptNode, By: by, Force: force,
+				ArchitectureFile: archFile, Adopt: adopt, AdoptNode: adoptNode, By: by, Force: force, MaxFiles: maxFiles,
 			})
 			if err != nil {
 				return err
@@ -63,6 +64,7 @@ func newPlanInitializeCmd() *cobra.Command {
 	c.Flags().StringVar(&by, "by", "", "host/human identity")
 	c.Flags().BoolVar(&force, "force", false, "redo completed steps")
 	c.Flags().BoolVar(&localOnly, "local-only", false, "keep .beacon/ and docs/beacon/ local (never commit SDD state)")
+	c.Flags().IntVar(&maxFiles, "max-files", 500, "intake file cap; 0 scans every candidate")
 	c.Flags().BoolVar(&asJSON, "json", false, "emit one JSON document")
 	_ = c.MarkFlagRequired("feature")
 	_ = c.MarkFlagRequired("target")

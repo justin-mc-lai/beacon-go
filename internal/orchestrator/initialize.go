@@ -53,6 +53,7 @@ type InitializeOptions struct {
 	AdoptNode        string
 	By               string
 	Force            bool
+	MaxFiles         int // intake file cap; <=0 scans every candidate
 }
 
 func initManifestPath(root, feature string) string {
@@ -201,7 +202,7 @@ func (e *Engine) InitializeProject(opts InitializeOptions) (InitManifest, error)
 	if s, ok := done["intake"]; ok && intakeJSONExists(root, opts.Feature) {
 		m.Steps = append(m.Steps, s)
 	} else {
-		view, err := e.PlanCode2TruthIntake(root, ver.Version, opts.Feature, opts.Target, by)
+		view, err := e.PlanCode2TruthIntakeLimit(root, ver.Version, opts.Feature, opts.Target, by, opts.MaxFiles)
 		if err != nil {
 			return InitManifest{}, err
 		}

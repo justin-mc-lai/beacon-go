@@ -110,22 +110,23 @@ var (
 // Code2TruthInventory is _collect_source_inventory's payload,
 // plus the Symbols summary (Go extension).
 type Code2TruthInventory struct {
-	Status      string               `json:"status"`
-	Root        string               `json:"root"`
-	FileCount   int                  `json:"file_count"`
-	Counts      map[string]int       `json:"counts"`
-	Files       []Code2TruthFile     `json:"files"`
-	EntryPoints []string             `json:"entry_points"`
-	SkillFiles  []string             `json:"skill_files"`
-	TestFiles   []string             `json:"test_files"`
-	DocFiles    []string             `json:"doc_files"`
-	Truncated   bool                 `json:"truncated"`
-	SourceEpoch string               `json:"source_epoch,omitempty"`
-	Unreadable  []string             `json:"unreadable,omitempty"`
-	Skipped     []string             `json:"skipped,omitempty"`
-	Oversized   []string             `json:"oversized,omitempty"`
-	Symbols     CodeSymbolSummary    `json:"symbols"`
-	Evidence    []Code2TruthEvidence `json:"evidence,omitempty"`
+	Status          string               `json:"status"`
+	Root            string               `json:"root"`
+	FileCount       int                  `json:"file_count"`
+	Counts          map[string]int       `json:"counts"`
+	Files           []Code2TruthFile     `json:"files"`
+	EntryPoints     []string             `json:"entry_points"`
+	SkillFiles      []string             `json:"skill_files"`
+	TestFiles       []string             `json:"test_files"`
+	DocFiles        []string             `json:"doc_files"`
+	Truncated       bool                 `json:"truncated"`
+	TotalCandidates int                  `json:"total_candidates"`
+	SourceEpoch     string               `json:"source_epoch,omitempty"`
+	Unreadable      []string             `json:"unreadable,omitempty"`
+	Skipped         []string             `json:"skipped,omitempty"`
+	Oversized       []string             `json:"oversized,omitempty"`
+	Symbols         CodeSymbolSummary    `json:"symbols"`
+	Evidence        []Code2TruthEvidence `json:"evidence,omitempty"`
 }
 
 // Code2TruthFile is one inventory row.
@@ -150,12 +151,22 @@ type CodeSymbolSummary struct {
 	Models          []string `json:"models,omitempty"`
 }
 
-func collectCode2TruthInventory(root string) Code2TruthInventory {
+type code2TruthScanEntry struct {
+	rel   string
+	size  int64
+	mtime int64
+}
+
+// collectCode2TruthInventory scans root. maxFiles > 0 caps the file inventory
+// (truncated=true when the candidate set exceeds it); maxFiles <= 0 scans all
+// candidates. The source epoch covers the full candidate set, not just the
+// capped slice, so repeated scans agree on the source identity.
+func collectCode2TruthInventory(root string, maxFiles int) Code2TruthInventory {
 	inv := Code2TruthInventory{
 		Status: "collected", Root: root,
 		Counts: map[string]int{"source": 0, "doc": 0, "skill": 0, "test": 0, "other": 0},
 	}
-	var rels []string
+	var entries []code2TruthScanEntry
 	_ = filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
 		rel := path
 		if r, rerr := filepath.Rel(root, path); rerr == nil {
@@ -181,23 +192,26 @@ func collectCode2TruthInventory(root string) Code2TruthInventory {
 			inv.Skipped = append(inv.Skipped, "non-regular:"+rel)
 			return nil
 		}
-		rels = append(rels, rel)
+		entries = append(entries, code2TruthScanEntry{rel: rel, size: info.Size(), mtime: info.ModTime().UnixNano()})
 		return nil
 	})
-	sort.Strings(rels)
+	sort.Slice(entries, func(i, j int) bool { return entries[i].rel < entries[j].rel })
 	// A bounded scan must reach implementations before large config inventories.
-	sort.SliceStable(rels, func(i, j int) bool { return code2truthPriority(rels[i]) < code2truthPriority(rels[j]) })
+	sort.SliceStable(entries, func(i, j int) bool { return code2truthPriority(entries[i].rel) < code2truthPriority(entries[j].rel) })
+	inv.TotalCandidates = len(entries)
+	limit := len(entries)
+	if maxFiles > 0 && limit > maxFiles {
+		limit = maxFiles
+		inv.Truncated = true
+	}
 	symbolSet := map[string]bool{}
 	var routes, models []string
 	routeSeen, modelSeen := map[string]bool{}, map[string]bool{}
-	for _, rel := range rels {
+	for _, entry := range entries[:limit] {
+		rel := entry.rel
 		kind := code2truthFileKind(rel)
 		if kind == "other" && !code2truthSourceExts[strings.ToLower(filepath.Ext(rel))] {
 			continue
-		}
-		if len(inv.Files) >= 500 {
-			inv.Truncated = true
-			break
 		}
 		inv.Counts[kind]++
 		row := Code2TruthFile{Path: rel, Kind: kind, Entrypoint: code2truthEntrypoint(rel)}
@@ -291,36 +305,19 @@ func collectCode2TruthInventory(root string) Code2TruthInventory {
 		Routes:          capStrings(routes, 50),
 		Models:          capStrings(models, 50),
 	}
-	inv.SourceEpoch = code2truthSourceEpoch(root, inv)
+	inv.SourceEpoch = code2truthSourceEpoch(entries)
 	return inv
 }
 
 // code2truthSourceEpoch binds the intake to the exact file set + content it
 // read. Re-running on a changed tree yields a different epoch, so callers can
 // detect source drift instead of reusing stale support evidence.
-func code2truthSourceEpoch(root string, inv Code2TruthInventory) string {
+func code2truthSourceEpoch(entries []code2TruthScanEntry) string {
 	h := sha256.New()
-	rels := make([]string, 0, len(inv.Files))
-	for _, f := range inv.Files {
-		rels = append(rels, f.Path)
-	}
-	sort.Strings(rels)
-	for _, rel := range rels {
-		sum := "unreadable"
-		if raw, err := os.ReadFile(filepath.Join(root, rel)); err == nil {
-			s := sha256.Sum256(raw)
-			sum = hex.EncodeToString(s[:])
-		}
-		fmt.Fprintf(h, "%s\x00%s\x00%s\n", rel, sum, code2truthFileKind(rel))
-	}
-	if inv.Truncated {
-		h.Write([]byte("truncated\n"))
-	}
-	for _, s := range inv.Skipped {
-		fmt.Fprintf(h, "skip\x00%s\n", s)
-	}
-	for _, s := range inv.Oversized {
-		fmt.Fprintf(h, "big\x00%s\n", s)
+	rows := append([]code2TruthScanEntry(nil), entries...)
+	sort.Slice(rows, func(i, j int) bool { return rows[i].rel < rows[j].rel })
+	for _, e := range rows {
+		fmt.Fprintf(h, "%s\x00%d\x00%d\n", e.rel, e.size, e.mtime)
 	}
 	return hex.EncodeToString(h.Sum(nil))
 }

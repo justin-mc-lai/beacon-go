@@ -19,7 +19,7 @@ func TestCode2TruthInventoryRecordsSymlinksAndOversized(t *testing.T) {
 	if err := os.WriteFile(big, []byte("package main\n"+strings.Repeat("// padding\n", 60000)), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	inv := collectCode2TruthInventory(root)
+	inv := collectCode2TruthInventory(root, 500)
 	for _, f := range inv.Files {
 		if f.Path == "link.go" {
 			t.Fatalf("symlink entered the inventory: %v", inv.Files)
@@ -40,14 +40,14 @@ func TestSourceEpochChangesWithContent(t *testing.T) {
 	if err := os.WriteFile(p, []byte("package main\nfunc A(){}\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	e1 := collectCode2TruthInventory(root).SourceEpoch
+	e1 := collectCode2TruthInventory(root, 500).SourceEpoch
 	if e1 == "" {
 		t.Fatal("empty source epoch")
 	}
 	if err := os.WriteFile(p, []byte("package main\nfunc A(){}\nfunc B(){}\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	e2 := collectCode2TruthInventory(root).SourceEpoch
+	e2 := collectCode2TruthInventory(root, 500).SourceEpoch
 	if e1 == e2 {
 		t.Fatalf("source epoch did not change after edit: %s", e1)
 	}
@@ -63,5 +63,22 @@ func TestValidateIntakeCoverage(t *testing.T) {
 	}
 	if err := validateIntakeCoverage(inv, []Code2TruthClaim{{ID: "C3"}}); err == nil {
 		t.Fatal("claim without refs accepted")
+	}
+}
+
+func TestInventoryMaxFilesCapAndUnlimited(t *testing.T) {
+	root := t.TempDir()
+	for _, name := range []string{"a.go", "b.go", "c.go"} {
+		if err := os.WriteFile(filepath.Join(root, name), []byte("package main\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	capped := collectCode2TruthInventory(root, 2)
+	if !capped.Truncated || len(capped.Files) != 2 || capped.TotalCandidates != 3 {
+		t.Fatalf("capped: truncated=%v files=%d total=%d", capped.Truncated, len(capped.Files), capped.TotalCandidates)
+	}
+	all := collectCode2TruthInventory(root, 0)
+	if all.Truncated || len(all.Files) != 3 || all.TotalCandidates != 3 {
+		t.Fatalf("unlimited: truncated=%v files=%d total=%d", all.Truncated, len(all.Files), all.TotalCandidates)
 	}
 }

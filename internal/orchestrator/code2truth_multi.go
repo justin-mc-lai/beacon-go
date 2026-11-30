@@ -66,7 +66,7 @@ func (e *Engine) code2TruthIntakeMulti(projectRoot, version, baseSlug string, ta
 		}
 		h := sha256.Sum256([]byte(abs))
 		slug := fmt.Sprintf("%s-%s-%x", baseSlug, areaSlug, h[:4])
-		view, err := e.code2TruthIntake(projectRoot, version, slug, target, by, createPackage)
+		view, err := e.code2TruthIntake(projectRoot, version, slug, target, by, 500, createPackage)
 		if err != nil {
 			if rc, _ := core.ReasonCodeOf(err); rc == core.ReasonCode2TruthClaimsEmpty {
 				return Code2TruthBatchView{}, core.NewError(core.ReasonCode2TruthClaimsEmpty, "truth.Code2TruthMulti",
