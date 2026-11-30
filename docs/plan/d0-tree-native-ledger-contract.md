@@ -1,6 +1,6 @@
 # D0：树原生账本与门禁合同（T3 审批前置）
 
-- 状态：**待批准设计稿**。不是实现、冻结合同、QA PASS 或发布批准。
+- 状态：用户已按推荐方案确认并进入实现；T3–T8 首个切片已实现并回归（见 §14）。整轮发布、跨机与多宿主自动化仍未验收。本文是设计记录，不是冻结合同或发布批准。
 - 目的：在动受保护迁移（schema/release/gate）前，把状态、scope、coverage、批准四类合同定案，供用户逐项批准。
 - 关联：`docs/plan/project-tree-sdd-product.md`、GitHub #50；冻结需求 Q1/Q8/Q10/Q11/Q13。
 - 权威顺序仍按 `AGENTS.md`：canonical intent tree 是唯一需求真相；SQLite 是可重建索引 + 运行账本。
@@ -130,11 +130,11 @@
 - 首期：canonical 元数据可恢复、本地验证证据可消费、缺失/篡改严格拒绝。
 - 后置：跨机/空 DB 的完整 portable 证据重建（不承诺；不得把 metadata rebuild 说成 verified delivery rebuild）。
 
-## 8. T3 账本迁移合同 **[需批准 + 受保护授权]**
+## 8. T3 账本迁移合同（v4/v5/v6 已实现；真实账本升级仍需授权）
 
 目标：同一账本（runs/events/checkpoints/gate/artifacts）承载树原生运行；不建第二账本。
 
-分两步，避免一次性破坏性重建。
+分三步，避免一次性破坏性重建。
 
 **v4（本批，已实现）**：加性迁移，只新增不可变 `run_bindings`（generation、`supersedes_generation`、scope_hash、合同指纹、scope 合同 hash、candidate、批准人、时间）。`runs`/`gate_results`/`artifact_refs` 不动；`run_bindings` 由 insert-only 触发器 + `UNIQUE(run_id, generation)` 保护；历史 run 的 `record_origin` 不被改写。
 
@@ -143,6 +143,8 @@
 2. `gate_results`：`feature_id` 可空 + tree 绑定列，CHECK 为 feature-or-tree 二选一；历史行保全。
 3. `artifact_refs`：新增绑定 generation/candidate 的 provenance 列。
 4. `lifecycle_events` 已允许 `feature_id NULL` 且 tree 事件必须关联 tree run；保持 append-only 触发器。
+
+**v6（本批，已实现；加性）**：新增不可变 `release_approvals`（run/generation/project_version/scope/candidate/evidence_set/approved_by/created_at），insert-only 触发器；v5→v6 只建表，不重建；旧数据保全有测试。发布批准由此升级为一等不可变记录。
 
 迁移保证（沿用现有迁移模式）：
 
@@ -202,14 +204,16 @@ internal/orchestrator/tree_stage.go
 
 ## 13. 授权清单（逐项，实施前需明确批准）
 
-- [ ] §3 绑定 generation/runtime revision 语义
-- [ ] §4 存量消费矩阵与生产接手记录形态
-- [ ] §5 发布批准是否升级为一等记录
-- [ ] §6 门禁 key 与 gate 表放宽
-- [x] v4（新增 `run_bindings`，加性，已实现）
-- [x] v5（runs/gate/artifact 破坏性重建）形状与受保护文件清单
-- [ ] 真实用户账本升级与发布语义变更（受保护）
-- [ ] §10 六个开放问题的最终选择
+- [x] §3 绑定 generation/runtime revision 语义（已实现：CAS + supersede）
+- [x] §4 存量消费矩阵与生产接手记录形态（已实现 sidecar + 未变基线消费；`current_regression_passed` 待做）
+- [x] §5 发布批准升级为一等不可变记录（已实现 `release_approvals`）
+- [x] §6 门禁 key 与 gate 表放宽（已实现 tree gate 绑定 generation/scope/candidate）
+- [x] v4（`run_bindings`，加性）
+- [x] v5（runs/gate/artifact 破坏性重建）
+- [x] v6（`release_approvals`，加性）
+- [ ] 真实用户账本升级、tag/GitHub Release、本机安装（受保护，仍需显式授权）
+- [x] §10 六个开放问题按推荐方案确认（allow supersede、同表 gate、发布批准一等记录、sidecar、unbound in runs、metadata 不放开）
+- [ ] 发布门执行与跨机/多宿主验收
 
 未勾选项不得在 T3 中默认为“已批准”。
 

@@ -264,7 +264,16 @@ func (e *Engine) treeTick(ctx context.Context, run store.Run, by string) (RunVie
 		}
 		return RunView{}, err
 	}
-	return e.treeRunView(run)
+	// The advance succeeded: this tick is a success even though the NEXT stage
+	// awaits its gate. Status still reports the pending blocker.
+	advanced, verr := e.treeRunView(run)
+	if verr != nil {
+		return RunView{}, verr
+	}
+	advanced.Blocked = false
+	advanced.ReasonCode = ""
+	advanced.TickHint = "advanced to " + advanced.CurrentStage
+	return advanced, nil
 }
 
 // RecordTreeGate records a host-attested tree gate verdict bound to the run's

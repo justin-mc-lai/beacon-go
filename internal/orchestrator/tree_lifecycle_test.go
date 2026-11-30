@@ -319,3 +319,61 @@ func TestCompleteTreeRejectsDefaultConfirmIdentity(t *testing.T) {
 		t.Fatalf("tree complete accepted the CLI default identity: %v", err)
 	}
 }
+
+func TestAdvanceTreeRunConcurrentCAS(t *testing.T) {
+	dbPath := filepath.Join(t.TempDir(), "beacon.db")
+	root := t.TempDir()
+	s1, err := store.Open(dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s1.Close()
+	proj, err := s1.Projects().Register(store.Project{RootPath: root, Name: "demo"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s1.Projects().AddVersion(store.ProjectVersion{ProjectID: proj.ID, Version: "v0.0.1", DocsRoot: "docs/beacon/v0.0.1", IsCurrent: true}); err != nil {
+		t.Fatal(err)
+	}
+	run, err := NewEngine(s1).CreateInvestigationRun(InvestigationRunOptions{ProjectRoot: root, By: "host"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s2, err := store.Open(dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s2.Close()
+
+	start := make(chan struct{})
+	results := make(chan error, 2)
+	for _, s := range []*store.Store{s1, s2} {
+		go func(s *store.Store) {
+			<-start
+			_, err := s.AdvanceTreeRun(run.ID, 0, StagePlan, StageTruth, "host")
+			results <- err
+		}(s)
+	}
+	close(start)
+	var ok, conflict int
+	for i := 0; i < 2; i++ {
+		if err := <-results; err == nil {
+			ok++
+		} else if strings.Contains(err.Error(), "tree_runtime_revision_conflict") {
+			conflict++
+		} else {
+			t.Fatalf("unexpected concurrent advance error: %v", err)
+		}
+	}
+	if ok != 1 || conflict != 1 {
+		t.Fatalf("want exactly one winner and one CAS conflict, got ok=%d conflict=%d", ok, conflict)
+	}
+	info, err := s1.Runs().GetTreeInfo(run.ID)
+	if err != nil || info.RuntimeRevision != 1 {
+		t.Fatalf("revision = %d, want 1: %v", info.RuntimeRevision, err)
+	}
+	stage, err := s1.Runs().LatestTreeStage(run.ID)
+	if err != nil || stage != StageTruth {
+		t.Fatalf("stage = %q, want %q: %v", stage, StageTruth, err)
+	}
+}

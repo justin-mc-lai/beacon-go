@@ -3,6 +3,8 @@ package store
 import (
 	"database/sql"
 	"encoding/json"
+	"strings"
+	"time"
 
 	"beacon-go/internal/core"
 )
@@ -56,6 +58,30 @@ func (d *RunDao) LatestTreeStage(runID string) (string, error) {
 // under a compare-and-swap on the expected revision. A stale revision (another
 // executor advanced first) fails closed; only tree runs advance this way.
 func (s *Store) AdvanceTreeRun(runID string, expectedRevision int, from, to, by string) (int, error) {
+	var newRev int
+	var err error
+	for attempt := 0; attempt < 5; attempt++ {
+		newRev, err = s.advanceTreeRunOnce(runID, expectedRevision, from, to, by)
+		if err == nil {
+			return newRev, nil
+		}
+		if !isSQLiteBusy(err) {
+			return 0, err
+		}
+		time.Sleep(time.Duration(10*(attempt+1)) * time.Millisecond)
+	}
+	return 0, err
+}
+
+func isSQLiteBusy(err error) bool {
+	if err == nil {
+		return false
+	}
+	msg := err.Error()
+	return strings.Contains(msg, "database is locked") || strings.Contains(msg, "SQLITE_BUSY")
+}
+
+func (s *Store) advanceTreeRunOnce(runID string, expectedRevision int, from, to, by string) (int, error) {
 	newRev := 0
 	err := s.WithTx(func(tx *Tx) error {
 		var origin string

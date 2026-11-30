@@ -115,6 +115,9 @@ type Code2TruthInventory struct {
 	TestFiles   []string             `json:"test_files"`
 	DocFiles    []string             `json:"doc_files"`
 	Truncated   bool                 `json:"truncated"`
+	Unreadable  []string             `json:"unreadable,omitempty"`
+	Skipped     []string             `json:"skipped,omitempty"`
+	Oversized   []string             `json:"oversized,omitempty"`
 	Symbols     CodeSymbolSummary    `json:"symbols"`
 	Evidence    []Code2TruthEvidence `json:"evidence,omitempty"`
 }
@@ -148,7 +151,14 @@ func collectCode2TruthInventory(root string) Code2TruthInventory {
 	}
 	var rels []string
 	_ = filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
+		rel := path
+		if r, rerr := filepath.Rel(root, path); rerr == nil {
+			rel = r
+		}
+		rel = filepath.ToSlash(rel)
 		if err != nil {
+			// A bounded scan must not silently swallow a walk error.
+			inv.Unreadable = append(inv.Unreadable, "walk:"+rel)
 			return nil
 		}
 		if info.IsDir() {
@@ -157,11 +167,15 @@ func collectCode2TruthInventory(root string) Code2TruthInventory {
 			}
 			return nil
 		}
-		rel, rerr := filepath.Rel(root, path)
-		if rerr != nil {
+		if info.Mode()&os.ModeSymlink != 0 {
+			inv.Skipped = append(inv.Skipped, "symlink:"+rel)
 			return nil
 		}
-		rels = append(rels, filepath.ToSlash(rel))
+		if !info.Mode().IsRegular() {
+			inv.Skipped = append(inv.Skipped, "non-regular:"+rel)
+			return nil
+		}
+		rels = append(rels, rel)
 		return nil
 	})
 	sort.Strings(rels)
@@ -199,7 +213,12 @@ func collectCode2TruthInventory(root string) Code2TruthInventory {
 		// Static extraction over source files (bounded reads).
 		if kind == "source" {
 			raw, rerr := os.ReadFile(filepath.Join(root, rel))
-			if rerr != nil || len(raw) > 512*1024 {
+			if rerr != nil {
+				inv.Unreadable = append(inv.Unreadable, "read:"+rel)
+				continue
+			}
+			if len(raw) > 512*1024 {
+				inv.Oversized = append(inv.Oversized, rel)
 				continue
 			}
 			if !code2truthConfig(rel) && strings.TrimSpace(string(raw)) != "" && len(inv.Evidence) < 200 {

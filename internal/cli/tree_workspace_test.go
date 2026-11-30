@@ -37,4 +37,17 @@ func TestTreeWorkspaceArchitectureView(t *testing.T) {
 	if !strings.Contains(tree, `href="/architecture"`) || !strings.Contains(tree, `id="copy-ref"`) || !strings.Contains(tree, `data-version="v0.1.0"`) {
 		t.Fatalf("tree view missing switch/copy controls")
 	}
+	// A mapping to a missing node is structure-valid but tree-invalid; the
+	// served architecture view must surface it rather than render a silent
+	// dead link.
+	bad := architecture.Model{Schema: architecture.Schema,
+		Entities: []architecture.Entity{{ID: "svc", Kind: "service", Name: "svc", State: architecture.Observed}},
+		Mappings: []architecture.Mapping{{EntityID: "svc", NodeID: "ghost", State: architecture.Observed}}}
+	if _, err := architecture.Save(dir, bad); err != nil {
+		t.Fatal(err)
+	}
+	warned := get("/architecture")
+	if !strings.Contains(warned, "mapping references missing tree node: ghost") {
+		t.Fatalf("stale mapping not surfaced: %s", warned)
+	}
 }

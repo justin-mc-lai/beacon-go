@@ -118,12 +118,14 @@ func newTreeBindingHandler(st *store.Store, projRoot, dir, origin, token string)
 				return
 			}
 			version := ""
+			var warnings []string
 			if idx, ierr := intenttree.ReadIndex(dir); ierr == nil {
 				version = idx.Version
+				warnings = architecture.Validate(model, idx)
 			}
 			hash, _ := model.Hash()
 			page := architecture.RenderHTML(model, architecture.RenderOptions{
-				Version: version, Hash: hash, TreeHref: "/", HomeHref: "/",
+				Version: version, Hash: hash, TreeHref: "/", HomeHref: "/", Warnings: warnings,
 			})
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			_, _ = w.Write(page)

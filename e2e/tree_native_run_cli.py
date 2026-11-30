@@ -116,7 +116,21 @@ def main():
         write("review.json", {"changed": True})
         refused = cli("implement", "admit", "--run-id", created["run_id"], "--json", refuse=True)
         assert "tree_run_authorization_changed" in refused["reason_codes"]
-        print(json.dumps({"result": "PASS", "scope": "tree-native create/status/admit binary fixture only",
+
+        # Full tree-native chain: gates -> tick -> approve -> complete.
+        cli("goal", "gate", "record-tree", "--run-id", created["run_id"], "--type", "verify",
+            "--verdict", "pass", "--by", "verify-fixture", "--json")
+        step = cli("goal", "tick", "--run-id", created["run_id"], "--by", "fixture-maker", "--json")
+        assert step["current_stage"] == "qa", step
+        cli("goal", "gate", "record-tree", "--run-id", created["run_id"], "--type", "release",
+            "--verdict", "pass", "--by", "verify-fixture", "--json")
+        step = cli("goal", "tick", "--run-id", created["run_id"], "--by", "fixture-maker", "--json")
+        assert step["current_stage"] == "release", step
+        cli("goal", "approve-release", "--run-id", created["run_id"], "--approved-by", "human-fixture", "--json")
+        done = cli("goal", "complete", "--run-id", created["run_id"], "--human-confirmed",
+                   "--confirmed-by", "human-fixture", "--json")
+        assert done["status"] == "completed", done
+        print(json.dumps({"result": "PASS", "scope": "tree-native create/status/admit + gate/tick/approve/complete",
                           "package_created": False, "success": 1, "refusals": ["uncommitted", "verify-gate-pending", "stale-review"],
                           "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest()}))
 

@@ -10,8 +10,9 @@ import (
 type RenderOptions struct {
 	Version  string
 	Hash     string
-	TreeHref string // e.g. "../../tree/v0.0.1/index.html"; empty -> "#node"
-	HomeHref string // link back to the tree workbench root, e.g. "/"
+	TreeHref string   // e.g. "../../tree/v0.0.1/index.html"; empty -> "#node"
+	HomeHref string   // link back to the tree workbench root, e.g. "/"
+	Warnings []string // validation findings shown as a banner (e.g. stale mappings)
 }
 
 func nodeHref(opts RenderOptions, nodeID string) string {
@@ -53,13 +54,20 @@ func RenderHTML(m Model, opts RenderOptions) []byte {
 	b.WriteString("section{border:1px solid #d0d7de;border-radius:8px;padding:16px;margin-bottom:16px;background:#fff}")
 	b.WriteString("h2{margin:0 0 4px;font-size:16px}.muted{color:#57606a;font-size:12px}")
 	b.WriteString("code{background:#eff1f3;border-radius:4px;padding:1px 4px;font-size:12px}")
-	b.WriteString(".rel li,.map li{margin:2px 0}a.node{color:#0969da}</style></head><body>\n")
+	b.WriteString(".rel li,.map li{margin:2px 0}a.node{color:#0969da}.warn{border:1px solid #efd4ad;background:#fffaf1;color:#8a5a12;border-radius:8px;padding:8px 12px;margin:0 24px 0;font-size:12px}</style></head><body>\n")
 	fmt.Fprintf(&b, "<header><strong>Architecture</strong> · %s · entities %d · relations %d · mappings %d",
 		html.EscapeString(opts.Version), len(m.Entities), len(m.Relations), len(m.Mappings))
 	if opts.HomeHref != "" {
 		fmt.Fprintf(&b, " · <a href=\"%s\">需求树视图</a>", html.EscapeString(opts.HomeHref))
 	}
 	fmt.Fprintf(&b, "<br><span class=\"muted\">source hash <code>%s</code></span></header>\n", html.EscapeString(opts.Hash))
+	if len(opts.Warnings) > 0 {
+		b.WriteString("<div class=\"warn\">")
+		for _, w := range opts.Warnings {
+			fmt.Fprintf(&b, "<div>%s</div>", html.EscapeString(w))
+		}
+		b.WriteString("</div>")
+	}
 	b.WriteString("<main><nav>\n")
 	for _, e := range m.Entities {
 		fmt.Fprintf(&b, "<a href=\"#entity-%s\">%s <span class=\"k\">%s · %s</span></a>\n",
