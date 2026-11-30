@@ -3,6 +3,8 @@ package store
 import (
 	"strings"
 	"testing"
+
+	"beacon-go/internal/core"
 )
 
 func seedBindingRun(t *testing.T, s *Store) string {
@@ -87,5 +89,43 @@ func TestRunBindingRejectsInvalidAndImmutable(t *testing.T) {
 	}
 	if _, err := s.DB().Exec(`DELETE FROM run_bindings WHERE generation=1`); err == nil {
 		t.Fatal("binding delete accepted")
+	}
+}
+
+func TestInstallRunBindingProjectsAndSupersedes(t *testing.T) {
+	s, _ := openTestStore(t)
+	seedBindingRun(t, s) // project/version 'p'/'v' plus a bound tree run 'r'
+	run, err := s.Runs().CreateRun(Run{Origin: "tree", ProjectVersionID: "v", NodeID: "n", RunKind: "goal", Status: core.RunRunning})
+	if err != nil {
+		t.Fatalf("create unbound tree run: %v", err)
+	}
+	scope, fp := strings.Repeat("b", 64), strings.Repeat("a", 64)
+
+	b1, err := s.InstallRunBinding(RunBinding{RunID: run.ID, NodeID: "n", ScopeHash: scope, ContractFingerprint: fp, AuthorizedBy: "owner"})
+	if err != nil || b1.Generation != 1 || b1.SupersedesGeneration != 0 {
+		t.Fatalf("install gen1: %+v %v", b1, err)
+	}
+	var node, gotFP, gotScope string
+	var bg, rev int
+	if err := s.DB().QueryRow(`SELECT node_id,contract_fingerprint,scope_hash,binding_generation,runtime_revision FROM runs WHERE id=?`, run.ID).
+		Scan(&node, &gotFP, &gotScope, &bg, &rev); err != nil || node != "n" || gotFP != fp || gotScope != scope || bg != 1 || rev != 1 {
+		t.Fatalf("projection gen1: %q %q %q %d %d %v", node, gotFP, gotScope, bg, rev, err)
+	}
+	b2, err := s.InstallRunBinding(RunBinding{RunID: run.ID, NodeID: "n", ScopeHash: scope, ContractFingerprint: fp, AuthorizedBy: "owner"})
+	if err != nil || b2.Generation != 2 || b2.SupersedesGeneration != 1 {
+		t.Fatalf("install gen2: %+v %v", b2, err)
+	}
+	if err := s.DB().QueryRow(`SELECT binding_generation,runtime_revision FROM runs WHERE id=?`, run.ID).Scan(&bg, &rev); err != nil || bg != 2 || rev != 2 {
+		t.Fatalf("projection gen2: %d %d %v", bg, rev, err)
+	}
+	var events int
+	if err := s.DB().QueryRow(`SELECT count(*) FROM lifecycle_events WHERE run_id=? AND event_type='binding_installed'`, run.ID).Scan(&events); err != nil || events != 2 {
+		t.Fatalf("binding_installed events=%d %v", events, err)
+	}
+	if _, err := s.InstallRunBinding(RunBinding{RunID: run.ID, NodeID: "n", ScopeHash: "short", ContractFingerprint: fp, AuthorizedBy: "owner"}); err == nil {
+		t.Fatal("short scope hash accepted")
+	}
+	if _, err := s.InstallRunBinding(RunBinding{RunID: "missing", NodeID: "n", ScopeHash: scope, ContractFingerprint: fp, AuthorizedBy: "owner"}); err == nil {
+		t.Fatal("binding on a missing run accepted")
 	}
 }
