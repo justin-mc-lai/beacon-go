@@ -116,6 +116,22 @@ func (d *TreeDao) GetTreeMigration(versionID string) (TreeMigration, error) {
 	return m, err
 }
 
+// HasTreeMigration reports whether a migration record already exists for
+// the version. Init recovery uses it to tell a committed init (keep the
+// canonical files, drop the journal) from an interrupted one (roll the
+// freshly written files back).
+func (d *TreeDao) HasTreeMigration(versionID string) (bool, error) {
+	var one int
+	err := d.q.QueryRow(`SELECT 1 FROM tree_migrations WHERE project_version_id = ?`, versionID).Scan(&one)
+	if err == sql.ErrNoRows {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
 // ListTreeNodes returns all cached nodes for a version, ordered by id.
 func (d *TreeDao) ListTreeNodes(versionID string) ([]TreeNode, error) {
 	rows, err := d.q.Query(`SELECT id, project_version_id, COALESCE(parent_id,''), kind, path, status,

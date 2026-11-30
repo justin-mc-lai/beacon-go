@@ -1,6 +1,8 @@
 package intenttree
 
 import (
+	"errors"
+	"os"
 	"time"
 
 	"beacon-go/internal/core"
@@ -9,10 +11,24 @@ import (
 
 // InitTree creates the root intent node for a project version. It is the
 // greenfield entry; migrated projects use Import instead.
-func InitTree(st *store.Store, projectRoot, docsRoot, version, versionID, title, intent string) (Node, string, error) {
+//
+// The three writes (root body, index, ledger migration) are journaled so an
+// interrupted init never wedges the tree: a crash before the ledger commit
+// rolls the freshly written files back, and a crash after it keeps them and
+// only drops the stale journal. A retry therefore either succeeds or reports
+// a real, complete tree.
+func InitTree(st *store.Store, projectRoot, docsRoot, version, versionID, title, intent string) (outNode Node, outDir string, resultErr error) {
 	dir, resolveErr := ResolveTreeLocation(projectRoot, docsRoot)
 	if resolveErr != nil {
 		return Node{}, "", resolveErr
+	}
+	unlock, lockErr := lockTreeChange(dir)
+	if lockErr != nil {
+		return Node{}, "", lockErr
+	}
+	defer unlock()
+	if err := recoverTreeChange(dir, st); err != nil {
+		return Node{}, "", err
 	}
 	if HasIndex(dir) {
 		return Node{}, "", core.NewError(ReasonStateConflict, "intenttree.InitTree", "tree already exists")
@@ -26,6 +42,15 @@ func InitTree(st *store.Store, projectRoot, docsRoot, version, versionID, title,
 	if err != nil {
 		return Node{}, "", err
 	}
+	if err := writeInitJournal(dir, versionID, []string{NodePath(dir, root.ID), IndexPath(dir)}); err != nil {
+		return Node{}, "", err
+	}
+	committed := false
+	defer func() {
+		if !committed {
+			resultErr = errors.Join(resultErr, recoverTreeChange(dir, st))
+		}
+	}()
 	if err := WriteNode(dir, root); err != nil {
 		return Node{}, "", err
 	}
@@ -50,5 +75,9 @@ func InitTree(st *store.Store, projectRoot, docsRoot, version, versionID, title,
 	}}, mig); err != nil {
 		return Node{}, "", err
 	}
+	if err := os.Remove(changeJournalPath(dir)); err != nil {
+		return Node{}, "", err
+	}
+	committed = true
 	return root, dir, nil
 }

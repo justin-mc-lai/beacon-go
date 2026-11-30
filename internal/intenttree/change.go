@@ -40,6 +40,10 @@ type changeJournal struct {
 	Cache          []store.TreeNode `json:"cache,omitempty"`
 	RemoveDirs     []string         `json:"remove_dirs,omitempty"`
 	ReplaceVersion string           `json:"replace_version,omitempty"`
+	// InitVersion marks an InitTree journal. When set, recovery checks
+	// whether the version's migration committed: a committed init keeps
+	// the canonical files, an interrupted one rolls them back.
+	InitVersion string `json:"init_version,omitempty"`
 }
 
 type changeFileCopy struct {
@@ -68,6 +72,23 @@ func recoverTreeChange(dir string, stores ...*store.Store) error {
 		got, err2 := filepath.EvalSymlinks(j.TreeDir)
 		if err1 != nil || err2 != nil || want != got {
 			return core.NewError(ReasonStateConflict, "intenttree.recoverTreeChange", "journal belongs to another tree")
+		}
+	}
+	// An InitTree journal is resolved by the store, not by file bytes:
+	// a committed migration means the canonical files are the finished
+	// tree and only the journal is stale; an absent migration means the
+	// init never committed, so the freshly written files are rolled back
+	// by the generic path below.
+	if j.InitVersion != "" {
+		if len(stores) != 1 || stores[0] == nil {
+			return core.NewError(ReasonStateConflict, "intenttree.recoverTreeChange", "init journal recovery requires the scoped store")
+		}
+		committed, err := stores[0].Tree().HasTreeMigration(j.InitVersion)
+		if err != nil {
+			return err
+		}
+		if committed {
+			return os.Remove(path)
 		}
 	}
 	for _, f := range j.Files {
@@ -123,11 +144,22 @@ func writeChangeJournal(dir string, paths []string) error {
 	return writeMutationJournal(dir, paths, nil, nil)
 }
 
+// writeInitJournal marks an InitTree mutation so recovery can tell a
+// committed init from an interrupted one.
+func writeInitJournal(dir, versionID string, paths []string) error {
+	return writeMutationJournalFull(dir, paths, nil, nil, "", versionID)
+}
+
 func writeMutationJournal(dir string, paths []string, cache []store.TreeNode, removeDirs []string, replaceVersion ...string) error {
-	j := changeJournal{TreeDir: dir, Cache: cache, RemoveDirs: removeDirs}
+	rv := ""
 	if len(replaceVersion) > 0 {
-		j.ReplaceVersion = replaceVersion[0]
+		rv = replaceVersion[0]
 	}
+	return writeMutationJournalFull(dir, paths, cache, removeDirs, rv, "")
+}
+
+func writeMutationJournalFull(dir string, paths []string, cache []store.TreeNode, removeDirs []string, replaceVersion, initVersion string) error {
+	j := changeJournal{TreeDir: dir, Cache: cache, RemoveDirs: removeDirs, ReplaceVersion: replaceVersion, InitVersion: initVersion}
 	for _, p := range paths {
 		old, err := os.ReadFile(p)
 		if err != nil && !errors.Is(err, os.ErrNotExist) {
