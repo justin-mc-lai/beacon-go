@@ -2,6 +2,7 @@ package architecture
 
 import (
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"beacon-go/internal/intenttree"
@@ -52,5 +53,15 @@ func TestValidateRejectsDanglingReferences(t *testing.T) {
 	f := Validate(m, testIndex())
 	if len(f) < 3 {
 		t.Fatalf("expected duplicate + dangling findings, got %v", f)
+	}
+}
+
+func TestRenderHTMLDrillDown(t *testing.T) {
+	got := string(RenderHTML(baseModel(), RenderOptions{Version: "v0.0.1", Hash: "abc123", TreeHref: "../tree/index.html"}))
+	if !strings.Contains(got, `id="entity-svc"`) || !strings.Contains(got, `href="../tree/index.html#t1"`) {
+		t.Fatalf("render missing entity/drill-down: %s", got)
+	}
+	if !strings.Contains(got, "abc123") {
+		t.Fatal("render missing source hash")
 	}
 }

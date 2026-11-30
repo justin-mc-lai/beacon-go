@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -41,5 +42,27 @@ func TestTruthArchitectureSetShow(t *testing.T) {
 	bad := writeArchFile(t, "missing-node")
 	if _, err := runCLI(t, "truth", "architecture", "set", "--project", proj, "--file", bad, "--json"); err == nil {
 		t.Fatal("architecture with a missing node accepted")
+	}
+}
+
+func TestTruthArchitectureRender(t *testing.T) {
+	proj := treeTestEnv(t)
+	seedFreezeTree(t, proj, false)
+	good := writeArchFile(t, "t1")
+	mustRun(t, "truth", "architecture", "set", "--project", proj, "--file", good, "--json")
+	out := parseDoc(t, mustRun(t, "truth", "architecture", "render", "--project", proj, "--json"))
+	path, _ := out["path"].(string)
+	if path == "" {
+		t.Fatalf("render path: %v", out)
+	}
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), "#t1") || !strings.Contains(string(raw), `id="entity-svc"`) {
+		t.Fatalf("rendered architecture missing drill-down")
+	}
+	if out["source_hash"].(string) == "" {
+		t.Fatal("render missing source hash")
 	}
 }
