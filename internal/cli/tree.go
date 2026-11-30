@@ -20,7 +20,7 @@ import (
 
 func newPlanCmd() *cobra.Command {
 	c := &cobra.Command{Use: "plan", Short: "Plan group: build and validate intent trees"}
-	c.AddCommand(newPlanInitCmd(), newPlanTreeCmd(), newPlanExpandCmd(), newPlanApplyCmd(), newPlanDriftCmd(), newCode2TruthCmd(true))
+	c.AddCommand(newPlanInitCmd(), newPlanTreeCmd(), newPlanExpandCmd(), newPlanApplyCmd(), newPlanDriftCmd(), newCode2TruthCmd(true), newPlanInitializeCmd())
 	return c
 }
 
