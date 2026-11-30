@@ -407,6 +407,10 @@ func (e *Engine) EvaluateTreeGate(runID, gateType, by string) (store.TreeGateRec
 	if err != nil {
 		return store.TreeGateRecord{}, err
 	}
+	coverage, err := intenttree.ActiveAdoptionCoverage(dir)
+	if err != nil {
+		return store.TreeGateRecord{}, err
+	}
 	children := map[string][]intenttree.IndexEntry{}
 	byID := map[string]intenttree.IndexEntry{}
 	for _, en := range idx.Nodes {
@@ -427,7 +431,7 @@ func (e *Engine) EvaluateTreeGate(runID, gateType, by string) (store.TreeGateRec
 		}
 		if en.Kind == intenttree.KindTouchpoint {
 			leaves++
-			if err := e.evaluateLeafEvidence(dir, id); err != nil {
+			if err := e.evaluateLeafEvidence(dir, id, coverage); err != nil {
 				reasons = append(reasons, err.Error())
 			}
 		}
@@ -470,12 +474,20 @@ func (e *Engine) EvaluateTreeGate(runID, gateType, by string) (store.TreeGateRec
 	})
 }
 
-// evaluateLeafEvidence requires a verified/delivered leaf whose recorded
-// evidence artifact still exists and matches the recorded content hash.
-func (e *Engine) evaluateLeafEvidence(dir, nodeID string) error {
+// evaluateLeafEvidence satisfies a leaf via either current verification (a
+// verified/delivered leaf whose recorded evidence artifact still matches its
+// hash) or an active production-adoption record whose member contract
+// fingerprint still equals the node's current contract. Adoption therefore
+// only covers an unchanged baseline; a changed contract must be re-verified.
+func (e *Engine) evaluateLeafEvidence(dir, nodeID string, coverage map[string]intenttree.AdoptionMember) error {
 	n, err := intenttree.ReadNode(dir, nodeID)
 	if err != nil {
 		return errors.New("tree_leaf_unreadable:" + nodeID)
+	}
+	if m, ok := coverage[nodeID]; ok {
+		if cf, err := intenttree.ContractFingerprint(n); err == nil && cf == m.ContractFingerprint {
+			return nil // baseline_accepted: unchanged production behaviour
+		}
 	}
 	if n.Status != intenttree.StatusVerified && n.Status != intenttree.StatusDelivered {
 		return errors.New("tree_leaf_unverified:" + nodeID)
