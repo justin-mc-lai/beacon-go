@@ -363,3 +363,8 @@ func (e *Engine) CompleteTreeRun(runID, approvedBy string) (RunView, error) {
 	}
 	return e.treeRunView(updated)
 }
+
+// LatestTreeGate returns the newest tree gate of a run/type (read-only).
+func (e *Engine) LatestTreeGate(runID, gateType string) (store.TreeGateRecord, error) {
+	return e.store.Gates().LatestTree(runID, gateType)
+}

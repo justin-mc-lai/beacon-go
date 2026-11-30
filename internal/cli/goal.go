@@ -74,7 +74,7 @@ func newGoalCmd() *cobra.Command {
 		newGoalTopologyCmd(),
 		// R2b: quota (H6), orchestration records (M8 — decide /
 		// gate / fork / error-recovery) and the spend ledger (M9).
-		newGoalQuotaCmd(), newGoalDecideCmd(), newGoalGateCmd(), newGoalForkCmd(),
+		newGoalQuotaCmd(), newGoalDecideCmd(), newGoalGateCmd(), newGoalForkCmd(), newGoalApproveReleaseCmd(),
 		newGoalErrorRecoveryCmd(), newGoalSpendCmd(),
 		// Delivery paradigm (K6): one command that judges whether this
 		// run is a delivery the kernel can recognise.

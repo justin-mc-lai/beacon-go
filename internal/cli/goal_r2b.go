@@ -136,7 +136,7 @@ func newGoalGateCmd() *cobra.Command {
 		Use:   "gate",
 		Short: "User gate cards (goal_gates.py): build a card, resolve it once, assert it before advancing",
 	}
-	c.AddCommand(newGoalGateCardCmd(), newGoalGateResolveCmd(), newGoalGateCheckCmd())
+	c.AddCommand(newGoalGateCardCmd(), newGoalGateResolveCmd(), newGoalGateCheckCmd(), newGoalTreeGateRecordCmd(), newGoalTreeGateStatusCmd())
 	return c
 }
 
