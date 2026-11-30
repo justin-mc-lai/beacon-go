@@ -190,6 +190,13 @@ type CompleteOptions struct {
 // reason_code (stricter than the v1 runtime, per the frozen truth;
 // see p2a report).
 func (e *Engine) Complete(runID string, opts CompleteOptions) (RunView, error) {
+	if stored, gerr := e.store.Runs().GetByID(runID); gerr == nil && stored.Origin == "tree" {
+		if !opts.HumanConfirmed || strings.TrimSpace(opts.ConfirmedBy) == "" {
+			return RunView{}, core.NewError(core.ReasonReleaseConfirmIDRequired, "goal.Complete",
+				"human release confirmation requires the confirming identity (--confirmed-by)")
+		}
+		return e.CompleteTreeRun(runID, opts.ConfirmedBy)
+	}
 	run, m, slug, err := e.loadRun(runID)
 	if err != nil {
 		return RunView{}, err

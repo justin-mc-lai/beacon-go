@@ -185,10 +185,11 @@ func (s *Store) migrateTreeRuns(probe func(string) error) (resultErr error) {
 	for table, columns := range SchemaContract {
 		oldContract[table] = append([]string(nil), columns...)
 	}
-	// run_bindings only exists at v4; every older pre-state lacks it.
+	// run_bindings exists from v4; release_approvals from v6.
 	if version < 4 {
 		delete(oldContract, "run_bindings")
 	}
+	delete(oldContract, "release_approvals")
 	switch {
 	case version == 1:
 		oldContract["runs"] = oldContract["runs"][:8]
@@ -198,7 +199,7 @@ func (s *Store) migrateTreeRuns(probe func(string) error) (resultErr error) {
 		oldContract["runs"] = oldContract["runs"][:8]
 		oldContract["artifact_refs"] = oldContract["artifact_refs"][:9]
 		oldContract["gate_results"] = oldContract["gate_results"][:6]
-	default: // v3, v4
+	case version <= 4: // v3, v4
 		oldContract["runs"] = oldContract["runs"][:13]
 		oldContract["artifact_refs"] = oldContract["artifact_refs"][:9]
 		oldContract["gate_results"] = oldContract["gate_results"][:6]
@@ -217,24 +218,26 @@ func (s *Store) migrateTreeRuns(probe func(string) error) (resultErr error) {
 		}
 	}
 
-	for _, table := range []string{"runs", "lifecycle_events", "gate_results"} {
-		var spec copySpec
-		switch table {
-		case "runs":
-			spec = runsCopySpec(version)
-		case "lifecycle_events":
-			spec = copySpec{
-				cols:  []string{"id", "feature_id", "run_id", "event_type", "payload_json", "created_at"},
-				exprs: []string{"id", "feature_id", "run_id", "event_type", "payload_json", "created_at"},
+	if version < 5 {
+		for _, table := range []string{"runs", "lifecycle_events", "gate_results"} {
+			var spec copySpec
+			switch table {
+			case "runs":
+				spec = runsCopySpec(version)
+			case "lifecycle_events":
+				spec = copySpec{
+					cols:  []string{"id", "feature_id", "run_id", "event_type", "payload_json", "created_at"},
+					exprs: []string{"id", "feature_id", "run_id", "event_type", "payload_json", "created_at"},
+				}
+			case "gate_results":
+				spec = copySpec{
+					cols:  []string{"id", "feature_id", "gate_type", "verdict", "reason_codes_json", "evaluated_at"},
+					exprs: []string{"id", "feature_id", "gate_type", "verdict", "reason_codes_json", "evaluated_at"},
+				}
 			}
-		case "gate_results":
-			spec = copySpec{
-				cols:  []string{"id", "feature_id", "gate_type", "verdict", "reason_codes_json", "evaluated_at"},
-				exprs: []string{"id", "feature_id", "gate_type", "verdict", "reason_codes_json", "evaluated_at"},
+			if err := rebuildTable(tx, table, spec, probe); err != nil {
+				return err
 			}
-		}
-		if err := rebuildTable(tx, table, spec, probe); err != nil {
-			return err
 		}
 	}
 	if err := ensureColumns(tx, "artifact_refs", []columnDef{

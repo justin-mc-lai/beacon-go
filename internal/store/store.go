@@ -47,7 +47,7 @@ const (
 var Tables = []string{
 	"projects", "project_versions", "feature_packages", "feature_lifecycle",
 	"runs", "lifecycle_events", "gate_results", "artifact_refs", "checkpoints",
-	"tree_nodes", "tree_migrations", "run_bindings",
+	"tree_nodes", "tree_migrations", "run_bindings", "release_approvals",
 }
 
 // DefaultPath resolves the global DB path: $BEACON_STORE_PATH when set,

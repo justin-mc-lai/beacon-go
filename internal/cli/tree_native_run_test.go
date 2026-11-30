@@ -108,7 +108,7 @@ func TestTreeNativeRunCreatesAdmitsWithoutPackage(t *testing.T) {
 		t.Fatalf("derived package files created: %v", err)
 	}
 	tickOut, tickErr := runCLI(t, "goal", "tick", "--run-id", runID, "--by", "maker", "--json")
-	if tickErr == nil || !strings.Contains(tickOut+tickErr.Error(), "tree_verify_gate_not_supported") {
+	if tickErr == nil || !strings.Contains(tickOut+tickErr.Error(), "tree_verify_gate_missing") {
 		t.Fatalf("tree tick must be blocked by the T3c verify gate, not fall back to a package path: %s %v", tickOut, tickErr)
 	}
 	if err := os.WriteFile(filepath.Join(root, "review.json"), []byte("modified"), 0600); err != nil {

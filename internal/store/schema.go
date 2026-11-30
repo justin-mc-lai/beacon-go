@@ -11,7 +11,7 @@ import (
 
 // SchemaVersion is the current PRAGMA user_version (migration skeleton,
 // AC-080). Bumping it requires a migration step in Open.
-const SchemaVersion = 5
+const SchemaVersion = 6
 
 // SchemaContract is the frozen column contract per table, in DDL order.
 var SchemaContract = map[string][]string{
@@ -30,6 +30,8 @@ var SchemaContract = map[string][]string{
 	"run_bindings": {"id", "run_id", "generation", "project_version_id", "node_id", "scope_hash",
 		"contract_fingerprint", "scope_contract_hash", "candidate_sha256", "authorized_by",
 		"supersedes_generation", "created_at"},
+	"release_approvals": {"id", "run_id", "generation", "project_version_id", "scope_hash",
+		"candidate_sha256", "evidence_set_hash", "approved_by", "created_at"},
 }
 
 // internalTables are bookkeeping tables excluded from the nine-table
@@ -123,6 +125,18 @@ func schemaDDL() []string {
 			candidate_sha256 TEXT NOT NULL DEFAULT '',
 			authorized_by TEXT NOT NULL,
 			supersedes_generation INTEGER NOT NULL DEFAULT 0,
+			created_at TEXT NOT NULL,
+			UNIQUE (run_id, generation)
+		)`,
+		`CREATE TABLE IF NOT EXISTS release_approvals (
+			id TEXT PRIMARY KEY,
+			run_id TEXT NOT NULL REFERENCES runs(id),
+			generation INTEGER NOT NULL CHECK (generation > 0),
+			project_version_id TEXT NOT NULL REFERENCES project_versions(id),
+			scope_hash TEXT NOT NULL,
+			candidate_sha256 TEXT NOT NULL DEFAULT '',
+			evidence_set_hash TEXT NOT NULL DEFAULT '',
+			approved_by TEXT NOT NULL,
 			created_at TEXT NOT NULL,
 			UNIQUE (run_id, generation)
 		)`,
@@ -265,6 +279,13 @@ func schemaDDL() []string {
 		`CREATE TRIGGER IF NOT EXISTS trg_run_bindings_no_replace BEFORE INSERT ON run_bindings
 		 WHEN EXISTS(SELECT 1 FROM run_bindings WHERE id=NEW.id)
 		 BEGIN SELECT RAISE(ABORT,'run_bindings_immutable'); END`,
+		`CREATE TRIGGER IF NOT EXISTS trg_release_approvals_no_update BEFORE UPDATE ON release_approvals
+		 BEGIN SELECT RAISE(ABORT,'release_approval_immutable'); END`,
+		`CREATE TRIGGER IF NOT EXISTS trg_release_approvals_no_delete BEFORE DELETE ON release_approvals
+		 BEGIN SELECT RAISE(ABORT,'release_approval_immutable'); END`,
+		`CREATE TRIGGER IF NOT EXISTS trg_release_approvals_no_replace BEFORE INSERT ON release_approvals
+		 WHEN EXISTS(SELECT 1 FROM release_approvals WHERE id=NEW.id OR (run_id=NEW.run_id AND generation=NEW.generation))
+		 BEGIN SELECT RAISE(ABORT,'release_approval_immutable'); END`,
 	}
 }
 

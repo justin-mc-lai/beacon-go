@@ -2,7 +2,9 @@ package orchestrator
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"strings"
 
 	"beacon-go/internal/core"
@@ -75,7 +77,7 @@ func (e *Engine) treeState(run store.Run) (store.TreeRunInfo, TreeRunState, erro
 		RunID: run.ID, Stage: stage, NextStage: treeNextStage(stage), Bound: bound,
 		BindingGeneration: info.BindingGeneration, RuntimeRevision: info.RuntimeRevision,
 	}
-	st.Ready, st.Missing, st.ReasonCode = treeAdvanceGate(st)
+	st.Ready, st.Missing, st.ReasonCode = e.treeAdvanceGate(info, st)
 	return info, st, nil
 }
 
@@ -83,7 +85,7 @@ func (e *Engine) treeState(run store.Run) (store.TreeRunInfo, TreeRunState, erro
 // and verifying need a bound contract; the verify and release gates themselves
 // are T3c (formal evidence + human approval), so advancing INTO them is
 // refused here with a precise reason rather than the old blanket rejection.
-func treeAdvanceGate(st TreeRunState) (bool, []string, string) {
+func (e *Engine) treeAdvanceGate(info store.TreeRunInfo, st TreeRunState) (bool, []string, string) {
 	switch st.NextStage {
 	case "":
 		return false, []string{"tree_release_completion_pending"}, "tree_release_completion_pending"
@@ -95,12 +97,44 @@ func treeAdvanceGate(st TreeRunState) (bool, []string, string) {
 		}
 		return true, nil, ""
 	case StageQA:
-		return false, []string{"tree_verify_gate_not_supported"}, "tree_verify_gate_not_supported"
+		if ok, reason := e.treeGatePasses(st.RunID, "verify"); !ok {
+			return false, []string{reason}, reason
+		}
+		return true, nil, ""
 	case StageRelease:
-		return false, []string{"tree_release_gate_not_supported"}, "tree_release_gate_not_supported"
+		if ok, reason := e.treeGatePasses(st.RunID, "release"); !ok {
+			return false, []string{reason}, reason
+		}
+		return true, nil, ""
 	default:
 		return false, []string{"tree_stage_unknown"}, "tree_stage_unknown"
 	}
+}
+
+// treeGatePasses checks the newest tree gate is a pass bound to the run's
+// current binding generation, scope and candidate.
+func (e *Engine) treeGatePasses(runID, gateType string) (bool, string) {
+	binding, err := e.store.RunBindings().Current(runID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, "tree_binding_required"
+	}
+	if err != nil {
+		return false, "tree_gate_error"
+	}
+	gate, gerr := e.store.Gates().LatestTree(runID, gateType)
+	if errors.Is(gerr, sql.ErrNoRows) {
+		return false, "tree_" + gateType + "_gate_missing"
+	}
+	if gerr != nil {
+		return false, "tree_gate_error"
+	}
+	if gate.Verdict != "pass" {
+		return false, "tree_" + gateType + "_gate_blocked"
+	}
+	if gate.BindingGeneration != binding.Generation || gate.ScopeHash != binding.ScopeHash || gate.CandidateSHA256 != binding.CandidateSHA256 {
+		return false, "tree_" + gateType + "_gate_stale"
+	}
+	return true, ""
 }
 
 func (e *Engine) treeStagePlan(stage string) []StagePlanEntry {
@@ -145,9 +179,13 @@ func (e *Engine) treeRunView(run store.Run) (RunView, error) {
 	if err != nil {
 		return RunView{}, err
 	}
+	status := "running"
+	if run.Status == core.RunClosed || run.Status == core.RunSucceeded {
+		status = "completed"
+	}
 	v := RunView{
 		RunID: run.ID, TreeNodeID: run.NodeID, TreeScopeHash: run.ScopeHash,
-		Status: "running", RunStatus: run.Status.String(), CurrentStage: st.Stage,
+		Status: status, RunStatus: run.Status.String(), CurrentStage: st.Stage,
 		LoopStage: string(LoopStageForProductStage(st.Stage)), ExecutorMode: "external",
 		StartedAt: run.StartedAt, StagePlan: e.treeStagePlan(st.Stage),
 		BindingGeneration: st.BindingGeneration, RuntimeRevision: st.RuntimeRevision,
@@ -225,4 +263,103 @@ func (e *Engine) treeTick(ctx context.Context, run store.Run, by string) (RunVie
 		return RunView{}, err
 	}
 	return e.treeRunView(run)
+}
+
+// RecordTreeGate records a host-attested tree gate verdict bound to the run's
+// current binding generation, scope and candidate. Full evidence evaluation
+// per leaf is a later stage; the kernel records the binding, not a fake pass.
+type RecordTreeGateOptions struct {
+	RunID       string
+	GateType    string // e.g. verify, release
+	Verdict     string // pass | blocked
+	ReasonCodes []string
+	By          string
+}
+
+func (e *Engine) RecordTreeGate(opts RecordTreeGateOptions) (store.TreeGateRecord, error) {
+	run, err := e.store.Runs().GetByID(opts.RunID)
+	if err != nil {
+		return store.TreeGateRecord{}, err
+	}
+	if run.Origin != "tree" {
+		return store.TreeGateRecord{}, core.NewError("tree_gate_invalid", "goal.RecordTreeGate", "only tree runs record tree gates")
+	}
+	binding, err := e.store.RunBindings().Current(opts.RunID)
+	if err != nil {
+		return store.TreeGateRecord{}, core.NewError("tree_binding_required", "goal.RecordTreeGate", "install a binding before recording a gate")
+	}
+	return e.store.Gates().RecordTree(store.TreeGateRecord{
+		RunID: opts.RunID, GateType: opts.GateType, Verdict: opts.Verdict, ReasonCodes: opts.ReasonCodes,
+		ProjectVersionID: binding.ProjectVersionID, ScopeHash: binding.ScopeHash,
+		CandidateSHA256: binding.CandidateSHA256, BindingGeneration: binding.Generation,
+	})
+}
+
+// RecordReleaseApproval records an immutable human release approval bound to
+// the run's current binding generation/scope/candidate.
+type RecordReleaseApprovalOptions struct {
+	RunID           string
+	ApprovedBy      string
+	EvidenceSetHash string
+}
+
+func (e *Engine) RecordReleaseApproval(opts RecordReleaseApprovalOptions) (store.ReleaseApproval, error) {
+	binding, err := e.store.RunBindings().Current(opts.RunID)
+	if err != nil {
+		return store.ReleaseApproval{}, core.NewError("tree_binding_required", "goal.RecordReleaseApproval", "install a binding before approving release")
+	}
+	return e.store.ReleaseApprovals().Insert(store.ReleaseApproval{
+		RunID: opts.RunID, Generation: binding.Generation, ProjectVersionID: binding.ProjectVersionID,
+		ScopeHash: binding.ScopeHash, CandidateSHA256: binding.CandidateSHA256,
+		EvidenceSetHash: opts.EvidenceSetHash, ApprovedBy: opts.ApprovedBy,
+	})
+}
+
+// CompleteTreeRun closes a tree run only at the release stage, with a passing
+// release gate and an immutable approval matching the current binding,
+// candidate and approver. It never fabricates any of those facts.
+func (e *Engine) CompleteTreeRun(runID, approvedBy string) (RunView, error) {
+	run, err := e.store.Runs().GetByID(runID)
+	if err != nil {
+		return RunView{}, err
+	}
+	if run.Origin != "tree" {
+		return RunView{}, core.NewError("tree_complete_invalid", "goal.CompleteTreeRun", "not a tree run")
+	}
+	_, st, err := e.treeState(run)
+	if err != nil {
+		return RunView{}, err
+	}
+	if st.Stage != StageRelease {
+		return RunView{}, core.NewError("tree_complete_not_at_release", "goal.CompleteTreeRun", "run must reach the release stage before completion")
+	}
+	binding, err := e.store.RunBindings().Current(runID)
+	if err != nil {
+		return RunView{}, core.NewError("tree_binding_required", "goal.CompleteTreeRun", "a bound contract is required")
+	}
+	if ok, reason := e.treeGatePasses(runID, "release"); !ok {
+		return RunView{}, core.NewError(reason, "goal.CompleteTreeRun", "release gate is not a current pass")
+	}
+	approval, err := e.store.ReleaseApprovals().Latest(runID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return RunView{}, core.NewError("tree_release_approval_required", "goal.CompleteTreeRun", "human release approval is required")
+	}
+	if err != nil {
+		return RunView{}, err
+	}
+	if approval.Generation != binding.Generation || approval.ScopeHash != binding.ScopeHash ||
+		approval.CandidateSHA256 != binding.CandidateSHA256 || approval.ApprovedBy != strings.TrimSpace(approvedBy) {
+		return RunView{}, core.NewError("tree_release_approval_mismatch", "goal.CompleteTreeRun", "approval does not match the current binding/candidate/approver")
+	}
+	if err := e.store.Runs().UpdateStatus(runID, core.RunClosed); err != nil {
+		return RunView{}, err
+	}
+	if err := e.appendEvent(run, "tree_run_completed", map[string]any{"approved_by": approvedBy, "generation": binding.Generation}); err != nil {
+		return RunView{}, err
+	}
+	updated, err := e.store.Runs().GetByID(runID)
+	if err != nil {
+		return RunView{}, err
+	}
+	return e.treeRunView(updated)
 }

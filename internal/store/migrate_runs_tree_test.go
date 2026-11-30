@@ -61,7 +61,7 @@ func treeMigrationFixture(t *testing.T) string {
 			ddl = oldArtifactDDL
 		}
 		if strings.Contains(ddl, "run_bindings") || strings.Contains(ddl, "CREATE TRIGGER") ||
-			strings.Contains(ddl, "idx_gate_results_run") || strings.Contains(ddl, "idx_runs_tree_scope") {
+			strings.Contains(ddl, "idx_gate_results_run") || strings.Contains(ddl, "idx_runs_tree_scope") || strings.Contains(ddl, "release_approvals") {
 			continue
 		}
 		if _, err := db.Exec(ddl); err != nil {
@@ -525,7 +525,7 @@ func treeMigrationV3Fixture(t *testing.T) string {
 			ddl = oldArtifactDDL
 		}
 		if strings.Contains(ddl, "run_bindings") || strings.Contains(ddl, "CREATE TRIGGER") ||
-			strings.Contains(ddl, "idx_gate_results_run") {
+			strings.Contains(ddl, "idx_gate_results_run") || strings.Contains(ddl, "release_approvals") {
 			continue
 		}
 		if _, err := db.Exec(ddl); err != nil {
@@ -619,5 +619,68 @@ func TestTreeLedgerV5UnboundRunAndBindingProjection(t *testing.T) {
 	}
 	if _, err := s.DB().Exec(`UPDATE runs SET binding_generation=2 WHERE id='draft'`); err == nil {
 		t.Fatal("projection update without a matching binding row accepted")
+	}
+}
+
+func treeMigrationV5Fixture(t *testing.T) string {
+	t.Helper()
+	file := filepath.Join(t.TempDir(), "v5.db")
+	db, err := sql.Open("sqlite", file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	for _, ddl := range schemaDDL() {
+		if strings.Contains(ddl, "release_approvals") || strings.Contains(ddl, "CREATE TRIGGER") {
+			continue
+		}
+		if _, err := db.Exec(ddl); err != nil {
+			t.Fatalf("fixture DDL: %v\n%s", err, ddl)
+		}
+	}
+	a, b := strings.Repeat("a", 64), strings.Repeat("b", 64)
+	for _, stmt := range []string{
+		`INSERT INTO store_meta VALUES('writer_track','track_v2_go')`,
+		`INSERT INTO projects VALUES('p','/fixture','fixture','now')`,
+		`INSERT INTO project_versions VALUES('v','p','v0.0.1','docs/beacon/v0.0.1',1)`,
+		`INSERT INTO runs(id,run_kind,status,iteration,started_at,record_origin,project_version_id,node_id,contract_fingerprint,scope_hash,binding_generation)
+		 VALUES('tr','goal','Running',0,'now','tree','v','n','` + a + `','` + b + `',1)`,
+		`INSERT INTO run_bindings(id,run_id,generation,project_version_id,node_id,scope_hash,contract_fingerprint,authorized_by,created_at)
+		 VALUES('bind','tr',1,'v','n','` + b + `','` + a + `','owner','now')`,
+		`PRAGMA user_version=5`,
+	} {
+		if _, err := db.Exec(stmt); err != nil {
+			t.Fatalf("fixture: %v\n%s", err, stmt)
+		}
+	}
+	return file
+}
+
+func TestTreeLedgerV5AddsReleaseApprovals(t *testing.T) {
+	file := treeMigrationV5Fixture(t)
+	s, err := OpenWithOptions(file, OpenOptions{AllowMigration: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if v, _ := s.UserVersion(); v != SchemaVersion {
+		t.Fatalf("version=%d want %d", v, SchemaVersion)
+	}
+	if err := s.VerifySchemaContract(); err != nil {
+		t.Fatal(err)
+	}
+	var bindings, approvals int
+	if err := s.DB().QueryRow(`SELECT count(*) FROM run_bindings`).Scan(&bindings); err != nil || bindings != 1 {
+		t.Fatalf("run_bindings preserved=%d %v", bindings, err)
+	}
+	if err := s.DB().QueryRow(`SELECT count(*) FROM release_approvals`).Scan(&approvals); err != nil || approvals != 0 {
+		t.Fatalf("release_approvals count=%d %v", approvals, err)
+	}
+	if _, err := s.DB().Exec(`INSERT INTO release_approvals(id,run_id,generation,project_version_id,scope_hash,candidate_sha256,evidence_set_hash,approved_by,created_at)
+		VALUES('ra','tr',1,'v',?,?,?,'owner','now')`, strings.Repeat("b", 64), strings.Repeat("a", 64), strings.Repeat("c", 64)); err != nil {
+		t.Fatalf("insert approval: %v", err)
+	}
+	if _, err := s.DB().Exec(`UPDATE release_approvals SET approved_by='x' WHERE id='ra'`); err == nil {
+		t.Fatal("release approval update accepted")
 	}
 }

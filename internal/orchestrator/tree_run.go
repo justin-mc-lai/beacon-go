@@ -317,7 +317,18 @@ func (e *Engine) CreateTreeRun(opts TreeRunOptions) (store.Run, error) {
 		_, err = tx.AppendEvent(store.LifecycleEvent{RunID: sql.NullString{String: run.ID, Valid: true}, EventType: "tree_run_created", Payload: meta})
 		return err
 	})
-	return run, err
+	if err != nil {
+		return store.Run{}, err
+	}
+	// A native frozen-scope run is bound from creation: record generation 1 so
+	// the stage machine and gates have a current binding to attach to.
+	if _, err := e.store.InstallRunBinding(store.RunBinding{
+		RunID: run.ID, NodeID: scope.NodeID, ScopeHash: scope.ScopeHash,
+		ContractFingerprint: scope.ContractFingerprint, AuthorizedBy: opts.By,
+	}); err != nil {
+		return store.Run{}, err
+	}
+	return run, nil
 }
 
 func (e *Engine) treeRunAdmission(run store.Run) (AdmissionResult, error) {
