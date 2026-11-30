@@ -1,0 +1,16 @@
+{
+  "id": "n_8758697f9a34",
+  "kind": "feature",
+  "title": "独立宿主审阅",
+  "intent": "Q2/Q12：宿主执行独立审阅，内核校验真实工件及输入绑定，禁止姓名替换式自审。",
+  "doc": "## 问题\nQ2/Q12：宿主执行独立审阅，内核校验真实工件及输入绑定，禁止姓名替换式自审。\n## 目标用户\n提交需求并审阅交付的用户及宿主 agent。\n## 场景\n用户材料、代码或旧需求进入标准树，及后续树驱动变更交付。\n## 范围\nQ2, Q12；以 requirements.md 与 contract-details.md 为候选来源。\n## 非目标\n自动发布安装、认证系统、跨项目业务修复；历史 PASS 不继承。\n## 验收标准\n全部子叶 Q2, Q12 对应实际成功及拒绝验证，禁止零评估通过。",
+  "parent_id": "n_0328948f6126",
+  "path": "root/reviewed-tree-delivery/independent-host-review",
+  "status": "frozen",
+  "child_fingerprints": [
+    "3b99faead2434e96d9f0cf9f3116481ecfad3ffb559ea09377ee9968a84a1e01",
+    "30b73004f08e7ba179d71dc9af65a1bd6a1cdcbe3846fa0038f1289178577664"
+  ],
+  "fingerprint": "6c4a13b731fb4028a74b6dbf11c72d72fadb2dbf02bdb2b1706ea5f6d37de89f",
+  "fingerprint_alg": "tree-json-v1"
+}

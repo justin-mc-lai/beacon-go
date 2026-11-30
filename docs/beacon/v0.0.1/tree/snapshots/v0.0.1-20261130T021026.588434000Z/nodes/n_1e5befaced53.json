@@ -1,0 +1,31 @@
+{
+  "id": "n_1e5befaced53",
+  "kind": "touchpoint",
+  "title": "Q9 Portfolio 全量来源重审",
+  "intent": "全面审阅而非只删 legacy，模块从真实需求决定。",
+  "doc": "来源：requirements.md Q9；目标：Portfolio 自身代码、调用点、测试及全部既有需求材料。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+  "parent_id": "n_bf07d93358e3",
+  "path": "root/reviewed-tree-delivery/portfolio-reconstruction/full-source-reconstruction",
+  "status": "frozen",
+  "acs": [
+    {
+      "id": "Q9",
+      "text": "调查 Portfolio 全部授权来源并记录覆盖；既有节点逐项保留、合并或废弃有解释。不预设 13 模块、不继承旧状态，未知项明确暴露。"
+    }
+  ],
+  "test_cases": [
+    {
+      "id": "TC-Q9",
+      "ac_id": "Q9",
+      "kind": "e2e",
+      "ref": "scripts/check_portfolio_intake.py:portfolio-q9-real-artifacts",
+      "status": "planned"
+    }
+  ],
+  "verification": {
+    "type": "test",
+    "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"custom-json\",\"argv\":[\"./scripts/check_portfolio_intake.py\",\"--requirement\",\"Q9\",\"--manifest\",\".beacon/intake/portfolio/current.json\"],\"test_files\":[\"scripts/check_portfolio_intake.py\"],\"required_tests\":[\"portfolio-q9-real-artifacts\"]}"
+  },
+  "fingerprint": "8146465f1c38b5d4aafe7d68e9490e029d21d4880e6ca986c49a72e17e24a6b0",
+  "fingerprint_alg": "tree-json-v1"
+}

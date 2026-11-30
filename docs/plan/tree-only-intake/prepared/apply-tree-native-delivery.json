@@ -1,0 +1,88 @@
+{
+  "children": [
+    {
+      "kind": "touchpoint",
+      "slug": "frozen-tree-required",
+      "title": "Q5 无正式冻结树不得交付",
+      "intent": "调查不要求树，正式交付要求当前已批准冻结合同。",
+      "doc": "来源：requirements.md Q5；入口：internal/orchestrator/admission.go、workflow_facts.go、internal/intenttree/stagegate.go。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+      "acs": [
+        {
+          "id": "Q5",
+          "text": "缺树、无当前确认、未冻结、change_pending、作用域错配或合同漂移时实现及交付阶段明确拒绝，不允许 legacy-ready 默认放行。候选调查不被误阻塞。"
+        }
+      ],
+      "verification": {
+        "type": "test",
+        "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"go-json\",\"argv\":[\"go\",\"test\",\"./internal/cli\",\"-run\",\"^TestTreeOnlyQ05$\"],\"discover_tests\":true,\"required_tests\":[\"TestTreeOnlyQ05\"]}"
+      },
+      "test_cases": [
+        {
+          "id": "TC-Q5",
+          "ac_id": "Q5",
+          "kind": "e2e",
+          "ref": "internal/cli/tree_only_contract_test.go:TestTreeOnlyQ05",
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "kind": "touchpoint",
+      "slug": "no-package-delivery-authority",
+      "title": "Q6 树节点直接驱动交付",
+      "intent": "没有旧包中间状态或双账本。",
+      "doc": "来源：requirements.md Q6；入口：internal/orchestrator/tree_feature.go、frozen_fact.go、release_check.go、internal/store/schema.go。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+      "acs": [
+        {
+          "id": "Q6",
+          "text": "run/admission/verify/gate/release 使用明确 project/version/node/scope 和合同指纹及证据；不得读取或生成旧格式需求包作为判断中间层。删除或篡改旧包不能改变当前交付事实。"
+        }
+      ],
+      "verification": {
+        "type": "test",
+        "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"go-json\",\"argv\":[\"go\",\"test\",\"./internal/cli\",\"-run\",\"^TestTreeOnlyQ06$\"],\"discover_tests\":true,\"required_tests\":[\"TestTreeOnlyQ06\"]}"
+      },
+      "test_cases": [
+        {
+          "id": "TC-Q6",
+          "ac_id": "Q6",
+          "kind": "e2e",
+          "ref": "internal/cli/tree_only_contract_test.go:TestTreeOnlyQ06",
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "kind": "touchpoint",
+      "slug": "fresh-contract-evidence",
+      "title": "Q13 旧方法复用但证据重跑",
+      "intent": "历史 PASS 不继承。",
+      "doc": "来源：requirements.md Q13；入口：树 leaf/capture/verify 与 evidence 登记。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+      "acs": [
+        {
+          "id": "Q13",
+          "text": "测试方法可复用但必须匹配新合同并针对当前候选重跑登记；旧报告及旧 gate 无法直接授予当前 verified。hash verified、tree verified 与 gate pass 分层。"
+        }
+      ],
+      "verification": {
+        "type": "test",
+        "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"go-json\",\"argv\":[\"go\",\"test\",\"./internal/cli\",\"-run\",\"^TestTreeOnlyQ13$\"],\"discover_tests\":true,\"required_tests\":[\"TestTreeOnlyQ13\"]}"
+      },
+      "test_cases": [
+        {
+          "id": "TC-Q13",
+          "ac_id": "Q13",
+          "kind": "e2e",
+          "ref": "internal/cli/tree_only_contract_test.go:TestTreeOnlyQ13",
+          "status": "planned"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "by": "host-tree-only-maker",
+    "sources": [
+      "docs/plan/tree-only-intake/requirements.md"
+    ]
+  }
+}

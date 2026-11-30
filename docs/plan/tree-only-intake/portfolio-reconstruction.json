@@ -1,0 +1,7 @@
+{
+  "children":[
+    {"kind":"touchpoint","slug":"full-source-reconstruction","title":"Q9 Portfolio 全量来源重审","intent":"全面审阅而非只删 legacy，模块从真实需求决定。","doc":"来源：requirements.md Q9；目标：Portfolio 自身代码、调用点、测试及全部既有需求材料。","acs":[{"id":"Q9","text":"调查 Portfolio 全部授权来源并记录覆盖；既有节点逐项保留、合并或废弃有解释。不预设 13 模块、不继承旧状态，未知项明确暴露。"}],"verification":{"type":"manual","spec":"由独立 Reviewer 核对 Portfolio 源材料清单、完整覆盖和逐节点处置工件及 hash，具名审阅；不凭候选生成称正式树已完成。"}},
+    {"kind":"touchpoint","slug":"separate-behavior-defect-proposal","title":"Q14 现状缺陷改进分别呈现","intent":"需求重建不偷偷扩大为全项目修复。","doc":"来源：requirements.md Q14；目标：Portfolio 候选及冲突清单。","acs":[{"id":"Q14","text":"current_behavior、defect、proposed_improvement 分别列明来源与需求取舍；未批准改进不进入本轮范围，缺陷有问题登记及明确后续决定。"}],"verification":{"type":"manual","spec":"独立 Reviewer 抽查及全量映射核对三类清单、来源和用户范围决定工件，登记具名结果与 hash。"}},
+    {"kind":"touchpoint","slug":"fixture-and-real-project-proof","title":"Q15 通用夹具与 Portfolio 双验证","intent":"内核新规则真实执行，真实项目产出可审阅结果。","doc":"来源：requirements.md Q15；入口：e2e/run_e2e.sh 及 Portfolio intake。","acs":[{"id":"Q15","text":"真实 CLI 三类输入成功链和缺审阅/同执行者/过期内容/阻塞问题/无冻结树/旧状态拒绝链有真实输出；Portfolio 用新临时二进制产有来源候选、覆盖与独立审阅。具体树未批准不冻结，不自动安装发布。"}],"verification":{"type":"manual","spec":"独立 Reviewer 核对 bash e2e/run_e2e.sh 真实日志、source/diff hash、binary SHA 与 Portfolio 工件及审阅回执；所有必需 Go/脚本检查实跑通过。"}}
+  ],"provenance":{"by":"host-tree-only-maker","sources":["docs/plan/tree-only-intake/requirements.md"]}
+}

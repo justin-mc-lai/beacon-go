@@ -1,0 +1,31 @@
+{
+  "id": "n_b91ad80b2c0f",
+  "kind": "touchpoint",
+  "title": "Q1 审阅前不写正式树",
+  "intent": "三类输入统一先候选后审阅。",
+  "doc": "来源：requirements.md Q1；入口：internal/cli/tree_init.go、tree_expand.go、change_grow.go。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+  "parent_id": "n_39905c68dc81",
+  "path": "root/reviewed-tree-delivery/candidate-coverage/review-before-canonical",
+  "status": "frozen",
+  "acs": [
+    {
+      "id": "Q1",
+      "text": "用户描述、代码、旧需求均先生成候选与覆盖。未审阅写 canonical 必须拒绝且正式树字节不变；当前有效审阅允许形成草稿。"
+    }
+  ],
+  "test_cases": [
+    {
+      "id": "TC-Q1",
+      "ac_id": "Q1",
+      "kind": "e2e",
+      "ref": "internal/cli/tree_only_contract_test.go:TestTreeOnlyQ01",
+      "status": "planned"
+    }
+  ],
+  "verification": {
+    "type": "test",
+    "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"go-json\",\"argv\":[\"go\",\"test\",\"./internal/cli\",\"-run\",\"^TestTreeOnlyQ01$\"],\"discover_tests\":true,\"required_tests\":[\"TestTreeOnlyQ01\"]}"
+  },
+  "fingerprint": "ddc7236abb65907f8be48e28a03b88b1cff86658fbbceafedfcae3aa0d17185a",
+  "fingerprint_alg": "tree-json-v1"
+}

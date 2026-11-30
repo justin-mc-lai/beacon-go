@@ -49,7 +49,17 @@ func newTreeReadCmd(use, op, short string) *cobra.Command {
 				if serr != nil {
 					return serr
 				}
+				if nodeID != "" && (format == "json" || asJSON) {
+					scope, err := intenttree.ResolveFrozenScope(dir, idx.Version, nodeID, snap.ID)
+					if err != nil {
+						return err
+					}
+					return printJSON(cmd, scope)
+				}
 				if format == "html" {
+					if nodeID != "" {
+						return writeFrozenScopeHTML(cmd, dir, projRoot, idx.Version, nodeID, snap.ID, outPath)
+					}
 					sidx, bodies, berr := snapshotRenderInput(dir, snap)
 					if berr != nil {
 						return berr

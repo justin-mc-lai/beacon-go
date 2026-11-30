@@ -1,0 +1,31 @@
+{
+  "id": "n_d1399763393c",
+  "kind": "touchpoint",
+  "title": "Q6 树节点直接驱动交付",
+  "intent": "没有旧包中间状态或双账本。",
+  "doc": "来源：requirements.md Q6；入口：internal/orchestrator/tree_feature.go、frozen_fact.go、release_check.go、internal/store/schema.go。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+  "parent_id": "n_63348f03e6df",
+  "path": "root/reviewed-tree-delivery/tree-native-delivery/no-package-delivery-authority",
+  "status": "frozen",
+  "acs": [
+    {
+      "id": "Q6",
+      "text": "run/admission/verify/gate/release 使用明确 project/version/node/scope 和合同指纹及证据；不得读取或生成旧格式需求包作为判断中间层。删除或篡改旧包不能改变当前交付事实。"
+    }
+  ],
+  "test_cases": [
+    {
+      "id": "TC-Q6",
+      "ac_id": "Q6",
+      "kind": "e2e",
+      "ref": "internal/cli/tree_only_contract_test.go:TestTreeOnlyQ06",
+      "status": "planned"
+    }
+  ],
+  "verification": {
+    "type": "test",
+    "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"go-json\",\"argv\":[\"go\",\"test\",\"./internal/cli\",\"-run\",\"^TestTreeOnlyQ06$\"],\"discover_tests\":true,\"required_tests\":[\"TestTreeOnlyQ06\"]}"
+  },
+  "fingerprint": "169d36d56532f6f651622ec2e074752df526b984ac3fe92b4144f807a09389c6",
+  "fingerprint_alg": "tree-json-v1"
+}

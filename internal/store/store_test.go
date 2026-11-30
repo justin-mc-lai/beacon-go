@@ -105,7 +105,11 @@ func TestRunsCheckMatchesCore(t *testing.T) {
 	if err := s.DB().QueryRow(`SELECT sql FROM sqlite_master WHERE type='table' AND name='runs'`).Scan(&ddl); err != nil {
 		t.Fatal(err)
 	}
-	m := regexp.MustCompile(`'([A-Za-z]+)'`).FindAllStringSubmatch(ddl, -1)
+	statusCheck := regexp.MustCompile(`CHECK\s*\(status IN \(([^)]+)\)\)`).FindStringSubmatch(ddl)
+	if len(statusCheck) != 2 {
+		t.Fatalf("missing status CHECK: %s", ddl)
+	}
+	m := regexp.MustCompile(`'([A-Za-z]+)'`).FindAllStringSubmatch(statusCheck[1], -1)
 	var got []string
 	for _, g := range m {
 		got = append(got, g[1])

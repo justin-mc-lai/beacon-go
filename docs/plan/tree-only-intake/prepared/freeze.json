@@ -1,0 +1,440 @@
+{
+  "approval": {
+    "schema": "host-user-tree-approval.v1",
+    "provenance": "用户在收到具体树 HTML、source_hash、候选及范围链接后的直接回复：确认。",
+    "user_response": "确认。",
+    "source_hash": "04ffdebc69ce6317e273a8df5e686f011dffd439965e7022b265104fc80e9ee6",
+    "html_sha256": "be3be15ff4d131f66e01e96f949c4df8c930b6510f7473ce64aeeaf93c6ea5d2",
+    "index_sha256": "fba44219a0db9d893435961b4929d104de259228d2202f6e9dfc0f2968b2282e",
+    "candidate_sha256": "b44e15b00b5a613f602017ae01bf12c1cbf1741d94b9ee17647287e8428d0ded",
+    "scope": "本轮21节点/Q1–Q15、47来源映射及root级联影响",
+    "authorization": "批准当前内容冻结并检查实现准入；不授权提交、推送、安装、发布或用户账本迁移"
+  },
+  "commands": [
+    {
+      "node_id": "n_98b8e4636f44",
+      "argv": [
+        "/Users/hainagou-laikunqi/.local/opt/beacon-go/beacon",
+        "truth",
+        "node",
+        "freeze",
+        "--project",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+        "--version",
+        "v0.0.1",
+        "--node",
+        "n_98b8e4636f44",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"node_id\": \"n_98b8e4636f44\",\n  \"status\": \"frozen\",\n  \"fingerprint\": \"e63abf5029d187d4805d4939404a3924c3783f596208c1226ec6d352b915f37b\",\n  \"already_frozen\": false,\n  \"children_bound\": 0\n}\n",
+      "stderr": ""
+    },
+    {
+      "node_id": "n_6f39d446cc46",
+      "argv": [
+        "/Users/hainagou-laikunqi/.local/opt/beacon-go/beacon",
+        "truth",
+        "node",
+        "freeze",
+        "--project",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+        "--version",
+        "v0.0.1",
+        "--node",
+        "n_6f39d446cc46",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"node_id\": \"n_6f39d446cc46\",\n  \"status\": \"frozen\",\n  \"fingerprint\": \"d7963437d75b8eddb546123f3415518a71859c4cc7a405f927fbc23a0ebd8573\",\n  \"already_frozen\": false,\n  \"children_bound\": 0\n}\n",
+      "stderr": ""
+    },
+    {
+      "node_id": "n_b91ad80b2c0f",
+      "argv": [
+        "/Users/hainagou-laikunqi/.local/opt/beacon-go/beacon",
+        "truth",
+        "node",
+        "freeze",
+        "--project",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+        "--version",
+        "v0.0.1",
+        "--node",
+        "n_b91ad80b2c0f",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"node_id\": \"n_b91ad80b2c0f\",\n  \"status\": \"frozen\",\n  \"fingerprint\": \"ddc7236abb65907f8be48e28a03b88b1cff86658fbbceafedfcae3aa0d17185a\",\n  \"already_frozen\": false,\n  \"children_bound\": 0\n}\n",
+      "stderr": ""
+    },
+    {
+      "node_id": "n_2b67ee02d3e4",
+      "argv": [
+        "/Users/hainagou-laikunqi/.local/opt/beacon-go/beacon",
+        "truth",
+        "node",
+        "freeze",
+        "--project",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+        "--version",
+        "v0.0.1",
+        "--node",
+        "n_2b67ee02d3e4",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"node_id\": \"n_2b67ee02d3e4\",\n  \"status\": \"frozen\",\n  \"fingerprint\": \"e4e0bc58227d6bd1276a2c443e288207f7b21cb3d410f04c6666645741e2bda3\",\n  \"already_frozen\": false,\n  \"children_bound\": 0\n}\n",
+      "stderr": ""
+    },
+    {
+      "node_id": "n_aa3970366aa4",
+      "argv": [
+        "/Users/hainagou-laikunqi/.local/opt/beacon-go/beacon",
+        "truth",
+        "node",
+        "freeze",
+        "--project",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+        "--version",
+        "v0.0.1",
+        "--node",
+        "n_aa3970366aa4",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"node_id\": \"n_aa3970366aa4\",\n  \"status\": \"frozen\",\n  \"fingerprint\": \"be3b76b712023aa774ba58da23c91a788cb49470cb4902e530221dde0d4eea7c\",\n  \"already_frozen\": false,\n  \"children_bound\": 0\n}\n",
+      "stderr": ""
+    },
+    {
+      "node_id": "n_728a47503983",
+      "argv": [
+        "/Users/hainagou-laikunqi/.local/opt/beacon-go/beacon",
+        "truth",
+        "node",
+        "freeze",
+        "--project",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+        "--version",
+        "v0.0.1",
+        "--node",
+        "n_728a47503983",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"node_id\": \"n_728a47503983\",\n  \"status\": \"frozen\",\n  \"fingerprint\": \"44aab0291c4196ebe141ad44765b895d4d2463a2768ba5ca6a86ef70bae93d6b\",\n  \"already_frozen\": false,\n  \"children_bound\": 0\n}\n",
+      "stderr": ""
+    },
+    {
+      "node_id": "n_80e13c42215c",
+      "argv": [
+        "/Users/hainagou-laikunqi/.local/opt/beacon-go/beacon",
+        "truth",
+        "node",
+        "freeze",
+        "--project",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+        "--version",
+        "v0.0.1",
+        "--node",
+        "n_80e13c42215c",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"node_id\": \"n_80e13c42215c\",\n  \"status\": \"frozen\",\n  \"fingerprint\": \"ba644c73b712cb40f2f6df8956ef2dfd4f482ddd1bde032b2550e789843dc1f6\",\n  \"already_frozen\": false,\n  \"children_bound\": 0\n}\n",
+      "stderr": ""
+    },
+    {
+      "node_id": "n_e35350f13b1a",
+      "argv": [
+        "/Users/hainagou-laikunqi/.local/opt/beacon-go/beacon",
+        "truth",
+        "node",
+        "freeze",
+        "--project",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+        "--version",
+        "v0.0.1",
+        "--node",
+        "n_e35350f13b1a",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"node_id\": \"n_e35350f13b1a\",\n  \"status\": \"frozen\",\n  \"fingerprint\": \"3b99faead2434e96d9f0cf9f3116481ecfad3ffb559ea09377ee9968a84a1e01\",\n  \"already_frozen\": false,\n  \"children_bound\": 0\n}\n",
+      "stderr": ""
+    },
+    {
+      "node_id": "n_59cde1302a50",
+      "argv": [
+        "/Users/hainagou-laikunqi/.local/opt/beacon-go/beacon",
+        "truth",
+        "node",
+        "freeze",
+        "--project",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+        "--version",
+        "v0.0.1",
+        "--node",
+        "n_59cde1302a50",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"node_id\": \"n_59cde1302a50\",\n  \"status\": \"frozen\",\n  \"fingerprint\": \"30b73004f08e7ba179d71dc9af65a1bd6a1cdcbe3846fa0038f1289178577664\",\n  \"already_frozen\": false,\n  \"children_bound\": 0\n}\n",
+      "stderr": ""
+    },
+    {
+      "node_id": "n_735a61182926",
+      "argv": [
+        "/Users/hainagou-laikunqi/.local/opt/beacon-go/beacon",
+        "truth",
+        "node",
+        "freeze",
+        "--project",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+        "--version",
+        "v0.0.1",
+        "--node",
+        "n_735a61182926",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"node_id\": \"n_735a61182926\",\n  \"status\": \"frozen\",\n  \"fingerprint\": \"4e1d0fb1bb7e69818a8463e502d227e57fbb28e05bc01ba7250b7bfc9bca505c\",\n  \"already_frozen\": false,\n  \"children_bound\": 0\n}\n",
+      "stderr": ""
+    },
+    {
+      "node_id": "n_1e5befaced53",
+      "argv": [
+        "/Users/hainagou-laikunqi/.local/opt/beacon-go/beacon",
+        "truth",
+        "node",
+        "freeze",
+        "--project",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+        "--version",
+        "v0.0.1",
+        "--node",
+        "n_1e5befaced53",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"node_id\": \"n_1e5befaced53\",\n  \"status\": \"frozen\",\n  \"fingerprint\": \"8146465f1c38b5d4aafe7d68e9490e029d21d4880e6ca986c49a72e17e24a6b0\",\n  \"already_frozen\": false,\n  \"children_bound\": 0\n}\n",
+      "stderr": ""
+    },
+    {
+      "node_id": "n_e506894cbc62",
+      "argv": [
+        "/Users/hainagou-laikunqi/.local/opt/beacon-go/beacon",
+        "truth",
+        "node",
+        "freeze",
+        "--project",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+        "--version",
+        "v0.0.1",
+        "--node",
+        "n_e506894cbc62",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"node_id\": \"n_e506894cbc62\",\n  \"status\": \"frozen\",\n  \"fingerprint\": \"40822a4e3634bbfc437d177f2b8885a6a51b1c0fe045d73eb1038b2755ecd5a8\",\n  \"already_frozen\": false,\n  \"children_bound\": 0\n}\n",
+      "stderr": ""
+    },
+    {
+      "node_id": "n_7ea972bdf978",
+      "argv": [
+        "/Users/hainagou-laikunqi/.local/opt/beacon-go/beacon",
+        "truth",
+        "node",
+        "freeze",
+        "--project",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+        "--version",
+        "v0.0.1",
+        "--node",
+        "n_7ea972bdf978",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"node_id\": \"n_7ea972bdf978\",\n  \"status\": \"frozen\",\n  \"fingerprint\": \"0751ecc4ddb55cc41bb277677fe0b7cd57e347c4c3ea13b94272ee706c90da2f\",\n  \"already_frozen\": false,\n  \"children_bound\": 0\n}\n",
+      "stderr": ""
+    },
+    {
+      "node_id": "n_78979fb9e9a6",
+      "argv": [
+        "/Users/hainagou-laikunqi/.local/opt/beacon-go/beacon",
+        "truth",
+        "node",
+        "freeze",
+        "--project",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+        "--version",
+        "v0.0.1",
+        "--node",
+        "n_78979fb9e9a6",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"node_id\": \"n_78979fb9e9a6\",\n  \"status\": \"frozen\",\n  \"fingerprint\": \"2f6d7c7e91a5c531e2f16e638d9a7e2bc5d902e5c8ce39c66a4fa6fcc1a90e00\",\n  \"already_frozen\": false,\n  \"children_bound\": 0\n}\n",
+      "stderr": ""
+    },
+    {
+      "node_id": "n_d1399763393c",
+      "argv": [
+        "/Users/hainagou-laikunqi/.local/opt/beacon-go/beacon",
+        "truth",
+        "node",
+        "freeze",
+        "--project",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+        "--version",
+        "v0.0.1",
+        "--node",
+        "n_d1399763393c",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"node_id\": \"n_d1399763393c\",\n  \"status\": \"frozen\",\n  \"fingerprint\": \"169d36d56532f6f651622ec2e074752df526b984ac3fe92b4144f807a09389c6\",\n  \"already_frozen\": false,\n  \"children_bound\": 0\n}\n",
+      "stderr": ""
+    },
+    {
+      "node_id": "n_39905c68dc81",
+      "argv": [
+        "/Users/hainagou-laikunqi/.local/opt/beacon-go/beacon",
+        "truth",
+        "node",
+        "freeze",
+        "--project",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+        "--version",
+        "v0.0.1",
+        "--node",
+        "n_39905c68dc81",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"node_id\": \"n_39905c68dc81\",\n  \"status\": \"frozen\",\n  \"fingerprint\": \"c10d764dc3b44f87b479263e2b574bcaae54287434656247d18493f0b2197f68\",\n  \"already_frozen\": false,\n  \"children_bound\": 4\n}\n",
+      "stderr": ""
+    },
+    {
+      "node_id": "n_76a098b670a8",
+      "argv": [
+        "/Users/hainagou-laikunqi/.local/opt/beacon-go/beacon",
+        "truth",
+        "node",
+        "freeze",
+        "--project",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+        "--version",
+        "v0.0.1",
+        "--node",
+        "n_76a098b670a8",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"node_id\": \"n_76a098b670a8\",\n  \"status\": \"frozen\",\n  \"fingerprint\": \"072c2c641c8c51e76d9ff469573175322cda11cabaaab7b94327c904f30332b5\",\n  \"already_frozen\": false,\n  \"children_bound\": 3\n}\n",
+      "stderr": ""
+    },
+    {
+      "node_id": "n_8758697f9a34",
+      "argv": [
+        "/Users/hainagou-laikunqi/.local/opt/beacon-go/beacon",
+        "truth",
+        "node",
+        "freeze",
+        "--project",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+        "--version",
+        "v0.0.1",
+        "--node",
+        "n_8758697f9a34",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"node_id\": \"n_8758697f9a34\",\n  \"status\": \"frozen\",\n  \"fingerprint\": \"6c4a13b731fb4028a74b6dbf11c72d72fadb2dbf02bdb2b1706ea5f6d37de89f\",\n  \"already_frozen\": false,\n  \"children_bound\": 2\n}\n",
+      "stderr": ""
+    },
+    {
+      "node_id": "n_bf07d93358e3",
+      "argv": [
+        "/Users/hainagou-laikunqi/.local/opt/beacon-go/beacon",
+        "truth",
+        "node",
+        "freeze",
+        "--project",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+        "--version",
+        "v0.0.1",
+        "--node",
+        "n_bf07d93358e3",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"node_id\": \"n_bf07d93358e3\",\n  \"status\": \"frozen\",\n  \"fingerprint\": \"4a3a02875aad522605d48e2c0fcafb751f47b11ec9cf4f5c4bf71aa5e7ff7e38\",\n  \"already_frozen\": false,\n  \"children_bound\": 3\n}\n",
+      "stderr": ""
+    },
+    {
+      "node_id": "n_63348f03e6df",
+      "argv": [
+        "/Users/hainagou-laikunqi/.local/opt/beacon-go/beacon",
+        "truth",
+        "node",
+        "freeze",
+        "--project",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+        "--version",
+        "v0.0.1",
+        "--node",
+        "n_63348f03e6df",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"node_id\": \"n_63348f03e6df\",\n  \"status\": \"frozen\",\n  \"fingerprint\": \"7d9e8671b79e187b3160e9d782374ac6682d54aae6f08600e8c8e7c85e83cdda\",\n  \"already_frozen\": false,\n  \"children_bound\": 3\n}\n",
+      "stderr": ""
+    },
+    {
+      "node_id": "n_0328948f6126",
+      "argv": [
+        "/Users/hainagou-laikunqi/.local/opt/beacon-go/beacon",
+        "truth",
+        "node",
+        "freeze",
+        "--project",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+        "--version",
+        "v0.0.1",
+        "--node",
+        "n_0328948f6126",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"node_id\": \"n_0328948f6126\",\n  \"status\": \"frozen\",\n  \"fingerprint\": \"57805380d39cbcebcb553f6f65354148eeab8ab722204b666b186370c68fe8ab\",\n  \"already_frozen\": false,\n  \"children_bound\": 5\n}\n",
+      "stderr": ""
+    },
+    {
+      "node_id": "nroot_6b8991789867",
+      "argv": [
+        "/Users/hainagou-laikunqi/.local/opt/beacon-go/beacon",
+        "truth",
+        "node",
+        "freeze",
+        "--project",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+        "--version",
+        "v0.0.1",
+        "--node",
+        "nroot_6b8991789867",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"node_id\": \"nroot_6b8991789867\",\n  \"status\": \"frozen\",\n  \"fingerprint\": \"436e34d73fd406d1527e593fe8469b7df52f85c8b426f91f1630c7a343e3aa08\",\n  \"already_frozen\": false,\n  \"children_bound\": 7,\n  \"snapshot_id\": \"v0.0.1-20261130T021026.588434000Z\"\n}\n",
+      "stderr": ""
+    }
+  ],
+  "freeze_count": 22,
+  "root_fingerprint": "436e34d73fd406d1527e593fe8469b7df52f85c8b426f91f1630c7a343e3aa08",
+  "index_sha256": "da05ca251482eb9c3e9c0cde72542409bc182784e741a0344fc5aea917fc34d5",
+  "html_stdout": "wrote /Users/hainagou-laikunqi/Developer/personal/beacon-go/.beacon/artifacts/tree/v0.0.1/index.html (984722 bytes, sha256=effe04dfa8c78c3a0d62b1f74fb4f0d8f7274d89615ca828c6e22a6baadf695a, source=8964314fd89dd8baf6f2f6021115373a14502acf6f4c6f6f7c10042a569b627d)\n派生产物，勿提交；权威源见 docs/beacon/v0.0.1/\n",
+  "html_sha256": "effe04dfa8c78c3a0d62b1f74fb4f0d8f7274d89615ca828c6e22a6baadf695a",
+  "implementation_admission": "not_established",
+  "implementation_started": false
+}

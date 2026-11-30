@@ -1,0 +1,17 @@
+{
+  "id": "n_bf07d93358e3",
+  "kind": "feature",
+  "title": "Portfolio 全量需求重建",
+  "intent": "Q9/Q14/Q15：用改造后的统一流程全量重审 Portfolio，区分现状缺陷建议，不预设模块数，交有来源候选树供确认。",
+  "doc": "## 问题\nQ9/Q14/Q15：用改造后的统一流程全量重审 Portfolio，区分现状缺陷建议，不预设模块数，交有来源候选树供确认。\n## 目标用户\n提交需求并审阅交付的用户及宿主 agent。\n## 场景\n用户材料、代码或旧需求进入标准树，及后续树驱动变更交付。\n## 范围\nQ9, Q14, Q15；以 requirements.md 与 contract-details.md 为候选来源。\n## 非目标\n自动发布安装、认证系统、跨项目业务修复；历史 PASS 不继承。\n## 验收标准\n全部子叶 Q9, Q14, Q15 对应实际成功及拒绝验证，禁止零评估通过。",
+  "parent_id": "n_0328948f6126",
+  "path": "root/reviewed-tree-delivery/portfolio-reconstruction",
+  "status": "frozen",
+  "child_fingerprints": [
+    "4e1d0fb1bb7e69818a8463e502d227e57fbb28e05bc01ba7250b7bfc9bca505c",
+    "8146465f1c38b5d4aafe7d68e9490e029d21d4880e6ca986c49a72e17e24a6b0",
+    "40822a4e3634bbfc437d177f2b8885a6a51b1c0fe045d73eb1038b2755ecd5a8"
+  ],
+  "fingerprint": "4a3a02875aad522605d48e2c0fcafb751f47b11ec9cf4f5c4bf71aa5e7ff7e38",
+  "fingerprint_alg": "tree-json-v1"
+}

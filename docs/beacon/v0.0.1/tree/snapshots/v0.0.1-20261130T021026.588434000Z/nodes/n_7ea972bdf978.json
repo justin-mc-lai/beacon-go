@@ -1,0 +1,31 @@
+{
+  "id": "n_7ea972bdf978",
+  "kind": "touchpoint",
+  "title": "Q13 旧方法复用但证据重跑",
+  "intent": "历史 PASS 不继承。",
+  "doc": "来源：requirements.md Q13；入口：树 leaf/capture/verify 与 evidence 登记。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+  "parent_id": "n_63348f03e6df",
+  "path": "root/reviewed-tree-delivery/tree-native-delivery/fresh-contract-evidence",
+  "status": "frozen",
+  "acs": [
+    {
+      "id": "Q13",
+      "text": "测试方法可复用但必须匹配新合同并针对当前候选重跑登记；旧报告及旧 gate 无法直接授予当前 verified。hash verified、tree verified 与 gate pass 分层。"
+    }
+  ],
+  "test_cases": [
+    {
+      "id": "TC-Q13",
+      "ac_id": "Q13",
+      "kind": "e2e",
+      "ref": "internal/cli/tree_only_contract_test.go:TestTreeOnlyQ13",
+      "status": "planned"
+    }
+  ],
+  "verification": {
+    "type": "test",
+    "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"go-json\",\"argv\":[\"go\",\"test\",\"./internal/cli\",\"-run\",\"^TestTreeOnlyQ13$\"],\"discover_tests\":true,\"required_tests\":[\"TestTreeOnlyQ13\"]}"
+  },
+  "fingerprint": "0751ecc4ddb55cc41bb277677fe0b7cd57e347c4c3ea13b94272ee706c90da2f",
+  "fingerprint_alg": "tree-json-v1"
+}

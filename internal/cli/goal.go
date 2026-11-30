@@ -240,6 +240,7 @@ func blockedErr(v orchestrator.RunView) error {
 
 func newGoalRunCmd() *cobra.Command {
 	var project, version, feature, executorID, executorMode, scale, releasePolicy string
+	var nodeID, snapshotID, authorization string
 	var lakes []string
 	var asJSON bool
 	var ef execFlags
@@ -251,6 +252,25 @@ func newGoalRunCmd() *cobra.Command {
 			utterance := ""
 			if len(args) > 0 {
 				utterance = args[0]
+			}
+			if nodeID != "" || snapshotID != "" || authorization != "" {
+				if feature != "" || nodeID == "" || snapshotID == "" || authorization == "" || version == "" || strings.TrimSpace(executorID) == "" || (executorMode != "" && executorMode != "manual" && executorMode != "external") || !ef.empty() || len(lakes) != 0 || scale != "" || (releasePolicy != "" && releasePolicy != "human") {
+					return fail("tree_run_binding_invalid", "goal run", "tree runs require explicit --version --node --snapshot --authorization --executor-id; package/executor/lane options cannot be mixed")
+				}
+				eng, closeFn, err := goalEngine("")
+				if err != nil {
+					return err
+				}
+				defer closeFn()
+				run, err := eng.CreateTreeRun(orchestrator.TreeRunOptions{ProjectRoot: project, Version: version, NodeID: nodeID, SnapshotID: snapshotID, AuthorizationPath: authorization, By: executorID})
+				if err != nil {
+					return err
+				}
+				view, err := eng.Status(run.ID)
+				if err != nil {
+					return err
+				}
+				return printGoalView(cmd, view, asJSON)
 			}
 			// B4: no selector and no command is not auto-driveable. Say so
 			// at creation by defaulting to manual (and printing the tick
@@ -298,6 +318,9 @@ func newGoalRunCmd() *cobra.Command {
 	c.Flags().StringVarP(&project, "project", "p", ".", "project root path")
 	c.Flags().StringVarP(&version, "version", "v", "", "docs version (default: current)")
 	c.Flags().StringVarP(&feature, "feature", "f", "", "feature slug (default: first of the project)")
+	c.Flags().StringVar(&nodeID, "node", "", "tree node scope (requires snapshot and authorization)")
+	c.Flags().StringVar(&snapshotID, "snapshot", "", "explicit frozen baseline snapshot for tree run")
+	c.Flags().StringVar(&authorization, "authorization", "", "host review and human approval binding JSON for tree run")
 	c.Flags().StringArrayVar(&lakes, "lane", nil, "lane slugs (recorded on the run; lane routing and parallel plans consult them)")
 	c.Flags().StringArrayVar(&lakes, "lake", nil, "deprecated alias of --lane")
 	c.Flags().StringVar(&scale, "scale", "", "task scale field (large routes the implement lane to ralph)")

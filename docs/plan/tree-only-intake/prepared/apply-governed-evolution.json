@@ -1,0 +1,88 @@
+{
+  "children": [
+    {
+      "kind": "touchpoint",
+      "slug": "reviewed-change-entry",
+      "title": "Q7 后续演进统一 change",
+      "intent": "增删改及重组均候选审阅后由 change 写入。",
+      "doc": "来源：requirements.md Q7；入口：internal/intenttree/change*.go、update.go。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+      "acs": [
+        {
+          "id": "Q7",
+          "text": "已有正式树后增删改移动均需当前独立审阅、基线及影响范围；非 change 写入口不得绕过。祖先失效、历史快照及底向上 refreeze 保持一致。"
+        }
+      ],
+      "verification": {
+        "type": "test",
+        "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"go-json\",\"argv\":[\"go\",\"test\",\"./internal/cli\",\"-run\",\"^TestTreeOnlyQ07$\"],\"discover_tests\":true,\"required_tests\":[\"TestTreeOnlyQ07\"]}"
+      },
+      "test_cases": [
+        {
+          "id": "TC-Q7",
+          "ac_id": "Q7",
+          "kind": "e2e",
+          "ref": "internal/cli/tree_only_contract_test.go:TestTreeOnlyQ07",
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "kind": "touchpoint",
+      "slug": "history-read-only",
+      "title": "Q8 历史只读退出交付判定",
+      "intent": "取消旧接入而不是隐藏入口。",
+      "doc": "来源：requirements.md Q8；入口：truth、migrate、projects import-state、doctor rebuild、sync-status、legacy-close 及自动恢复调用点。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+      "acs": [
+        {
+          "id": "Q8",
+          "text": "旧模式创建、修改、状态导入及回写路径不可继续交付；旧文档与 hash 仅作审计来源，旧冻结/verified/gate/release 不授予当前状态。来源血缘不作为产品树节点。"
+        }
+      ],
+      "verification": {
+        "type": "test",
+        "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"go-json\",\"argv\":[\"go\",\"test\",\"./internal/cli\",\"-run\",\"^TestTreeOnlyQ08$\"],\"discover_tests\":true,\"required_tests\":[\"TestTreeOnlyQ08\"]}"
+      },
+      "test_cases": [
+        {
+          "id": "TC-Q8",
+          "ac_id": "Q8",
+          "kind": "e2e",
+          "ref": "internal/cli/tree_only_contract_test.go:TestTreeOnlyQ08",
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "kind": "touchpoint",
+      "slug": "approve-exact-tree-scope",
+      "title": "Q10 用户确认绑定具体树内容",
+      "intent": "初次整树、后续变更影响范围，确认与审阅独立。",
+      "doc": "来源：requirements.md Q10；入口：truth freeze 与 workflow_confirm.go。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+      "acs": [
+        {
+          "id": "Q10",
+          "text": "首次冻结需整树 HTML 和覆盖清单的当前批准；后续需变更范围、差异及影响的当前批准。内容变化后批准失效，独立 Reviewer pass 不替代用户确认。"
+        }
+      ],
+      "verification": {
+        "type": "test",
+        "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"go-json\",\"argv\":[\"go\",\"test\",\"./internal/cli\",\"-run\",\"^TestTreeOnlyQ10$\"],\"discover_tests\":true,\"required_tests\":[\"TestTreeOnlyQ10\"]}"
+      },
+      "test_cases": [
+        {
+          "id": "TC-Q10",
+          "ac_id": "Q10",
+          "kind": "e2e",
+          "ref": "internal/cli/tree_only_contract_test.go:TestTreeOnlyQ10",
+          "status": "planned"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "by": "host-tree-only-maker",
+    "sources": [
+      "docs/plan/tree-only-intake/requirements.md"
+    ]
+  }
+}

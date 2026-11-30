@@ -52,7 +52,7 @@ func (d *RunDao) UpdateRunState(id string, status core.RunStatus, metadata json.
 // ListEventsByRun returns the lifecycle events of one run in append
 // order (created_at, then insertion order) — the trace read (G-17).
 func (s *Store) ListEventsByRun(runID string) ([]LifecycleEvent, error) {
-	rows, err := s.db.Query(`SELECT id, feature_id, run_id, event_type, payload_json, created_at FROM lifecycle_events WHERE run_id = ? ORDER BY created_at, rowid`, runID)
+	rows, err := s.db.Query(`SELECT id, COALESCE(feature_id,''), run_id, event_type, payload_json, created_at FROM lifecycle_events WHERE run_id = ? ORDER BY created_at, rowid`, runID)
 	if err != nil {
 		return nil, err
 	}

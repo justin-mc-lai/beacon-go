@@ -115,6 +115,10 @@ print(d)
   echo; echo "===== STEP 1b: $STEP ====="
   python3 "$E2E_DIR/brownfield_plan_cli.py" --binary "$BEACON"
 
+  STEP="1c tree-native run and admission (isolated committed tree)"
+  echo; echo "===== STEP 1c: $STEP ====="
+  python3 "$E2E_DIR/tree_native_run_cli.py" --binary "$BEACON"
+
   # ==================================================================
   STEP="2 truth create"
   echo; echo "===== STEP 2: $STEP ====="

@@ -69,6 +69,8 @@ func DefaultPath() (string, error) {
 type OpenOptions struct {
 	Track    string
 	ReadOnly bool
+	// AllowMigration explicitly permits upgrading an existing ledger schema.
+	AllowMigration bool
 }
 
 // Store is an open handle to the global runtime DB.
@@ -77,6 +79,7 @@ type Store struct {
 	Path     string
 	Track    string
 	ReadOnly bool
+	Schema   int
 	// txOpen guards WithTx against nesting (see tx.go).
 	txOpen atomic.Bool
 }
@@ -107,14 +110,20 @@ func OpenWithOptions(path string, opts OpenOptions) (*Store, error) {
 			}
 		}
 	}
-	dsn := sqliteDSN(path, opts.ReadOnly)
+	dsn := sqliteDSN(path, true)
+	if !opts.ReadOnly {
+		dsn = fmt.Sprintf("file:%s?_pragma=foreign_keys(1)&_pragma=recursive_triggers(1)&_pragma=busy_timeout(5000)", path)
+		if path == ":memory:" {
+			dsn = sqliteDSN(path, false)
+		}
+	}
 	db, err := sql.Open("sqlite", dsn)
 	if err != nil {
 		return nil, err
 	}
 	db.SetMaxOpenConns(1) // single-writer local store (AC-093)
 	s := &Store{db: db, Path: path, Track: track, ReadOnly: opts.ReadOnly}
-	if err := s.init(); err != nil {
+	if err := s.init(opts.AllowMigration); err != nil {
 		db.Close()
 		return nil, err
 	}
@@ -123,11 +132,11 @@ func OpenWithOptions(path string, opts OpenOptions) (*Store, error) {
 
 func sqliteDSN(path string, readOnly bool) string {
 	if path == ":memory:" {
-		return "file::memory:?cache=shared&_pragma=foreign_keys(1)&_pragma=busy_timeout(5000)"
+		return "file::memory:?cache=shared&_pragma=foreign_keys(1)&_pragma=recursive_triggers(1)&_pragma=busy_timeout(5000)"
 	}
 	if readOnly {
 		// No journal_mode pragma: a read-only connection cannot change it.
-		return fmt.Sprintf("file:%s?mode=ro&_pragma=foreign_keys(1)&_pragma=busy_timeout(5000)", path)
+		return fmt.Sprintf("file:%s?mode=ro&_pragma=foreign_keys(1)&_pragma=recursive_triggers(1)&_pragma=busy_timeout(5000)", path)
 	}
 	// synchronous=NORMAL (P6 write-path fix, docs/p6-fix-write-perf.md):
 	// under WAL, NORMAL can never corrupt the database and a process
@@ -139,10 +148,10 @@ func sqliteDSN(path string, readOnly bool) string {
 	// ~23ms per commit at the FULL default vs ~0.1ms at NORMAL) at a
 	// bounded, rebuildable risk. The pragma is per-connection, so it
 	// is pinned here in the DSN and asserted by a store test.
-	return fmt.Sprintf("file:%s?_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)&_pragma=foreign_keys(1)&_pragma=busy_timeout(5000)", path)
+	return fmt.Sprintf("file:%s?_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)&_pragma=foreign_keys(1)&_pragma=recursive_triggers(1)&_pragma=busy_timeout(5000)", path)
 }
 
-func (s *Store) init() error {
+func (s *Store) init(allowMigration bool) error {
 	var version int
 	if err := s.db.QueryRow(`PRAGMA user_version`).Scan(&version); err != nil {
 		return err
@@ -151,39 +160,39 @@ func (s *Store) init() error {
 		return core.NewError(ReasonDowngradeForbidden, "store.Open",
 			fmt.Sprintf("db user_version %d is newer than supported %d; downgrade open refused", version, SchemaVersion))
 	}
+	s.Schema = version
 	if s.ReadOnly {
 		return nil // no migration, no track binding on read-only opens
 	}
-	if version == 1 {
-		if err := migrateArtifactScope(s.db); err != nil {
+	if version > 0 {
+		owner, err := s.WriterTrack()
+		if err != nil {
 			return err
 		}
-		if _, err := s.db.Exec(`PRAGMA user_version = 2`); err != nil {
-			return err
+		if owner != "" && owner != s.Track {
+			return core.NewError(ReasonDualTrackWriter, "store.Open", "writer track mismatch before schema changes")
 		}
-		version = 2
+		if version < SchemaVersion && !allowMigration {
+			return core.NewError("store_migration_required", "store.Open", "explicit ledger migration authorization required")
+		}
 	}
-	if version == 0 {
-		for _, stmt := range schemaDDL() {
-			if _, err := s.db.Exec(stmt); err != nil {
-				return fmt.Errorf("schema init: %w", err)
-			}
-		}
-		if _, err := s.db.Exec(fmt.Sprintf(`PRAGMA user_version = %d`, SchemaVersion)); err != nil {
-			return err
-		}
-	} else {
-		// Idempotent re-open: IF NOT EXISTS DDL is a no-op, then verify.
-		for _, stmt := range schemaDDL() {
-			if _, err := s.db.Exec(stmt); err != nil {
-				return fmt.Errorf("schema ensure: %w", err)
-			}
-		}
-		if err := s.VerifySchemaContract(); err != nil {
+	if version < SchemaVersion {
+		if err := s.migrateTreeRuns(nil); err != nil {
 			return err
 		}
 	}
-	return s.bindTrack()
+	s.Schema = SchemaVersion
+	if err := s.VerifySchemaContract(); err != nil {
+		return err
+	}
+	if err := s.bindTrack(); err != nil {
+		return err
+	}
+	if _, err := s.db.Exec(`PRAGMA journal_mode=WAL`); err != nil {
+		return err
+	}
+	_, err := s.db.Exec(`PRAGMA synchronous=NORMAL`)
+	return err
 }
 
 // bindTrack records or enforces the writer-track ownership (AC-158).

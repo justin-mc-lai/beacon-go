@@ -1,0 +1,31 @@
+{
+  "id": "n_2b67ee02d3e4",
+  "kind": "touchpoint",
+  "title": "Q3 审阅绑定相关输入",
+  "intent": "相关来源、候选及覆盖变化使原审阅失效。",
+  "doc": "来源：requirements.md Q3；入口：候选规范化与审阅回执校验。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+  "parent_id": "n_39905c68dc81",
+  "path": "root/reviewed-tree-delivery/candidate-coverage/review-current-inputs",
+  "status": "frozen",
+  "acs": [
+    {
+      "id": "Q3",
+      "text": "回执绑定作用域内来源快照、候选、覆盖清单；任一相关内容漂移均拒绝。无关文件及执行证据追加不引发需求重审。"
+    }
+  ],
+  "test_cases": [
+    {
+      "id": "TC-Q3",
+      "ac_id": "Q3",
+      "kind": "e2e",
+      "ref": "internal/cli/tree_only_contract_test.go:TestTreeOnlyQ03",
+      "status": "planned"
+    }
+  ],
+  "verification": {
+    "type": "test",
+    "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"go-json\",\"argv\":[\"go\",\"test\",\"./internal/cli\",\"-run\",\"^TestTreeOnlyQ03$\"],\"discover_tests\":true,\"required_tests\":[\"TestTreeOnlyQ03\"]}"
+  },
+  "fingerprint": "e4e0bc58227d6bd1276a2c443e288207f7b21cb3d410f04c6666645741e2bda3",
+  "fingerprint_alg": "tree-json-v1"
+}

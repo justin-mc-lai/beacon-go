@@ -1,0 +1,13 @@
+{
+  "reviewer": "OpenCode 独立只读 Reviewer",
+  "execution_id": "ses_dd5dbb71dffemHn6g7yJuJ6bJN",
+  "maker": "host-tree-only-maker",
+  "maker_execution": "d73a3466-40d3-44f3-8dcb-742a72498451",
+  "verdict": "pass",
+  "reviewed_candidate_sha256": "b44e15b00b5a613f602017ae01bf12c1cbf1741d94b9ee17647287e8428d0ded",
+  "evaluated_requirement_ids": ["Q1","Q2","Q3","Q4","Q5","Q6","Q7","Q8","Q9","Q10","Q11","Q12","Q13","Q14","Q15"],
+  "findings": [],
+  "provenance": "由宿主记录 functions.task 的实际独立任务 ses_dd5dbb71dffemHn6g7yJuJ6bJN 最终回执；同任务首轮及复轮 block 后修订，此回执只对最终候选 SHA 有效。继承环境变量不能作为独立标识，不声称认证。",
+  "allowed_next_step": "仅形成正式草稿、核对映射并生成 HTML 供用户审阅；不允许冻结或实现。",
+  "behavioral_tests_executed": false
+}

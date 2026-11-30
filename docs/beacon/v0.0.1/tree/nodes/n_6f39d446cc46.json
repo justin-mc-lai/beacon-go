@@ -1,0 +1,31 @@
+{
+  "id": "n_6f39d446cc46",
+  "kind": "touchpoint",
+  "title": "Q4 代码与需求冲突显式裁决",
+  "intent": "代码描述事实，不自动定义正确需求。",
+  "doc": "来源：requirements.md Q4；入口：候选来源及冲突校验。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+  "parent_id": "n_39905c68dc81",
+  "path": "root/reviewed-tree-delivery/candidate-coverage/explicit-conflict-decision",
+  "status": "frozen",
+  "acs": [
+    {
+      "id": "Q4",
+      "text": "分别登记原要求、当前行为、建议。未裁决冲突不得进入正式树；已决定范围可形成，不能将缺陷自动转换为 AC。"
+    }
+  ],
+  "test_cases": [
+    {
+      "id": "TC-Q4",
+      "ac_id": "Q4",
+      "kind": "e2e",
+      "ref": "internal/cli/tree_only_contract_test.go:TestTreeOnlyQ04",
+      "status": "planned"
+    }
+  ],
+  "verification": {
+    "type": "test",
+    "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"go-json\",\"argv\":[\"go\",\"test\",\"./internal/cli\",\"-run\",\"^TestTreeOnlyQ04$\"],\"discover_tests\":true,\"required_tests\":[\"TestTreeOnlyQ04\"]}"
+  },
+  "fingerprint": "d7963437d75b8eddb546123f3415518a71859c4cc7a405f927fbc23a0ebd8573",
+  "fingerprint_alg": "tree-json-v1"
+}

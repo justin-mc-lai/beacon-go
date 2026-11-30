@@ -60,11 +60,26 @@ package orchestrator
 import (
 	"beacon-go/internal/core"
 	"beacon-go/internal/store"
+	"database/sql"
+	"errors"
 )
 
 // CheckImplementAdmission runs the shared admission checker for one
 // run (read-only judgement; the verdict is not persisted).
 func (e *Engine) CheckImplementAdmission(runID string) (AdmissionResult, error) {
+	stored, err := e.store.Runs().GetByID(runID)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return AdmissionResult{}, core.NewError(ReasonRunNotFound, "implement admit", "no such goal run: "+runID)
+		}
+		return AdmissionResult{}, err
+	}
+	if stored.Origin == "tree" {
+		return e.treeRunAdmission(stored)
+	}
+	if stored.Origin == "history" {
+		return AdmissionResult{}, core.NewError("history_read_only", "implement admit", "historical run cannot authorize current delivery")
+	}
 	run, m, _, err := e.loadRun(runID)
 	if err != nil {
 		return AdmissionResult{}, err

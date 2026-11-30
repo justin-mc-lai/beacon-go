@@ -1,0 +1,31 @@
+{
+  "id": "n_e35350f13b1a",
+  "kind": "touchpoint",
+  "title": "Q2 独立宿主 Reviewer",
+  "intent": "审阅独立于候选生成且内核不跑 agent。",
+  "doc": "来源：requirements.md Q2；入口：internal/orchestrator/planner_review.go 及统一回执。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+  "parent_id": "n_8758697f9a34",
+  "path": "root/reviewed-tree-delivery/independent-host-review/host-independent-reviewer",
+  "status": "frozen",
+  "acs": [
+    {
+      "id": "Q2",
+      "text": "宿主启动与候选生成独立的 Reviewer；同执行者自审、缺回执及阻塞发现均拒绝。内核仅核验登记，不执行 reviewer subprocess 或 LLM。"
+    }
+  ],
+  "test_cases": [
+    {
+      "id": "TC-Q2",
+      "ac_id": "Q2",
+      "kind": "e2e",
+      "ref": "internal/cli/tree_only_contract_test.go:TestTreeOnlyQ02",
+      "status": "planned"
+    }
+  ],
+  "verification": {
+    "type": "test",
+    "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"go-json\",\"argv\":[\"go\",\"test\",\"./internal/cli\",\"-run\",\"^TestTreeOnlyQ02$\"],\"discover_tests\":true,\"required_tests\":[\"TestTreeOnlyQ02\"]}"
+  },
+  "fingerprint": "3b99faead2434e96d9f0cf9f3116481ecfad3ffb559ea09377ee9968a84a1e01",
+  "fingerprint_alg": "tree-json-v1"
+}

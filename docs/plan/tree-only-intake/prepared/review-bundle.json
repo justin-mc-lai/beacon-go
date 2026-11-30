@@ -1,0 +1,1409 @@
+{
+  "schema": "beacon-tree-only-candidate-review.v1",
+  "status": "candidate-not-canonical",
+  "project": "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+  "version": "v0.0.1",
+  "maker": "host-tree-only-maker",
+  "maker_execution": "d73a3466-40d3-44f3-8dcb-742a72498451",
+  "scope": {
+    "module_count": 1,
+    "counting_scope": "this-change-only",
+    "requirements": [
+      "Q1",
+      "Q3",
+      "Q4",
+      "Q11",
+      "Q2",
+      "Q12",
+      "Q5",
+      "Q6",
+      "Q13",
+      "Q7",
+      "Q8",
+      "Q10",
+      "Q9",
+      "Q14",
+      "Q15"
+    ],
+    "input_boundary": "confirmed Q1-Q15, current self-host tree baseline and the explicitly listed implementation dependencies; not a whole-repo requirement audit",
+    "unknowns": [
+      "runtime-schema implementation requires separate reviewed proposal and protected-path authorization",
+      "specific canonical HTML approval pending",
+      "run/admission and committed-baseline authorization pending",
+      "Portfolio source reconstruction deferred to T7, not claimed covered now"
+    ]
+  },
+  "sources": [
+    {
+      "id": "internal/cli/tree_init.go",
+      "kind": "current_code",
+      "path": "internal/cli/tree_init.go",
+      "sha256": "e586f4d11c7664b34dfd835111fa100cfa0065ae9dda9f10522ffae85bd971b8",
+      "purpose": "existing-behavior-and-gap-not-requirement-authority"
+    },
+    {
+      "id": "internal/cli/tree_expand.go",
+      "kind": "current_code",
+      "path": "internal/cli/tree_expand.go",
+      "sha256": "b5d8ee4a120af0ff01fafdffad7ee850f07d0dd9e4353ff226cb28518f7c4aa1",
+      "purpose": "existing-behavior-and-gap-not-requirement-authority"
+    },
+    {
+      "id": "internal/intenttree/expand.go",
+      "kind": "current_code",
+      "path": "internal/intenttree/expand.go",
+      "sha256": "13916ec642bd43021ca800bbf7c7f93a1c0d18cc444cfefca89e8ba60e2c5e7e",
+      "purpose": "existing-behavior-and-gap-not-requirement-authority"
+    },
+    {
+      "id": "internal/orchestrator/planner_review.go",
+      "kind": "current_code",
+      "path": "internal/orchestrator/planner_review.go",
+      "sha256": "b265e8a3043110bd8eca319c57961148074702f5623acac2606b6b892d9ad194",
+      "purpose": "existing-behavior-and-gap-not-requirement-authority"
+    },
+    {
+      "id": "internal/orchestrator/sdd_review.go",
+      "kind": "current_code",
+      "path": "internal/orchestrator/sdd_review.go",
+      "sha256": "1f47f27b70631dc9de59b30fdf190c6f2c9fc1c708f3c1a60ab1e9bfa352e99a",
+      "purpose": "existing-behavior-and-gap-not-requirement-authority"
+    },
+    {
+      "id": "internal/orchestrator/admission.go",
+      "kind": "current_code",
+      "path": "internal/orchestrator/admission.go",
+      "sha256": "94f56babfa24dc9cbd726c8ea56fa8014e5a023bb2ea29b95993cb4e7ce160a0",
+      "purpose": "existing-behavior-and-gap-not-requirement-authority"
+    },
+    {
+      "id": "internal/orchestrator/frozen_fact.go",
+      "kind": "current_code",
+      "path": "internal/orchestrator/frozen_fact.go",
+      "sha256": "1dfeafdfd05d74f0a4ca918b380458ba6feaa0944cbc077ba0452ca9ef151c9b",
+      "purpose": "existing-behavior-and-gap-not-requirement-authority"
+    },
+    {
+      "id": "internal/orchestrator/tree_feature.go",
+      "kind": "current_code",
+      "path": "internal/orchestrator/tree_feature.go",
+      "sha256": "410ecd298aebb56a316cb5637cd65cf07da04bcba592ce0aea2387b6508f5a5a",
+      "purpose": "existing-behavior-and-gap-not-requirement-authority"
+    },
+    {
+      "id": "internal/orchestrator/release_check.go",
+      "kind": "current_code",
+      "path": "internal/orchestrator/release_check.go",
+      "sha256": "48c3ed2f9c45cf17963e6486e2eeafcb6172cb6d8bf74365c55b693392b71b25",
+      "purpose": "existing-behavior-and-gap-not-requirement-authority"
+    },
+    {
+      "id": "internal/store/schema.go",
+      "kind": "current_code",
+      "path": "internal/store/schema.go",
+      "sha256": "46303ee2d9cdf90159411472a0655acb7b85b7a348c9840aed0b59ed67acd86d",
+      "purpose": "existing-behavior-and-gap-not-requirement-authority"
+    },
+    {
+      "id": "internal/intenttree/stagegate.go",
+      "kind": "current_code",
+      "path": "internal/intenttree/stagegate.go",
+      "sha256": "c4cff7b574c3eaafb712d1df5b45754288c624aefc51dc007f4715708a46e35c",
+      "purpose": "existing-behavior-and-gap-not-requirement-authority"
+    },
+    {
+      "id": "internal/cli/change.go",
+      "kind": "current_code",
+      "path": "internal/cli/change.go",
+      "sha256": "a26463963052b522ae5f7a4e04fd00b8b5840912fef903dcf98f12502ddec8b6",
+      "purpose": "existing-behavior-and-gap-not-requirement-authority"
+    },
+    {
+      "id": "internal/cli/change_grow.go",
+      "kind": "current_code",
+      "path": "internal/cli/change_grow.go",
+      "sha256": "577cf72184fc9cb477da89ae5e48a8419968a7c4ccfa67173f97e5addfbcbfd9",
+      "purpose": "existing-behavior-and-gap-not-requirement-authority"
+    },
+    {
+      "id": "internal/intenttree/change_grow.go",
+      "kind": "current_code",
+      "path": "internal/intenttree/change_grow.go",
+      "sha256": "7f25a48f0178e04580b395a09725e2f5f9776a107a0fec37aa879dc98b9b58dc",
+      "purpose": "existing-behavior-and-gap-not-requirement-authority"
+    },
+    {
+      "id": "internal/cli/tree_freeze.go",
+      "kind": "current_code",
+      "path": "internal/cli/tree_freeze.go",
+      "sha256": "881ad59896a709bc8ebeb13e84d1d59d1415a8a3a9e32adf736e27cbe9c5fd47",
+      "purpose": "existing-behavior-and-gap-not-requirement-authority"
+    },
+    {
+      "id": "internal/intenttree/freeze.go",
+      "kind": "current_code",
+      "path": "internal/intenttree/freeze.go",
+      "sha256": "a13ff285278033ad4ac3a74fb372a1bfdc9b0e41f854353c5bf76fc71447fc85",
+      "purpose": "existing-behavior-and-gap-not-requirement-authority"
+    },
+    {
+      "id": "internal/orchestrator/workflow_confirm.go",
+      "kind": "current_code",
+      "path": "internal/orchestrator/workflow_confirm.go",
+      "sha256": "0cf051a9a2ffbed45e5d0503d5c4d93e33dff4bed77a96d9b3e193e83a3dc4a6",
+      "purpose": "existing-behavior-and-gap-not-requirement-authority"
+    },
+    {
+      "id": "internal/orchestrator/workflow.go",
+      "kind": "current_code",
+      "path": "internal/orchestrator/workflow.go",
+      "sha256": "a763c266069bb3209ae6ee8f9c601424f18db01c0284d2511108be1a4da5c17e",
+      "purpose": "existing-behavior-and-gap-not-requirement-authority"
+    },
+    {
+      "id": "internal/orchestrator/workflow_facts.go",
+      "kind": "current_code",
+      "path": "internal/orchestrator/workflow_facts.go",
+      "sha256": "47a00299ec46c4d35757bae4b663cd0b02dc6db741131a67ba3d62bc1821d274",
+      "purpose": "existing-behavior-and-gap-not-requirement-authority"
+    },
+    {
+      "id": "internal/orchestrator/state_port.go",
+      "kind": "current_code",
+      "path": "internal/orchestrator/state_port.go",
+      "sha256": "434876b3c8a44607843dd4605455f0c7ac2f9fb35b1c7016262596e38eeda6ab",
+      "purpose": "existing-behavior-and-gap-not-requirement-authority"
+    },
+    {
+      "id": "internal/cli/tree_node_truth.go",
+      "kind": "current_code",
+      "path": "internal/cli/tree_node_truth.go",
+      "sha256": "9c4678a2dfa9fb440b63d95c61a1570d2624dfc51260d59ea365f778c6f90bf2",
+      "purpose": "existing-behavior-and-gap-not-requirement-authority"
+    },
+    {
+      "id": "internal/cli/migrate.go",
+      "kind": "current_code",
+      "path": "internal/cli/migrate.go",
+      "sha256": "2a3b6693706ebf58f5a33ed1ccd83fbf57253a47e62117c70998d6be0ccf576d",
+      "purpose": "existing-behavior-and-gap-not-requirement-authority"
+    },
+    {
+      "id": "internal/cli/tree_migrate.go",
+      "kind": "current_code",
+      "path": "internal/cli/tree_migrate.go",
+      "sha256": "32a84dddbf19ea1a4b906f9a9642f8ee488215061aaf7a50db63c86ec7c59b86",
+      "purpose": "existing-behavior-and-gap-not-requirement-authority"
+    },
+    {
+      "id": "internal/cli/truth_migrate.go",
+      "kind": "current_code",
+      "path": "internal/cli/truth_migrate.go",
+      "sha256": "b6606e8f5b4ee6289ba5efbfa4b69ffd2829058f3f98b754486e8fda2ac37c08",
+      "purpose": "existing-behavior-and-gap-not-requirement-authority"
+    },
+    {
+      "id": "internal/cli/projects_state.go",
+      "kind": "current_code",
+      "path": "internal/cli/projects_state.go",
+      "sha256": "158868cd7c2914ec4e3e5afc5316f0f003911fb71dac594640c839d7aac06d69",
+      "purpose": "existing-behavior-and-gap-not-requirement-authority"
+    },
+    {
+      "id": "internal/cli/doctor.go",
+      "kind": "current_code",
+      "path": "internal/cli/doctor.go",
+      "sha256": "d483f53ba70faa44e18dc9333904ef2befb69c99b0ce90307b0c1957905b3d39",
+      "purpose": "existing-behavior-and-gap-not-requirement-authority"
+    },
+    {
+      "id": "internal/orchestrator/legacy_close.go",
+      "kind": "current_code",
+      "path": "internal/orchestrator/legacy_close.go",
+      "sha256": "239b8dab0558d6c9d8b80c892d9d38cbc89a28adcafcc7090518d535600a5250",
+      "purpose": "existing-behavior-and-gap-not-requirement-authority"
+    },
+    {
+      "id": "internal/orchestrator/code2truth_intake.go",
+      "kind": "current_code",
+      "path": "internal/orchestrator/code2truth_intake.go",
+      "sha256": "d84f2240b72a1a2f21019e3d4f4fe9a4f940e7783a10c4250227ea4f476042c0",
+      "purpose": "existing-behavior-and-gap-not-requirement-authority"
+    },
+    {
+      "id": "internal/cli/truth_r2d.go",
+      "kind": "current_code",
+      "path": "internal/cli/truth_r2d.go",
+      "sha256": "f3c7f8b4b8159d2ffbda7c3f4db8884fe6abb39307abee758b7d0bd68f4649bb",
+      "purpose": "existing-behavior-and-gap-not-requirement-authority"
+    },
+    {
+      "id": "requirements.md",
+      "kind": "confirmed-intent-record",
+      "path": "docs/plan/tree-only-intake/requirements.md",
+      "sha256": "61e3fc4803a971bbe2df3d615a0d852cf798bad412662a2a6cdd1e51dbf0387a"
+    },
+    {
+      "id": "contract-details.md",
+      "kind": "candidate-technical-detail",
+      "path": "docs/plan/tree-only-intake/contract-details.md",
+      "sha256": "230bc73ce456230ca8912b5990cc4ef2370376f3298a1c3e6878999fcce85719"
+    },
+    {
+      "id": "Q1",
+      "kind": "user-confirmed-decision",
+      "path": "docs/plan/tree-only-intake/requirements.md",
+      "section": "Q1",
+      "sha256": "61e3fc4803a971bbe2df3d615a0d852cf798bad412662a2a6cdd1e51dbf0387a"
+    },
+    {
+      "id": "Q3",
+      "kind": "user-confirmed-decision",
+      "path": "docs/plan/tree-only-intake/requirements.md",
+      "section": "Q3",
+      "sha256": "61e3fc4803a971bbe2df3d615a0d852cf798bad412662a2a6cdd1e51dbf0387a"
+    },
+    {
+      "id": "Q4",
+      "kind": "user-confirmed-decision",
+      "path": "docs/plan/tree-only-intake/requirements.md",
+      "section": "Q4",
+      "sha256": "61e3fc4803a971bbe2df3d615a0d852cf798bad412662a2a6cdd1e51dbf0387a"
+    },
+    {
+      "id": "Q11",
+      "kind": "user-confirmed-decision",
+      "path": "docs/plan/tree-only-intake/requirements.md",
+      "section": "Q11",
+      "sha256": "61e3fc4803a971bbe2df3d615a0d852cf798bad412662a2a6cdd1e51dbf0387a"
+    },
+    {
+      "id": "Q2",
+      "kind": "user-confirmed-decision",
+      "path": "docs/plan/tree-only-intake/requirements.md",
+      "section": "Q2",
+      "sha256": "61e3fc4803a971bbe2df3d615a0d852cf798bad412662a2a6cdd1e51dbf0387a"
+    },
+    {
+      "id": "Q12",
+      "kind": "user-confirmed-decision",
+      "path": "docs/plan/tree-only-intake/requirements.md",
+      "section": "Q12",
+      "sha256": "61e3fc4803a971bbe2df3d615a0d852cf798bad412662a2a6cdd1e51dbf0387a"
+    },
+    {
+      "id": "Q5",
+      "kind": "user-confirmed-decision",
+      "path": "docs/plan/tree-only-intake/requirements.md",
+      "section": "Q5",
+      "sha256": "61e3fc4803a971bbe2df3d615a0d852cf798bad412662a2a6cdd1e51dbf0387a"
+    },
+    {
+      "id": "Q6",
+      "kind": "user-confirmed-decision",
+      "path": "docs/plan/tree-only-intake/requirements.md",
+      "section": "Q6",
+      "sha256": "61e3fc4803a971bbe2df3d615a0d852cf798bad412662a2a6cdd1e51dbf0387a"
+    },
+    {
+      "id": "Q13",
+      "kind": "user-confirmed-decision",
+      "path": "docs/plan/tree-only-intake/requirements.md",
+      "section": "Q13",
+      "sha256": "61e3fc4803a971bbe2df3d615a0d852cf798bad412662a2a6cdd1e51dbf0387a"
+    },
+    {
+      "id": "Q7",
+      "kind": "user-confirmed-decision",
+      "path": "docs/plan/tree-only-intake/requirements.md",
+      "section": "Q7",
+      "sha256": "61e3fc4803a971bbe2df3d615a0d852cf798bad412662a2a6cdd1e51dbf0387a"
+    },
+    {
+      "id": "Q8",
+      "kind": "user-confirmed-decision",
+      "path": "docs/plan/tree-only-intake/requirements.md",
+      "section": "Q8",
+      "sha256": "61e3fc4803a971bbe2df3d615a0d852cf798bad412662a2a6cdd1e51dbf0387a"
+    },
+    {
+      "id": "Q10",
+      "kind": "user-confirmed-decision",
+      "path": "docs/plan/tree-only-intake/requirements.md",
+      "section": "Q10",
+      "sha256": "61e3fc4803a971bbe2df3d615a0d852cf798bad412662a2a6cdd1e51dbf0387a"
+    },
+    {
+      "id": "Q9",
+      "kind": "user-confirmed-decision",
+      "path": "docs/plan/tree-only-intake/requirements.md",
+      "section": "Q9",
+      "sha256": "61e3fc4803a971bbe2df3d615a0d852cf798bad412662a2a6cdd1e51dbf0387a"
+    },
+    {
+      "id": "Q14",
+      "kind": "user-confirmed-decision",
+      "path": "docs/plan/tree-only-intake/requirements.md",
+      "section": "Q14",
+      "sha256": "61e3fc4803a971bbe2df3d615a0d852cf798bad412662a2a6cdd1e51dbf0387a"
+    },
+    {
+      "id": "Q15",
+      "kind": "user-confirmed-decision",
+      "path": "docs/plan/tree-only-intake/requirements.md",
+      "section": "Q15",
+      "sha256": "61e3fc4803a971bbe2df3d615a0d852cf798bad412662a2a6cdd1e51dbf0387a"
+    },
+    {
+      "id": "existing-tree-baseline",
+      "kind": "baseline",
+      "path": "docs/beacon/v0.0.1/tree/index.json",
+      "sha256": "4ac418a0636909a3deb10e7db37bd084bf1609fb48e52f7bdd6be875a19c9573"
+    }
+  ],
+  "coverage": [
+    {
+      "source_item": "Q1",
+      "disposition": "covered",
+      "candidate_key": "candidate-coverage/review-before-canonical",
+      "verification_status": "planned"
+    },
+    {
+      "source_item": "Q3",
+      "disposition": "covered",
+      "candidate_key": "candidate-coverage/review-current-inputs",
+      "verification_status": "planned"
+    },
+    {
+      "source_item": "Q4",
+      "disposition": "covered",
+      "candidate_key": "candidate-coverage/explicit-conflict-decision",
+      "verification_status": "planned"
+    },
+    {
+      "source_item": "Q11",
+      "disposition": "covered",
+      "candidate_key": "candidate-coverage/complete-source-disposition",
+      "verification_status": "planned"
+    },
+    {
+      "source_item": "internal/cli/tree_init.go",
+      "disposition": "covered",
+      "candidate_key": "candidate-coverage",
+      "requirement_ids": [
+        "Q1",
+        "Q3",
+        "Q4",
+        "Q11"
+      ]
+    },
+    {
+      "source_item": "internal/cli/tree_expand.go",
+      "disposition": "covered",
+      "candidate_key": "candidate-coverage",
+      "requirement_ids": [
+        "Q1",
+        "Q3",
+        "Q4",
+        "Q11"
+      ]
+    },
+    {
+      "source_item": "internal/intenttree/expand.go",
+      "disposition": "covered",
+      "candidate_key": "candidate-coverage",
+      "requirement_ids": [
+        "Q1",
+        "Q3",
+        "Q4",
+        "Q11"
+      ]
+    },
+    {
+      "source_item": "Q2",
+      "disposition": "covered",
+      "candidate_key": "independent-host-review/host-independent-reviewer",
+      "verification_status": "planned"
+    },
+    {
+      "source_item": "Q12",
+      "disposition": "covered",
+      "candidate_key": "independent-host-review/verifiable-review-artifact",
+      "verification_status": "planned"
+    },
+    {
+      "source_item": "internal/orchestrator/planner_review.go",
+      "disposition": "covered",
+      "candidate_key": "independent-host-review",
+      "requirement_ids": [
+        "Q2",
+        "Q12"
+      ]
+    },
+    {
+      "source_item": "internal/orchestrator/sdd_review.go",
+      "disposition": "covered",
+      "candidate_key": "independent-host-review",
+      "requirement_ids": [
+        "Q2",
+        "Q12"
+      ]
+    },
+    {
+      "source_item": "Q5",
+      "disposition": "covered",
+      "candidate_key": "tree-native-delivery/frozen-tree-required",
+      "verification_status": "planned"
+    },
+    {
+      "source_item": "Q6",
+      "disposition": "covered",
+      "candidate_key": "tree-native-delivery/no-package-delivery-authority",
+      "verification_status": "planned"
+    },
+    {
+      "source_item": "Q13",
+      "disposition": "covered",
+      "candidate_key": "tree-native-delivery/fresh-contract-evidence",
+      "verification_status": "planned"
+    },
+    {
+      "source_item": "internal/orchestrator/admission.go",
+      "disposition": "covered",
+      "candidate_key": "tree-native-delivery",
+      "requirement_ids": [
+        "Q5",
+        "Q6",
+        "Q13"
+      ]
+    },
+    {
+      "source_item": "internal/orchestrator/frozen_fact.go",
+      "disposition": "covered",
+      "candidate_key": "tree-native-delivery",
+      "requirement_ids": [
+        "Q5",
+        "Q6",
+        "Q13"
+      ]
+    },
+    {
+      "source_item": "internal/orchestrator/tree_feature.go",
+      "disposition": "covered",
+      "candidate_key": "tree-native-delivery",
+      "requirement_ids": [
+        "Q5",
+        "Q6",
+        "Q13"
+      ]
+    },
+    {
+      "source_item": "internal/orchestrator/release_check.go",
+      "disposition": "covered",
+      "candidate_key": "tree-native-delivery",
+      "requirement_ids": [
+        "Q5",
+        "Q6",
+        "Q13"
+      ]
+    },
+    {
+      "source_item": "internal/store/schema.go",
+      "disposition": "covered",
+      "candidate_key": "tree-native-delivery",
+      "requirement_ids": [
+        "Q5",
+        "Q6",
+        "Q13"
+      ]
+    },
+    {
+      "source_item": "internal/intenttree/stagegate.go",
+      "disposition": "covered",
+      "candidate_key": "tree-native-delivery",
+      "requirement_ids": [
+        "Q5",
+        "Q6",
+        "Q13"
+      ]
+    },
+    {
+      "source_item": "Q7",
+      "disposition": "covered",
+      "candidate_key": "governed-evolution/reviewed-change-entry",
+      "verification_status": "planned"
+    },
+    {
+      "source_item": "Q8",
+      "disposition": "covered",
+      "candidate_key": "governed-evolution/history-read-only",
+      "verification_status": "planned"
+    },
+    {
+      "source_item": "Q10",
+      "disposition": "covered",
+      "candidate_key": "governed-evolution/approve-exact-tree-scope",
+      "verification_status": "planned"
+    },
+    {
+      "source_item": "internal/cli/change.go",
+      "disposition": "covered",
+      "candidate_key": "governed-evolution",
+      "requirement_ids": [
+        "Q7",
+        "Q8",
+        "Q10"
+      ]
+    },
+    {
+      "source_item": "internal/cli/change_grow.go",
+      "disposition": "covered",
+      "candidate_key": "governed-evolution",
+      "requirement_ids": [
+        "Q7",
+        "Q8",
+        "Q10"
+      ]
+    },
+    {
+      "source_item": "internal/intenttree/change_grow.go",
+      "disposition": "covered",
+      "candidate_key": "governed-evolution",
+      "requirement_ids": [
+        "Q7",
+        "Q8",
+        "Q10"
+      ]
+    },
+    {
+      "source_item": "internal/cli/tree_freeze.go",
+      "disposition": "covered",
+      "candidate_key": "governed-evolution",
+      "requirement_ids": [
+        "Q7",
+        "Q8",
+        "Q10"
+      ]
+    },
+    {
+      "source_item": "internal/intenttree/freeze.go",
+      "disposition": "covered",
+      "candidate_key": "governed-evolution",
+      "requirement_ids": [
+        "Q7",
+        "Q8",
+        "Q10"
+      ]
+    },
+    {
+      "source_item": "internal/orchestrator/workflow_confirm.go",
+      "disposition": "covered",
+      "candidate_key": "governed-evolution",
+      "requirement_ids": [
+        "Q7",
+        "Q8",
+        "Q10"
+      ]
+    },
+    {
+      "source_item": "internal/orchestrator/workflow.go",
+      "disposition": "covered",
+      "candidate_key": "governed-evolution",
+      "requirement_ids": [
+        "Q7",
+        "Q8",
+        "Q10"
+      ]
+    },
+    {
+      "source_item": "internal/orchestrator/workflow_facts.go",
+      "disposition": "covered",
+      "candidate_key": "governed-evolution",
+      "requirement_ids": [
+        "Q7",
+        "Q8",
+        "Q10"
+      ]
+    },
+    {
+      "source_item": "internal/orchestrator/state_port.go",
+      "disposition": "covered",
+      "candidate_key": "governed-evolution",
+      "requirement_ids": [
+        "Q7",
+        "Q8",
+        "Q10"
+      ]
+    },
+    {
+      "source_item": "internal/cli/tree_node_truth.go",
+      "disposition": "covered",
+      "candidate_key": "governed-evolution",
+      "requirement_ids": [
+        "Q7",
+        "Q8",
+        "Q10"
+      ]
+    },
+    {
+      "source_item": "internal/cli/migrate.go",
+      "disposition": "covered",
+      "candidate_key": "governed-evolution",
+      "requirement_ids": [
+        "Q7",
+        "Q8",
+        "Q10"
+      ]
+    },
+    {
+      "source_item": "internal/cli/tree_migrate.go",
+      "disposition": "covered",
+      "candidate_key": "governed-evolution",
+      "requirement_ids": [
+        "Q7",
+        "Q8",
+        "Q10"
+      ]
+    },
+    {
+      "source_item": "internal/cli/truth_migrate.go",
+      "disposition": "covered",
+      "candidate_key": "governed-evolution",
+      "requirement_ids": [
+        "Q7",
+        "Q8",
+        "Q10"
+      ]
+    },
+    {
+      "source_item": "internal/cli/projects_state.go",
+      "disposition": "covered",
+      "candidate_key": "governed-evolution",
+      "requirement_ids": [
+        "Q7",
+        "Q8",
+        "Q10"
+      ]
+    },
+    {
+      "source_item": "internal/cli/doctor.go",
+      "disposition": "covered",
+      "candidate_key": "governed-evolution",
+      "requirement_ids": [
+        "Q7",
+        "Q8",
+        "Q10"
+      ]
+    },
+    {
+      "source_item": "internal/orchestrator/legacy_close.go",
+      "disposition": "covered",
+      "candidate_key": "governed-evolution",
+      "requirement_ids": [
+        "Q7",
+        "Q8",
+        "Q10"
+      ]
+    },
+    {
+      "source_item": "Q9",
+      "disposition": "covered",
+      "candidate_key": "portfolio-reconstruction/full-source-reconstruction",
+      "verification_status": "planned"
+    },
+    {
+      "source_item": "Q14",
+      "disposition": "covered",
+      "candidate_key": "portfolio-reconstruction/separate-behavior-defect-proposal",
+      "verification_status": "planned"
+    },
+    {
+      "source_item": "Q15",
+      "disposition": "covered",
+      "candidate_key": "portfolio-reconstruction/fixture-and-real-project-proof",
+      "verification_status": "planned"
+    },
+    {
+      "source_item": "internal/orchestrator/code2truth_intake.go",
+      "disposition": "covered",
+      "candidate_key": "portfolio-reconstruction",
+      "requirement_ids": [
+        "Q9",
+        "Q14",
+        "Q15"
+      ]
+    },
+    {
+      "source_item": "internal/cli/truth_r2d.go",
+      "disposition": "covered",
+      "candidate_key": "portfolio-reconstruction",
+      "requirement_ids": [
+        "Q9",
+        "Q14",
+        "Q15"
+      ]
+    },
+    {
+      "source_item": "requirements.md",
+      "disposition": "covered",
+      "candidate_key": "reviewed-tree-delivery",
+      "requirement_ids": [
+        "Q1",
+        "Q3",
+        "Q4",
+        "Q11",
+        "Q2",
+        "Q12",
+        "Q5",
+        "Q6",
+        "Q13",
+        "Q7",
+        "Q8",
+        "Q10",
+        "Q9",
+        "Q14",
+        "Q15"
+      ]
+    },
+    {
+      "source_item": "contract-details.md",
+      "disposition": "covered",
+      "candidate_key": "reviewed-tree-delivery",
+      "requirement_ids": [
+        "Q1",
+        "Q3",
+        "Q4",
+        "Q11",
+        "Q2",
+        "Q12",
+        "Q5",
+        "Q6",
+        "Q13",
+        "Q7",
+        "Q8",
+        "Q10",
+        "Q9",
+        "Q14",
+        "Q15"
+      ]
+    },
+    {
+      "source_item": "existing-tree-baseline",
+      "disposition": "covered",
+      "candidate_key": "reviewed-tree-delivery",
+      "purpose": "governed-addition-preserving-existing-stable-ids"
+    }
+  ],
+  "module_proposal": {
+    "children": [
+      {
+        "kind": "module",
+        "slug": "reviewed-tree-delivery",
+        "title": "统一审阅转换与树原生交付",
+        "intent": "接受用户需求、代码和原需求材料，经宿主独立审阅形成唯一正式需求树；交付直接消费已确认冻结的树，不存在旧包接入模式。",
+        "doc": "来源：docs/plan/tree-only-intake/requirements.md；用户已确认 Q1–Q15。本模块仅表示本轮改造范围，历史血缘留在审计材料而不作为产品节点。"
+      }
+    ],
+    "provenance": {
+      "by": "host-tree-only-maker",
+      "skill": "grill-me",
+      "sources": [
+        "docs/plan/tree-only-intake/requirements.md"
+      ]
+    }
+  },
+  "feature_proposal": {
+    "children": [
+      {
+        "kind": "feature",
+        "slug": "candidate-coverage",
+        "title": "审阅前候选及覆盖",
+        "intent": "Q1/Q3/Q4/Q11：先形成来源明确的候选和覆盖清单，冲突及未知阻止受影响范围形成正式树。",
+        "doc": "## 问题\nQ1/Q3/Q4/Q11：先形成来源明确的候选和覆盖清单，冲突及未知阻止受影响范围形成正式树。\n## 目标用户\n提交需求并审阅交付的用户及宿主 agent。\n## 场景\n用户材料、代码或旧需求进入标准树，及后续树驱动变更交付。\n## 范围\nQ1, Q3, Q4, Q11；以 requirements.md 与 contract-details.md 为候选来源。\n## 非目标\n自动发布安装、认证系统、跨项目业务修复；历史 PASS 不继承。\n## 验收标准\n全部子叶 Q1, Q3, Q4, Q11 对应实际成功及拒绝验证，禁止零评估通过。\n## 首次形成状态链\nreviewed → canonical draft（当前候选等价映射）→ human_confirmed（具体 HTML/覆盖/范围批准）→ frozen（底向上冻结）；批准后内容变化回 canonical draft，旧批准失效。未列转移拒绝。",
+        "domain_fsm": {
+          "states": [
+            "candidate",
+            "review_pending",
+            "reviewed",
+            "changes_requested"
+          ],
+          "transitions": [
+            {
+              "from": "candidate",
+              "to": "review_pending",
+              "event": "submit"
+            },
+            {
+              "from": "review_pending",
+              "to": "reviewed",
+              "event": "independent_pass"
+            },
+            {
+              "from": "review_pending",
+              "to": "changes_requested",
+              "event": "blocking_finding"
+            },
+            {
+              "from": "changes_requested",
+              "to": "candidate",
+              "event": "revise"
+            },
+            {
+              "from": "reviewed",
+              "to": "candidate",
+              "event": "relevant_input_changed"
+            },
+            {
+              "from": "review_pending",
+              "to": "candidate",
+              "event": "relevant_input_changed"
+            }
+          ],
+          "illegal": [
+            {
+              "from": "candidate",
+              "to": "reviewed",
+              "event": "skip_review"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "feature",
+        "slug": "independent-host-review",
+        "title": "独立宿主审阅",
+        "intent": "Q2/Q12：宿主执行独立审阅，内核校验真实工件及输入绑定，禁止姓名替换式自审。",
+        "doc": "## 问题\nQ2/Q12：宿主执行独立审阅，内核校验真实工件及输入绑定，禁止姓名替换式自审。\n## 目标用户\n提交需求并审阅交付的用户及宿主 agent。\n## 场景\n用户材料、代码或旧需求进入标准树，及后续树驱动变更交付。\n## 范围\nQ2, Q12；以 requirements.md 与 contract-details.md 为候选来源。\n## 非目标\n自动发布安装、认证系统、跨项目业务修复；历史 PASS 不继承。\n## 验收标准\n全部子叶 Q2, Q12 对应实际成功及拒绝验证，禁止零评估通过。"
+      },
+      {
+        "kind": "feature",
+        "slug": "tree-native-delivery",
+        "title": "树原生交付与证据",
+        "intent": "Q5/Q6/Q13：实现、验证、发布消费明确树范围和当前合同证据，不通过包中间层或历史 PASS 放行。",
+        "doc": "## 问题\nQ5/Q6/Q13：实现、验证、发布消费明确树范围和当前合同证据，不通过包中间层或历史 PASS 放行。\n## 目标用户\n提交需求并审阅交付的用户及宿主 agent。\n## 场景\n用户材料、代码或旧需求进入标准树，及后续树驱动变更交付。\n## 范围\nQ5, Q6, Q13；以 requirements.md 与 contract-details.md 为候选来源。\n## 非目标\n自动发布安装、认证系统、跨项目业务修复；历史 PASS 不继承。\n## 验收标准\n全部子叶 Q5, Q6, Q13 对应实际成功及拒绝验证，禁止零评估通过。"
+      },
+      {
+        "kind": "feature",
+        "slug": "governed-evolution",
+        "title": "受控演进与历史隔离",
+        "intent": "Q7/Q8/Q10：正式树通过审阅后的 change 演进，用户确认绑定当前内容；历史只读不参与当前判定。",
+        "doc": "## 问题\nQ7/Q8/Q10：正式树通过审阅后的 change 演进，用户确认绑定当前内容；历史只读不参与当前判定。\n## 目标用户\n提交需求并审阅交付的用户及宿主 agent。\n## 场景\n用户材料、代码或旧需求进入标准树，及后续树驱动变更交付。\n## 范围\nQ7, Q8, Q10；以 requirements.md 与 contract-details.md 为候选来源。\n## 非目标\n自动发布安装、认证系统、跨项目业务修复；历史 PASS 不继承。\n## 验收标准\n全部子叶 Q7, Q8, Q10 对应实际成功及拒绝验证，禁止零评估通过。\n## 状态与失效\nrefrozen 是新合同 frozen 的本轮变更完成态，不另建节点状态。reviewed_delta 的来源、候选、覆盖、决定或基线变更回 candidate_delta；human_confirmed 后漂移回 change_pending。冻结后新变更从 candidate_delta 开始。未列转移拒绝。",
+        "domain_fsm": {
+          "states": [
+            "candidate_delta",
+            "reviewed_delta",
+            "change_pending",
+            "human_confirmed",
+            "refrozen"
+          ],
+          "transitions": [
+            {
+              "from": "candidate_delta",
+              "to": "reviewed_delta",
+              "event": "independent_pass"
+            },
+            {
+              "from": "reviewed_delta",
+              "to": "change_pending",
+              "event": "apply_change"
+            },
+            {
+              "from": "change_pending",
+              "to": "human_confirmed",
+              "event": "approve_current_content"
+            },
+            {
+              "from": "human_confirmed",
+              "to": "refrozen",
+              "event": "freeze_bottom_up"
+            },
+            {
+              "from": "human_confirmed",
+              "to": "change_pending",
+              "event": "content_changed"
+            },
+            {
+              "from": "reviewed_delta",
+              "to": "candidate_delta",
+              "event": "relevant_input_or_base_changed"
+            },
+            {
+              "from": "refrozen",
+              "to": "candidate_delta",
+              "event": "new_change"
+            }
+          ],
+          "illegal": [
+            {
+              "from": "candidate_delta",
+              "to": "change_pending",
+              "event": "skip_review"
+            },
+            {
+              "from": "change_pending",
+              "to": "refrozen",
+              "event": "skip_confirmation"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "feature",
+        "slug": "portfolio-reconstruction",
+        "title": "Portfolio 全量需求重建",
+        "intent": "Q9/Q14/Q15：用改造后的统一流程全量重审 Portfolio，区分现状缺陷建议，不预设模块数，交有来源候选树供确认。",
+        "doc": "## 问题\nQ9/Q14/Q15：用改造后的统一流程全量重审 Portfolio，区分现状缺陷建议，不预设模块数，交有来源候选树供确认。\n## 目标用户\n提交需求并审阅交付的用户及宿主 agent。\n## 场景\n用户材料、代码或旧需求进入标准树，及后续树驱动变更交付。\n## 范围\nQ9, Q14, Q15；以 requirements.md 与 contract-details.md 为候选来源。\n## 非目标\n自动发布安装、认证系统、跨项目业务修复；历史 PASS 不继承。\n## 验收标准\n全部子叶 Q9, Q14, Q15 对应实际成功及拒绝验证，禁止零评估通过。"
+      }
+    ],
+    "provenance": {
+      "by": "host-tree-only-maker",
+      "skill": "grill-me",
+      "sources": [
+        "docs/plan/tree-only-intake/requirements.md"
+      ]
+    }
+  },
+  "leaf_proposals": {
+    "candidate-coverage": {
+      "children": [
+        {
+          "kind": "touchpoint",
+          "slug": "review-before-canonical",
+          "title": "Q1 审阅前不写正式树",
+          "intent": "三类输入统一先候选后审阅。",
+          "doc": "来源：requirements.md Q1；入口：internal/cli/tree_init.go、tree_expand.go、change_grow.go。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+          "acs": [
+            {
+              "id": "Q1",
+              "text": "用户描述、代码、旧需求均先生成候选与覆盖。未审阅写 canonical 必须拒绝且正式树字节不变；当前有效审阅允许形成草稿。"
+            }
+          ],
+          "verification": {
+            "type": "test",
+            "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"go-json\",\"argv\":[\"go\",\"test\",\"./internal/cli\",\"-run\",\"^TestTreeOnlyQ01$\"],\"discover_tests\":true,\"required_tests\":[\"TestTreeOnlyQ01\"]}"
+          },
+          "test_cases": [
+            {
+              "id": "TC-Q1",
+              "ac_id": "Q1",
+              "kind": "e2e",
+              "ref": "internal/cli/tree_only_contract_test.go:TestTreeOnlyQ01",
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "kind": "touchpoint",
+          "slug": "review-current-inputs",
+          "title": "Q3 审阅绑定相关输入",
+          "intent": "相关来源、候选及覆盖变化使原审阅失效。",
+          "doc": "来源：requirements.md Q3；入口：候选规范化与审阅回执校验。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+          "acs": [
+            {
+              "id": "Q3",
+              "text": "回执绑定作用域内来源快照、候选、覆盖清单；任一相关内容漂移均拒绝。无关文件及执行证据追加不引发需求重审。"
+            }
+          ],
+          "verification": {
+            "type": "test",
+            "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"go-json\",\"argv\":[\"go\",\"test\",\"./internal/cli\",\"-run\",\"^TestTreeOnlyQ03$\"],\"discover_tests\":true,\"required_tests\":[\"TestTreeOnlyQ03\"]}"
+          },
+          "test_cases": [
+            {
+              "id": "TC-Q3",
+              "ac_id": "Q3",
+              "kind": "e2e",
+              "ref": "internal/cli/tree_only_contract_test.go:TestTreeOnlyQ03",
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "kind": "touchpoint",
+          "slug": "explicit-conflict-decision",
+          "title": "Q4 代码与需求冲突显式裁决",
+          "intent": "代码描述事实，不自动定义正确需求。",
+          "doc": "来源：requirements.md Q4；入口：候选来源及冲突校验。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+          "acs": [
+            {
+              "id": "Q4",
+              "text": "分别登记原要求、当前行为、建议。未裁决冲突不得进入正式树；已决定范围可形成，不能将缺陷自动转换为 AC。"
+            }
+          ],
+          "verification": {
+            "type": "test",
+            "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"go-json\",\"argv\":[\"go\",\"test\",\"./internal/cli\",\"-run\",\"^TestTreeOnlyQ04$\"],\"discover_tests\":true,\"required_tests\":[\"TestTreeOnlyQ04\"]}"
+          },
+          "test_cases": [
+            {
+              "id": "TC-Q4",
+              "ac_id": "Q4",
+              "kind": "e2e",
+              "ref": "internal/cli/tree_only_contract_test.go:TestTreeOnlyQ04",
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "kind": "touchpoint",
+          "slug": "complete-source-disposition",
+          "title": "Q11 来源覆盖与未知阻塞",
+          "intent": "所有来源都有可审阅去向。",
+          "doc": "来源：requirements.md Q11；入口：coverage_manifest 规范化与依赖闭包。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+          "acs": [
+            {
+              "id": "Q11",
+              "text": "来源逐项 covered、用户确认 excluded 或 unknown；遗漏、未知、未确认排除及阻塞 findings 拒绝受影响范围冻结，无依赖范围可以继续。"
+            }
+          ],
+          "verification": {
+            "type": "test",
+            "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"go-json\",\"argv\":[\"go\",\"test\",\"./internal/cli\",\"-run\",\"^TestTreeOnlyQ11$\"],\"discover_tests\":true,\"required_tests\":[\"TestTreeOnlyQ11\"]}"
+          },
+          "test_cases": [
+            {
+              "id": "TC-Q11",
+              "ac_id": "Q11",
+              "kind": "e2e",
+              "ref": "internal/cli/tree_only_contract_test.go:TestTreeOnlyQ11",
+              "status": "planned"
+            }
+          ]
+        }
+      ],
+      "provenance": {
+        "by": "host-tree-only-maker",
+        "sources": [
+          "docs/plan/tree-only-intake/requirements.md"
+        ]
+      }
+    },
+    "independent-host-review": {
+      "children": [
+        {
+          "kind": "touchpoint",
+          "slug": "host-independent-reviewer",
+          "title": "Q2 独立宿主 Reviewer",
+          "intent": "审阅独立于候选生成且内核不跑 agent。",
+          "doc": "来源：requirements.md Q2；入口：internal/orchestrator/planner_review.go 及统一回执。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+          "acs": [
+            {
+              "id": "Q2",
+              "text": "宿主启动与候选生成独立的 Reviewer；同执行者自审、缺回执及阻塞发现均拒绝。内核仅核验登记，不执行 reviewer subprocess 或 LLM。"
+            }
+          ],
+          "verification": {
+            "type": "test",
+            "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"go-json\",\"argv\":[\"go\",\"test\",\"./internal/cli\",\"-run\",\"^TestTreeOnlyQ02$\"],\"discover_tests\":true,\"required_tests\":[\"TestTreeOnlyQ02\"]}"
+          },
+          "test_cases": [
+            {
+              "id": "TC-Q2",
+              "ac_id": "Q2",
+              "kind": "e2e",
+              "ref": "internal/cli/tree_only_contract_test.go:TestTreeOnlyQ02",
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "kind": "touchpoint",
+          "slug": "verifiable-review-artifact",
+          "title": "Q12 可查独立审阅工件",
+          "intent": "不同名字不是独立审阅证明。",
+          "doc": "来源：requirements.md Q12；入口：统一审阅回执规范化。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+          "acs": [
+            {
+              "id": "Q12",
+              "text": "回执包含生成者、审阅者、不同独立执行标识、输入指纹、发现及结论和真实工件 hash；字段空白、工件缺失/篡改、零评估、只改姓名均拒绝。宿主不支持独立执行时报告阻塞。"
+            }
+          ],
+          "verification": {
+            "type": "test",
+            "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"go-json\",\"argv\":[\"go\",\"test\",\"./internal/cli\",\"-run\",\"^TestTreeOnlyQ12$\"],\"discover_tests\":true,\"required_tests\":[\"TestTreeOnlyQ12\"]}"
+          },
+          "test_cases": [
+            {
+              "id": "TC-Q12",
+              "ac_id": "Q12",
+              "kind": "e2e",
+              "ref": "internal/cli/tree_only_contract_test.go:TestTreeOnlyQ12",
+              "status": "planned"
+            }
+          ]
+        }
+      ],
+      "provenance": {
+        "by": "host-tree-only-maker",
+        "sources": [
+          "docs/plan/tree-only-intake/requirements.md"
+        ]
+      }
+    },
+    "tree-native-delivery": {
+      "children": [
+        {
+          "kind": "touchpoint",
+          "slug": "frozen-tree-required",
+          "title": "Q5 无正式冻结树不得交付",
+          "intent": "调查不要求树，正式交付要求当前已批准冻结合同。",
+          "doc": "来源：requirements.md Q5；入口：internal/orchestrator/admission.go、workflow_facts.go、internal/intenttree/stagegate.go。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+          "acs": [
+            {
+              "id": "Q5",
+              "text": "缺树、无当前确认、未冻结、change_pending、作用域错配或合同漂移时实现及交付阶段明确拒绝，不允许 legacy-ready 默认放行。候选调查不被误阻塞。"
+            }
+          ],
+          "verification": {
+            "type": "test",
+            "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"go-json\",\"argv\":[\"go\",\"test\",\"./internal/cli\",\"-run\",\"^TestTreeOnlyQ05$\"],\"discover_tests\":true,\"required_tests\":[\"TestTreeOnlyQ05\"]}"
+          },
+          "test_cases": [
+            {
+              "id": "TC-Q5",
+              "ac_id": "Q5",
+              "kind": "e2e",
+              "ref": "internal/cli/tree_only_contract_test.go:TestTreeOnlyQ05",
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "kind": "touchpoint",
+          "slug": "no-package-delivery-authority",
+          "title": "Q6 树节点直接驱动交付",
+          "intent": "没有旧包中间状态或双账本。",
+          "doc": "来源：requirements.md Q6；入口：internal/orchestrator/tree_feature.go、frozen_fact.go、release_check.go、internal/store/schema.go。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+          "acs": [
+            {
+              "id": "Q6",
+              "text": "run/admission/verify/gate/release 使用明确 project/version/node/scope 和合同指纹及证据；不得读取或生成旧格式需求包作为判断中间层。删除或篡改旧包不能改变当前交付事实。"
+            }
+          ],
+          "verification": {
+            "type": "test",
+            "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"go-json\",\"argv\":[\"go\",\"test\",\"./internal/cli\",\"-run\",\"^TestTreeOnlyQ06$\"],\"discover_tests\":true,\"required_tests\":[\"TestTreeOnlyQ06\"]}"
+          },
+          "test_cases": [
+            {
+              "id": "TC-Q6",
+              "ac_id": "Q6",
+              "kind": "e2e",
+              "ref": "internal/cli/tree_only_contract_test.go:TestTreeOnlyQ06",
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "kind": "touchpoint",
+          "slug": "fresh-contract-evidence",
+          "title": "Q13 旧方法复用但证据重跑",
+          "intent": "历史 PASS 不继承。",
+          "doc": "来源：requirements.md Q13；入口：树 leaf/capture/verify 与 evidence 登记。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+          "acs": [
+            {
+              "id": "Q13",
+              "text": "测试方法可复用但必须匹配新合同并针对当前候选重跑登记；旧报告及旧 gate 无法直接授予当前 verified。hash verified、tree verified 与 gate pass 分层。"
+            }
+          ],
+          "verification": {
+            "type": "test",
+            "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"go-json\",\"argv\":[\"go\",\"test\",\"./internal/cli\",\"-run\",\"^TestTreeOnlyQ13$\"],\"discover_tests\":true,\"required_tests\":[\"TestTreeOnlyQ13\"]}"
+          },
+          "test_cases": [
+            {
+              "id": "TC-Q13",
+              "ac_id": "Q13",
+              "kind": "e2e",
+              "ref": "internal/cli/tree_only_contract_test.go:TestTreeOnlyQ13",
+              "status": "planned"
+            }
+          ]
+        }
+      ],
+      "provenance": {
+        "by": "host-tree-only-maker",
+        "sources": [
+          "docs/plan/tree-only-intake/requirements.md"
+        ]
+      }
+    },
+    "governed-evolution": {
+      "children": [
+        {
+          "kind": "touchpoint",
+          "slug": "reviewed-change-entry",
+          "title": "Q7 后续演进统一 change",
+          "intent": "增删改及重组均候选审阅后由 change 写入。",
+          "doc": "来源：requirements.md Q7；入口：internal/intenttree/change*.go、update.go。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+          "acs": [
+            {
+              "id": "Q7",
+              "text": "已有正式树后增删改移动均需当前独立审阅、基线及影响范围；非 change 写入口不得绕过。祖先失效、历史快照及底向上 refreeze 保持一致。"
+            }
+          ],
+          "verification": {
+            "type": "test",
+            "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"go-json\",\"argv\":[\"go\",\"test\",\"./internal/cli\",\"-run\",\"^TestTreeOnlyQ07$\"],\"discover_tests\":true,\"required_tests\":[\"TestTreeOnlyQ07\"]}"
+          },
+          "test_cases": [
+            {
+              "id": "TC-Q7",
+              "ac_id": "Q7",
+              "kind": "e2e",
+              "ref": "internal/cli/tree_only_contract_test.go:TestTreeOnlyQ07",
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "kind": "touchpoint",
+          "slug": "history-read-only",
+          "title": "Q8 历史只读退出交付判定",
+          "intent": "取消旧接入而不是隐藏入口。",
+          "doc": "来源：requirements.md Q8；入口：truth、migrate、projects import-state、doctor rebuild、sync-status、legacy-close 及自动恢复调用点。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+          "acs": [
+            {
+              "id": "Q8",
+              "text": "旧模式创建、修改、状态导入及回写路径不可继续交付；旧文档与 hash 仅作审计来源，旧冻结/verified/gate/release 不授予当前状态。来源血缘不作为产品树节点。"
+            }
+          ],
+          "verification": {
+            "type": "test",
+            "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"go-json\",\"argv\":[\"go\",\"test\",\"./internal/cli\",\"-run\",\"^TestTreeOnlyQ08$\"],\"discover_tests\":true,\"required_tests\":[\"TestTreeOnlyQ08\"]}"
+          },
+          "test_cases": [
+            {
+              "id": "TC-Q8",
+              "ac_id": "Q8",
+              "kind": "e2e",
+              "ref": "internal/cli/tree_only_contract_test.go:TestTreeOnlyQ08",
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "kind": "touchpoint",
+          "slug": "approve-exact-tree-scope",
+          "title": "Q10 用户确认绑定具体树内容",
+          "intent": "初次整树、后续变更影响范围，确认与审阅独立。",
+          "doc": "来源：requirements.md Q10；入口：truth freeze 与 workflow_confirm.go。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+          "acs": [
+            {
+              "id": "Q10",
+              "text": "首次冻结需整树 HTML 和覆盖清单的当前批准；后续需变更范围、差异及影响的当前批准。内容变化后批准失效，独立 Reviewer pass 不替代用户确认。"
+            }
+          ],
+          "verification": {
+            "type": "test",
+            "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"go-json\",\"argv\":[\"go\",\"test\",\"./internal/cli\",\"-run\",\"^TestTreeOnlyQ10$\"],\"discover_tests\":true,\"required_tests\":[\"TestTreeOnlyQ10\"]}"
+          },
+          "test_cases": [
+            {
+              "id": "TC-Q10",
+              "ac_id": "Q10",
+              "kind": "e2e",
+              "ref": "internal/cli/tree_only_contract_test.go:TestTreeOnlyQ10",
+              "status": "planned"
+            }
+          ]
+        }
+      ],
+      "provenance": {
+        "by": "host-tree-only-maker",
+        "sources": [
+          "docs/plan/tree-only-intake/requirements.md"
+        ]
+      }
+    },
+    "portfolio-reconstruction": {
+      "children": [
+        {
+          "kind": "touchpoint",
+          "slug": "full-source-reconstruction",
+          "title": "Q9 Portfolio 全量来源重审",
+          "intent": "全面审阅而非只删 legacy，模块从真实需求决定。",
+          "doc": "来源：requirements.md Q9；目标：Portfolio 自身代码、调用点、测试及全部既有需求材料。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+          "acs": [
+            {
+              "id": "Q9",
+              "text": "调查 Portfolio 全部授权来源并记录覆盖；既有节点逐项保留、合并或废弃有解释。不预设 13 模块、不继承旧状态，未知项明确暴露。"
+            }
+          ],
+          "verification": {
+            "type": "test",
+            "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"custom-json\",\"argv\":[\"./scripts/check_portfolio_intake.py\",\"--requirement\",\"Q9\",\"--manifest\",\".beacon/intake/portfolio/current.json\"],\"test_files\":[\"scripts/check_portfolio_intake.py\"],\"required_tests\":[\"portfolio-q9-real-artifacts\"]}"
+          },
+          "test_cases": [
+            {
+              "id": "TC-Q9",
+              "ac_id": "Q9",
+              "kind": "e2e",
+              "ref": "scripts/check_portfolio_intake.py:portfolio-q9-real-artifacts",
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "kind": "touchpoint",
+          "slug": "separate-behavior-defect-proposal",
+          "title": "Q14 现状缺陷改进分别呈现",
+          "intent": "需求重建不偷偷扩大为全项目修复。",
+          "doc": "来源：requirements.md Q14；目标：Portfolio 候选及冲突清单。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+          "acs": [
+            {
+              "id": "Q14",
+              "text": "current_behavior、defect、proposed_improvement 分别列明来源与需求取舍；未批准改进不进入本轮范围，缺陷有问题登记及明确后续决定。"
+            }
+          ],
+          "verification": {
+            "type": "test",
+            "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"custom-json\",\"argv\":[\"./scripts/check_portfolio_intake.py\",\"--requirement\",\"Q14\",\"--manifest\",\".beacon/intake/portfolio/current.json\"],\"test_files\":[\"scripts/check_portfolio_intake.py\"],\"required_tests\":[\"portfolio-q14-real-artifacts\"]}"
+          },
+          "test_cases": [
+            {
+              "id": "TC-Q14",
+              "ac_id": "Q14",
+              "kind": "e2e",
+              "ref": "scripts/check_portfolio_intake.py:portfolio-q14-real-artifacts",
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "kind": "touchpoint",
+          "slug": "fixture-and-real-project-proof",
+          "title": "Q15 通用夹具与 Portfolio 双验证",
+          "intent": "内核新规则真实执行，真实项目产出可审阅结果。",
+          "doc": "来源：requirements.md Q15；入口：e2e/run_e2e.sh 及 Portfolio intake。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+          "acs": [
+            {
+              "id": "Q15",
+              "text": "真实 CLI 三类输入成功链和缺审阅/同执行者/过期内容/阻塞问题/无冻结树/旧状态拒绝链有真实输出；Portfolio 用新临时二进制产有来源候选、覆盖与独立审阅。具体树未批准不冻结，不自动安装发布。"
+            }
+          ],
+          "verification": {
+            "type": "test",
+            "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"custom-json\",\"argv\":[\"./scripts/check_portfolio_intake.py\",\"--requirement\",\"Q15\",\"--manifest\",\".beacon/intake/portfolio/current.json\"],\"test_files\":[\"scripts/check_portfolio_intake.py\"],\"required_tests\":[\"portfolio-q15-real-artifacts\"]}"
+          },
+          "test_cases": [
+            {
+              "id": "TC-Q15",
+              "ac_id": "Q15",
+              "kind": "e2e",
+              "ref": "scripts/check_portfolio_intake.py:portfolio-q15-real-artifacts",
+              "status": "planned"
+            }
+          ]
+        }
+      ],
+      "provenance": {
+        "by": "host-tree-only-maker",
+        "sources": [
+          "docs/plan/tree-only-intake/requirements.md"
+        ]
+      }
+    }
+  },
+  "tool_boundary": "review artifact only; no canonical/DB writes; planned test refs do not prove execution"
+}

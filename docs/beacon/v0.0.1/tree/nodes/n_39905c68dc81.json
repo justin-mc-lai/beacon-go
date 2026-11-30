@@ -1,0 +1,65 @@
+{
+  "id": "n_39905c68dc81",
+  "kind": "feature",
+  "title": "审阅前候选及覆盖",
+  "intent": "Q1/Q3/Q4/Q11：先形成来源明确的候选和覆盖清单，冲突及未知阻止受影响范围形成正式树。",
+  "doc": "## 问题\nQ1/Q3/Q4/Q11：先形成来源明确的候选和覆盖清单，冲突及未知阻止受影响范围形成正式树。\n## 目标用户\n提交需求并审阅交付的用户及宿主 agent。\n## 场景\n用户材料、代码或旧需求进入标准树，及后续树驱动变更交付。\n## 范围\nQ1, Q3, Q4, Q11；以 requirements.md 与 contract-details.md 为候选来源。\n## 非目标\n自动发布安装、认证系统、跨项目业务修复；历史 PASS 不继承。\n## 验收标准\n全部子叶 Q1, Q3, Q4, Q11 对应实际成功及拒绝验证，禁止零评估通过。\n## 首次形成状态链\nreviewed → canonical draft（当前候选等价映射）→ human_confirmed（具体 HTML/覆盖/范围批准）→ frozen（底向上冻结）；批准后内容变化回 canonical draft，旧批准失效。未列转移拒绝。",
+  "parent_id": "n_0328948f6126",
+  "path": "root/reviewed-tree-delivery/candidate-coverage",
+  "status": "frozen",
+  "domain_fsm": {
+    "states": [
+      "candidate",
+      "review_pending",
+      "reviewed",
+      "changes_requested"
+    ],
+    "transitions": [
+      {
+        "from": "candidate",
+        "to": "review_pending",
+        "event": "submit"
+      },
+      {
+        "from": "review_pending",
+        "to": "reviewed",
+        "event": "independent_pass"
+      },
+      {
+        "from": "review_pending",
+        "to": "changes_requested",
+        "event": "blocking_finding"
+      },
+      {
+        "from": "changes_requested",
+        "to": "candidate",
+        "event": "revise"
+      },
+      {
+        "from": "reviewed",
+        "to": "candidate",
+        "event": "relevant_input_changed"
+      },
+      {
+        "from": "review_pending",
+        "to": "candidate",
+        "event": "relevant_input_changed"
+      }
+    ],
+    "illegal": [
+      {
+        "from": "candidate",
+        "to": "reviewed",
+        "event": "skip_review"
+      }
+    ]
+  },
+  "child_fingerprints": [
+    "e63abf5029d187d4805d4939404a3924c3783f596208c1226ec6d352b915f37b",
+    "d7963437d75b8eddb546123f3415518a71859c4cc7a405f927fbc23a0ebd8573",
+    "ddc7236abb65907f8be48e28a03b88b1cff86658fbbceafedfcae3aa0d17185a",
+    "e4e0bc58227d6bd1276a2c443e288207f7b21cb3d410f04c6666645741e2bda3"
+  ],
+  "fingerprint": "c10d764dc3b44f87b479263e2b574bcaae54287434656247d18493f0b2197f68",
+  "fingerprint_alg": "tree-json-v1"
+}

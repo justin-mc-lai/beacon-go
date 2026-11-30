@@ -1,0 +1,347 @@
+{
+  "candidate_sha256": "b44e15b00b5a613f602017ae01bf12c1cbf1741d94b9ee17647287e8428d0ded",
+  "reviewer_task_id": "ses_dd5dbb71dffemHn6g7yJuJ6bJN",
+  "baseline_index_sha256": "4ac418a0636909a3deb10e7db37bd084bf1609fb48e52f7bdd6be875a19c9573",
+  "current_index_sha256": "fba44219a0db9d893435961b4929d104de259228d2202f6e9dfc0f2968b2282e",
+  "binary_sha256": "c1c00f58cb6653fd9ff5603c2a6e30896354047f960bec290033b1efcb96fb06",
+  "added_nodes": [
+    "n_0328948f6126",
+    "n_39905c68dc81",
+    "n_98b8e4636f44",
+    "n_6f39d446cc46",
+    "n_b91ad80b2c0f",
+    "n_2b67ee02d3e4",
+    "n_76a098b670a8",
+    "n_aa3970366aa4",
+    "n_728a47503983",
+    "n_80e13c42215c",
+    "n_8758697f9a34",
+    "n_e35350f13b1a",
+    "n_59cde1302a50",
+    "n_bf07d93358e3",
+    "n_735a61182926",
+    "n_1e5befaced53",
+    "n_e506894cbc62",
+    "n_63348f03e6df",
+    "n_7ea972bdf978",
+    "n_78979fb9e9a6",
+    "n_d1399763393c"
+  ],
+  "comparisons": [
+    {
+      "candidate_key": "reviewed-tree-delivery",
+      "node_id": "n_0328948f6126",
+      "node_sha256": "25ccc52f5a47fdd2f1af1eae6476a87069fc36d49b7e705c47c9a53139a28ab8",
+      "fields_equal": true
+    },
+    {
+      "candidate_key": "reviewed-tree-delivery/candidate-coverage",
+      "node_id": "n_39905c68dc81",
+      "node_sha256": "91c9744edb0df148acb5b9ff9c23e3df29b5d8b512995b8543b9fc1ed987fbb4",
+      "fields_equal": true
+    },
+    {
+      "candidate_key": "reviewed-tree-delivery/independent-host-review",
+      "node_id": "n_8758697f9a34",
+      "node_sha256": "adcc3e7c422c334ff0ecea3ea96266730daf9a979bdb602130d5f65817b17454",
+      "fields_equal": true
+    },
+    {
+      "candidate_key": "reviewed-tree-delivery/tree-native-delivery",
+      "node_id": "n_63348f03e6df",
+      "node_sha256": "c4188a27234e2bd9a9adae3d20749687b32419c8b51ed8156ca300de38753626",
+      "fields_equal": true
+    },
+    {
+      "candidate_key": "reviewed-tree-delivery/governed-evolution",
+      "node_id": "n_76a098b670a8",
+      "node_sha256": "dcfad75b26d3d6db2bb47ab30bd431bbeb1eb163f0b66f16bfb9c05a033a58a7",
+      "fields_equal": true
+    },
+    {
+      "candidate_key": "reviewed-tree-delivery/portfolio-reconstruction",
+      "node_id": "n_bf07d93358e3",
+      "node_sha256": "6a167da4f0e2f62de49e80157ad58d0109fa7644638b6af4d9e24b442b1ac653",
+      "fields_equal": true
+    },
+    {
+      "candidate_key": "reviewed-tree-delivery/candidate-coverage/review-before-canonical",
+      "node_id": "n_b91ad80b2c0f",
+      "node_sha256": "2c2c41f28724f36b33a8f86b177b638336f1c62f2d840945dc30b7e11db751be",
+      "fields_equal": true
+    },
+    {
+      "candidate_key": "reviewed-tree-delivery/candidate-coverage/review-current-inputs",
+      "node_id": "n_2b67ee02d3e4",
+      "node_sha256": "e025be6621cdd188ee9e16fa466f79c27aca42d5bfaf67b32a7fcde3319dde6c",
+      "fields_equal": true
+    },
+    {
+      "candidate_key": "reviewed-tree-delivery/candidate-coverage/explicit-conflict-decision",
+      "node_id": "n_6f39d446cc46",
+      "node_sha256": "a2924a39d2482b933945833babcea5fc2c200769e9971a9680f2945a0609e307",
+      "fields_equal": true
+    },
+    {
+      "candidate_key": "reviewed-tree-delivery/candidate-coverage/complete-source-disposition",
+      "node_id": "n_98b8e4636f44",
+      "node_sha256": "2a0a5af0c44f779e87b3462c4d1311646f9566063b47be9b7fb82d73c5246a7e",
+      "fields_equal": true
+    },
+    {
+      "candidate_key": "reviewed-tree-delivery/independent-host-review/host-independent-reviewer",
+      "node_id": "n_e35350f13b1a",
+      "node_sha256": "0053aec02b7108ea32ac9ff69f780a926852c6403a8b99d513d0bcfa043c2b7c",
+      "fields_equal": true
+    },
+    {
+      "candidate_key": "reviewed-tree-delivery/independent-host-review/verifiable-review-artifact",
+      "node_id": "n_59cde1302a50",
+      "node_sha256": "aae60ea28db69baf60e7225d0bc9e7e4359063628c35d2a751b9a79a204ec55d",
+      "fields_equal": true
+    },
+    {
+      "candidate_key": "reviewed-tree-delivery/tree-native-delivery/frozen-tree-required",
+      "node_id": "n_78979fb9e9a6",
+      "node_sha256": "a6bf555af03fc25d560839b977738097fb8a06120353c925a8e2490025752166",
+      "fields_equal": true
+    },
+    {
+      "candidate_key": "reviewed-tree-delivery/tree-native-delivery/no-package-delivery-authority",
+      "node_id": "n_d1399763393c",
+      "node_sha256": "059e45085e200dd0a51a3ef04a789467c80bf7fe59921a5157d3e2c8a5ba9634",
+      "fields_equal": true
+    },
+    {
+      "candidate_key": "reviewed-tree-delivery/tree-native-delivery/fresh-contract-evidence",
+      "node_id": "n_7ea972bdf978",
+      "node_sha256": "82c7ebc694c58f96b82ea057094eea4e9fcae252c76f1e43997ac5aae61dce39",
+      "fields_equal": true
+    },
+    {
+      "candidate_key": "reviewed-tree-delivery/governed-evolution/reviewed-change-entry",
+      "node_id": "n_80e13c42215c",
+      "node_sha256": "457906dc9b891d23e46ea5a77c352c7987834cc02772750b33686de3bc44e957",
+      "fields_equal": true
+    },
+    {
+      "candidate_key": "reviewed-tree-delivery/governed-evolution/history-read-only",
+      "node_id": "n_728a47503983",
+      "node_sha256": "0263004e2627b2d791f634a44054c69ce9901ae4d45ac6fb1ae6d169fb7d1b3e",
+      "fields_equal": true
+    },
+    {
+      "candidate_key": "reviewed-tree-delivery/governed-evolution/approve-exact-tree-scope",
+      "node_id": "n_aa3970366aa4",
+      "node_sha256": "40de34036fa4addbedccb44505caeea7811c38b8da853bc0a888f3370c39579b",
+      "fields_equal": true
+    },
+    {
+      "candidate_key": "reviewed-tree-delivery/portfolio-reconstruction/full-source-reconstruction",
+      "node_id": "n_1e5befaced53",
+      "node_sha256": "33e3beecbf850a41e178190e61bb199bb4f599c3da515864feb0e13bf67e7577",
+      "fields_equal": true
+    },
+    {
+      "candidate_key": "reviewed-tree-delivery/portfolio-reconstruction/separate-behavior-defect-proposal",
+      "node_id": "n_e506894cbc62",
+      "node_sha256": "d4905ca4b2a1543f2bf915ed905cb43676e2e61eedd5d1c4617c5388a7786e86",
+      "fields_equal": true
+    },
+    {
+      "candidate_key": "reviewed-tree-delivery/portfolio-reconstruction/fixture-and-real-project-proof",
+      "node_id": "n_735a61182926",
+      "node_sha256": "dab9344d9a8c62acf0b388af1b757ba67731a2c119fa380a49ad6dc1d9f8506f",
+      "fields_equal": true
+    }
+  ],
+  "commands": [
+    {
+      "label": "module",
+      "argv": [
+        "/Users/hainagou-laikunqi/.local/opt/beacon-go/beacon",
+        "change",
+        "grow",
+        "--project",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+        "--version",
+        "v0.0.1",
+        "--node",
+        "nroot_6b8991789867",
+        "--proposal",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go/docs/plan/tree-only-intake/prepared/apply-module.json",
+        "--base-fingerprint",
+        "4354a5c4a01ea2541c70aa4f119cb2c3d925d3a9ba8387138c92734a562e4f7d",
+        "--by",
+        "host-tree-only-maker",
+        "--summary",
+        "Q1-Q15 reviewed tree-only contract; candidate b44e15b00b5a613f602017ae01bf12c1cbf1741d94b9ee17647287e8428d0ded",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"action\": \"grow\",\n  \"id\": \"chg_1f1e74fe646f\",\n  \"node_id\": \"nroot_6b8991789867\",\n  \"summary\": \"Q1-Q15 reviewed tree-only contract; candidate b44e15b00b5a613f602017ae01bf12c1cbf1741d94b9ee17647287e8428d0ded\",\n  \"by\": \"host-tree-only-maker\",\n  \"base_fingerprint\": \"4354a5c4a01ea2541c70aa4f119cb2c3d925d3a9ba8387138c92734a562e4f7d\",\n  \"before_snapshot_id\": \"v0.0.1-20261130T020012.479590000Z\",\n  \"affected\": [\n    \"nroot_6b8991789867\",\n    \"n_0328948f6126\"\n  ],\n  \"created_at\": \"2026-11-30T02:00:12.472554Z\",\n  \"added\": [\n    \"n_0328948f6126\"\n  ],\n  \"modified\": [\n    \"nroot_6b8991789867\"\n  ],\n  \"deprecated\": [],\n  \"dependency_scope\": [\n    \"nroot_6b8991789867\"\n  ],\n  \"source_hash\": \"08c9998e4e1f25546135764058f71694dda4321aafd08c45f71869915672f855\",\n  \"source_commit\": \"bf8caa7fc614b0caa15648b4b7f13c355e66e190\",\n  \"binary_sha256\": \"c1c00f58cb6653fd9ff5603c2a6e30896354047f960bec290033b1efcb96fb06\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "label": "features",
+      "argv": [
+        "/Users/hainagou-laikunqi/.local/opt/beacon-go/beacon",
+        "change",
+        "grow",
+        "--project",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+        "--version",
+        "v0.0.1",
+        "--node",
+        "n_0328948f6126",
+        "--proposal",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go/docs/plan/tree-only-intake/prepared/apply-features.json",
+        "--base-fingerprint",
+        "325de384f36d8e343b9add031eaf40077a91e697f6fe6fbd36154bce42ee5712",
+        "--by",
+        "host-tree-only-maker",
+        "--summary",
+        "Q1-Q15 reviewed tree-only contract; candidate b44e15b00b5a613f602017ae01bf12c1cbf1741d94b9ee17647287e8428d0ded",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"action\": \"grow\",\n  \"id\": \"chg_d28ec0b2015d\",\n  \"node_id\": \"n_0328948f6126\",\n  \"summary\": \"Q1-Q15 reviewed tree-only contract; candidate b44e15b00b5a613f602017ae01bf12c1cbf1741d94b9ee17647287e8428d0ded\",\n  \"by\": \"host-tree-only-maker\",\n  \"base_fingerprint\": \"325de384f36d8e343b9add031eaf40077a91e697f6fe6fbd36154bce42ee5712\",\n  \"affected\": [\n    \"n_0328948f6126\",\n    \"nroot_6b8991789867\",\n    \"n_39905c68dc81\",\n    \"n_8758697f9a34\",\n    \"n_63348f03e6df\",\n    \"n_76a098b670a8\",\n    \"n_bf07d93358e3\"\n  ],\n  \"created_at\": \"2026-11-30T02:00:12.521902Z\",\n  \"added\": [\n    \"n_39905c68dc81\",\n    \"n_8758697f9a34\",\n    \"n_63348f03e6df\",\n    \"n_76a098b670a8\",\n    \"n_bf07d93358e3\"\n  ],\n  \"modified\": [\n    \"n_0328948f6126\",\n    \"nroot_6b8991789867\"\n  ],\n  \"deprecated\": [],\n  \"dependency_scope\": [\n    \"n_0328948f6126\",\n    \"nroot_6b8991789867\"\n  ],\n  \"source_hash\": \"ff94a0b78ee7ed38c71de54b6d0d3db3bf380eb15bc115d39be2c8c7fbf2d63b\",\n  \"source_commit\": \"bf8caa7fc614b0caa15648b4b7f13c355e66e190\",\n  \"binary_sha256\": \"c1c00f58cb6653fd9ff5603c2a6e30896354047f960bec290033b1efcb96fb06\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "label": "candidate-coverage",
+      "argv": [
+        "/Users/hainagou-laikunqi/.local/opt/beacon-go/beacon",
+        "change",
+        "grow",
+        "--project",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+        "--version",
+        "v0.0.1",
+        "--node",
+        "n_39905c68dc81",
+        "--proposal",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go/docs/plan/tree-only-intake/prepared/apply-candidate-coverage.json",
+        "--base-fingerprint",
+        "9edf479c8b07388493f139f0b0baa5b13bc14826775bc40bb6da7507cd5ef2ea",
+        "--by",
+        "host-tree-only-maker",
+        "--summary",
+        "Q1-Q15 reviewed tree-only contract; candidate b44e15b00b5a613f602017ae01bf12c1cbf1741d94b9ee17647287e8428d0ded",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"action\": \"grow\",\n  \"id\": \"chg_6280624a350e\",\n  \"node_id\": \"n_39905c68dc81\",\n  \"summary\": \"Q1-Q15 reviewed tree-only contract; candidate b44e15b00b5a613f602017ae01bf12c1cbf1741d94b9ee17647287e8428d0ded\",\n  \"by\": \"host-tree-only-maker\",\n  \"base_fingerprint\": \"9edf479c8b07388493f139f0b0baa5b13bc14826775bc40bb6da7507cd5ef2ea\",\n  \"affected\": [\n    \"n_39905c68dc81\",\n    \"n_0328948f6126\",\n    \"nroot_6b8991789867\",\n    \"n_b91ad80b2c0f\",\n    \"n_2b67ee02d3e4\",\n    \"n_6f39d446cc46\",\n    \"n_98b8e4636f44\"\n  ],\n  \"created_at\": \"2026-11-30T02:00:12.548758Z\",\n  \"added\": [\n    \"n_b91ad80b2c0f\",\n    \"n_2b67ee02d3e4\",\n    \"n_6f39d446cc46\",\n    \"n_98b8e4636f44\"\n  ],\n  \"modified\": [\n    \"n_39905c68dc81\",\n    \"n_0328948f6126\",\n    \"nroot_6b8991789867\"\n  ],\n  \"deprecated\": [],\n  \"dependency_scope\": [\n    \"n_39905c68dc81\",\n    \"n_0328948f6126\",\n    \"nroot_6b8991789867\"\n  ],\n  \"source_hash\": \"585144a271beb26bdea3615c9c11c583647f95be7c124f83c3a8ea5ea449c6c2\",\n  \"source_commit\": \"bf8caa7fc614b0caa15648b4b7f13c355e66e190\",\n  \"binary_sha256\": \"c1c00f58cb6653fd9ff5603c2a6e30896354047f960bec290033b1efcb96fb06\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "label": "independent-host-review",
+      "argv": [
+        "/Users/hainagou-laikunqi/.local/opt/beacon-go/beacon",
+        "change",
+        "grow",
+        "--project",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+        "--version",
+        "v0.0.1",
+        "--node",
+        "n_8758697f9a34",
+        "--proposal",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go/docs/plan/tree-only-intake/prepared/apply-independent-host-review.json",
+        "--base-fingerprint",
+        "8818f1cc8d7b8d9eed83c1ea65c5aabbf9c1a4b56fa9a719bf733f38a6cae962",
+        "--by",
+        "host-tree-only-maker",
+        "--summary",
+        "Q1-Q15 reviewed tree-only contract; candidate b44e15b00b5a613f602017ae01bf12c1cbf1741d94b9ee17647287e8428d0ded",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"action\": \"grow\",\n  \"id\": \"chg_6e34e66c177e\",\n  \"node_id\": \"n_8758697f9a34\",\n  \"summary\": \"Q1-Q15 reviewed tree-only contract; candidate b44e15b00b5a613f602017ae01bf12c1cbf1741d94b9ee17647287e8428d0ded\",\n  \"by\": \"host-tree-only-maker\",\n  \"base_fingerprint\": \"8818f1cc8d7b8d9eed83c1ea65c5aabbf9c1a4b56fa9a719bf733f38a6cae962\",\n  \"affected\": [\n    \"n_8758697f9a34\",\n    \"n_0328948f6126\",\n    \"nroot_6b8991789867\",\n    \"n_e35350f13b1a\",\n    \"n_59cde1302a50\"\n  ],\n  \"created_at\": \"2026-11-30T02:00:12.587414Z\",\n  \"added\": [\n    \"n_e35350f13b1a\",\n    \"n_59cde1302a50\"\n  ],\n  \"modified\": [\n    \"n_8758697f9a34\",\n    \"n_0328948f6126\",\n    \"nroot_6b8991789867\"\n  ],\n  \"deprecated\": [],\n  \"dependency_scope\": [\n    \"n_8758697f9a34\",\n    \"n_0328948f6126\",\n    \"nroot_6b8991789867\"\n  ],\n  \"source_hash\": \"fdc3321d95169eec5e253bb70e711c09fdb193c670664603a48d2133120da016\",\n  \"source_commit\": \"bf8caa7fc614b0caa15648b4b7f13c355e66e190\",\n  \"binary_sha256\": \"c1c00f58cb6653fd9ff5603c2a6e30896354047f960bec290033b1efcb96fb06\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "label": "tree-native-delivery",
+      "argv": [
+        "/Users/hainagou-laikunqi/.local/opt/beacon-go/beacon",
+        "change",
+        "grow",
+        "--project",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+        "--version",
+        "v0.0.1",
+        "--node",
+        "n_63348f03e6df",
+        "--proposal",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go/docs/plan/tree-only-intake/prepared/apply-tree-native-delivery.json",
+        "--base-fingerprint",
+        "da3abb8b54fc81ddec19d1e905eb723680f8a6272b5bf3da22afc24a7b822bc3",
+        "--by",
+        "host-tree-only-maker",
+        "--summary",
+        "Q1-Q15 reviewed tree-only contract; candidate b44e15b00b5a613f602017ae01bf12c1cbf1741d94b9ee17647287e8428d0ded",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"action\": \"grow\",\n  \"id\": \"chg_da898cb71e20\",\n  \"node_id\": \"n_63348f03e6df\",\n  \"summary\": \"Q1-Q15 reviewed tree-only contract; candidate b44e15b00b5a613f602017ae01bf12c1cbf1741d94b9ee17647287e8428d0ded\",\n  \"by\": \"host-tree-only-maker\",\n  \"base_fingerprint\": \"da3abb8b54fc81ddec19d1e905eb723680f8a6272b5bf3da22afc24a7b822bc3\",\n  \"affected\": [\n    \"n_63348f03e6df\",\n    \"n_0328948f6126\",\n    \"nroot_6b8991789867\",\n    \"n_78979fb9e9a6\",\n    \"n_d1399763393c\",\n    \"n_7ea972bdf978\"\n  ],\n  \"created_at\": \"2026-11-30T02:00:12.61638Z\",\n  \"added\": [\n    \"n_78979fb9e9a6\",\n    \"n_d1399763393c\",\n    \"n_7ea972bdf978\"\n  ],\n  \"modified\": [\n    \"n_63348f03e6df\",\n    \"n_0328948f6126\",\n    \"nroot_6b8991789867\"\n  ],\n  \"deprecated\": [],\n  \"dependency_scope\": [\n    \"n_63348f03e6df\",\n    \"n_0328948f6126\",\n    \"nroot_6b8991789867\"\n  ],\n  \"source_hash\": \"b74590d4872c13a37abd05c295a40a053ddb4b811cf9469c7607ee96d34acd10\",\n  \"source_commit\": \"bf8caa7fc614b0caa15648b4b7f13c355e66e190\",\n  \"binary_sha256\": \"c1c00f58cb6653fd9ff5603c2a6e30896354047f960bec290033b1efcb96fb06\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "label": "governed-evolution",
+      "argv": [
+        "/Users/hainagou-laikunqi/.local/opt/beacon-go/beacon",
+        "change",
+        "grow",
+        "--project",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+        "--version",
+        "v0.0.1",
+        "--node",
+        "n_76a098b670a8",
+        "--proposal",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go/docs/plan/tree-only-intake/prepared/apply-governed-evolution.json",
+        "--base-fingerprint",
+        "003f87314dfff03839187dbabe9cce46cac9b7c948f3cdb18c55dfad3425d94d",
+        "--by",
+        "host-tree-only-maker",
+        "--summary",
+        "Q1-Q15 reviewed tree-only contract; candidate b44e15b00b5a613f602017ae01bf12c1cbf1741d94b9ee17647287e8428d0ded",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"action\": \"grow\",\n  \"id\": \"chg_f01743d1d0f1\",\n  \"node_id\": \"n_76a098b670a8\",\n  \"summary\": \"Q1-Q15 reviewed tree-only contract; candidate b44e15b00b5a613f602017ae01bf12c1cbf1741d94b9ee17647287e8428d0ded\",\n  \"by\": \"host-tree-only-maker\",\n  \"base_fingerprint\": \"003f87314dfff03839187dbabe9cce46cac9b7c948f3cdb18c55dfad3425d94d\",\n  \"affected\": [\n    \"n_76a098b670a8\",\n    \"n_0328948f6126\",\n    \"nroot_6b8991789867\",\n    \"n_80e13c42215c\",\n    \"n_728a47503983\",\n    \"n_aa3970366aa4\"\n  ],\n  \"created_at\": \"2026-11-30T02:00:12.643928Z\",\n  \"added\": [\n    \"n_80e13c42215c\",\n    \"n_728a47503983\",\n    \"n_aa3970366aa4\"\n  ],\n  \"modified\": [\n    \"n_76a098b670a8\",\n    \"n_0328948f6126\",\n    \"nroot_6b8991789867\"\n  ],\n  \"deprecated\": [],\n  \"dependency_scope\": [\n    \"n_76a098b670a8\",\n    \"n_0328948f6126\",\n    \"nroot_6b8991789867\"\n  ],\n  \"source_hash\": \"143ef24dd9700d307d8f8eb0ac2c556915892e9033cf39336cfc4777f519270b\",\n  \"source_commit\": \"bf8caa7fc614b0caa15648b4b7f13c355e66e190\",\n  \"binary_sha256\": \"c1c00f58cb6653fd9ff5603c2a6e30896354047f960bec290033b1efcb96fb06\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "label": "portfolio-reconstruction",
+      "argv": [
+        "/Users/hainagou-laikunqi/.local/opt/beacon-go/beacon",
+        "change",
+        "grow",
+        "--project",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go",
+        "--version",
+        "v0.0.1",
+        "--node",
+        "n_bf07d93358e3",
+        "--proposal",
+        "/Users/hainagou-laikunqi/Developer/personal/beacon-go/docs/plan/tree-only-intake/prepared/apply-portfolio-reconstruction.json",
+        "--base-fingerprint",
+        "68bf8ff3139ea0e8da8161490445a769032610e326d0d1a4f002c60df6651747",
+        "--by",
+        "host-tree-only-maker",
+        "--summary",
+        "Q1-Q15 reviewed tree-only contract; candidate b44e15b00b5a613f602017ae01bf12c1cbf1741d94b9ee17647287e8428d0ded",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"action\": \"grow\",\n  \"id\": \"chg_27e885579d6e\",\n  \"node_id\": \"n_bf07d93358e3\",\n  \"summary\": \"Q1-Q15 reviewed tree-only contract; candidate b44e15b00b5a613f602017ae01bf12c1cbf1741d94b9ee17647287e8428d0ded\",\n  \"by\": \"host-tree-only-maker\",\n  \"base_fingerprint\": \"68bf8ff3139ea0e8da8161490445a769032610e326d0d1a4f002c60df6651747\",\n  \"affected\": [\n    \"n_bf07d93358e3\",\n    \"n_0328948f6126\",\n    \"nroot_6b8991789867\",\n    \"n_1e5befaced53\",\n    \"n_e506894cbc62\",\n    \"n_735a61182926\"\n  ],\n  \"created_at\": \"2026-11-30T02:00:12.671241Z\",\n  \"added\": [\n    \"n_1e5befaced53\",\n    \"n_e506894cbc62\",\n    \"n_735a61182926\"\n  ],\n  \"modified\": [\n    \"n_bf07d93358e3\",\n    \"n_0328948f6126\",\n    \"nroot_6b8991789867\"\n  ],\n  \"deprecated\": [],\n  \"dependency_scope\": [\n    \"n_bf07d93358e3\",\n    \"n_0328948f6126\",\n    \"nroot_6b8991789867\"\n  ],\n  \"source_hash\": \"b2bc0feac84458520b72b9c2dc628c03d5ad58c35ffb3c2b4b4d2fbab775798f\",\n  \"source_commit\": \"bf8caa7fc614b0caa15648b4b7f13c355e66e190\",\n  \"binary_sha256\": \"c1c00f58cb6653fd9ff5603c2a6e30896354047f960bec290033b1efcb96fb06\"\n}\n",
+      "stderr": ""
+    }
+  ],
+  "html_stdout": "wrote /Users/hainagou-laikunqi/Developer/personal/beacon-go/.beacon/artifacts/tree/v0.0.1/index.html (966207 bytes, sha256=be3be15ff4d131f66e01e96f949c4df8c930b6510f7473ce64aeeaf93c6ea5d2, source=04ffdebc69ce6317e273a8df5e686f011dffd439965e7022b265104fc80e9ee6)\n派生产物，勿提交；权威源见 docs/beacon/v0.0.1/\n",
+  "html_stderr": "",
+  "freeze_executed": false,
+  "implementation_admission": "not_attempted",
+  "user_html_approval": "pending"
+}

@@ -1,0 +1,75 @@
+{
+  "id": "n_76a098b670a8",
+  "kind": "feature",
+  "title": "受控演进与历史隔离",
+  "intent": "Q7/Q8/Q10：正式树通过审阅后的 change 演进，用户确认绑定当前内容；历史只读不参与当前判定。",
+  "doc": "## 问题\nQ7/Q8/Q10：正式树通过审阅后的 change 演进，用户确认绑定当前内容；历史只读不参与当前判定。\n## 目标用户\n提交需求并审阅交付的用户及宿主 agent。\n## 场景\n用户材料、代码或旧需求进入标准树，及后续树驱动变更交付。\n## 范围\nQ7, Q8, Q10；以 requirements.md 与 contract-details.md 为候选来源。\n## 非目标\n自动发布安装、认证系统、跨项目业务修复；历史 PASS 不继承。\n## 验收标准\n全部子叶 Q7, Q8, Q10 对应实际成功及拒绝验证，禁止零评估通过。\n## 状态与失效\nrefrozen 是新合同 frozen 的本轮变更完成态，不另建节点状态。reviewed_delta 的来源、候选、覆盖、决定或基线变更回 candidate_delta；human_confirmed 后漂移回 change_pending。冻结后新变更从 candidate_delta 开始。未列转移拒绝。",
+  "parent_id": "n_0328948f6126",
+  "path": "root/reviewed-tree-delivery/governed-evolution",
+  "status": "frozen",
+  "domain_fsm": {
+    "states": [
+      "candidate_delta",
+      "reviewed_delta",
+      "change_pending",
+      "human_confirmed",
+      "refrozen"
+    ],
+    "transitions": [
+      {
+        "from": "candidate_delta",
+        "to": "reviewed_delta",
+        "event": "independent_pass"
+      },
+      {
+        "from": "reviewed_delta",
+        "to": "change_pending",
+        "event": "apply_change"
+      },
+      {
+        "from": "change_pending",
+        "to": "human_confirmed",
+        "event": "approve_current_content"
+      },
+      {
+        "from": "human_confirmed",
+        "to": "refrozen",
+        "event": "freeze_bottom_up"
+      },
+      {
+        "from": "human_confirmed",
+        "to": "change_pending",
+        "event": "content_changed"
+      },
+      {
+        "from": "reviewed_delta",
+        "to": "candidate_delta",
+        "event": "relevant_input_or_base_changed"
+      },
+      {
+        "from": "refrozen",
+        "to": "candidate_delta",
+        "event": "new_change"
+      }
+    ],
+    "illegal": [
+      {
+        "from": "candidate_delta",
+        "to": "change_pending",
+        "event": "skip_review"
+      },
+      {
+        "from": "change_pending",
+        "to": "refrozen",
+        "event": "skip_confirmation"
+      }
+    ]
+  },
+  "child_fingerprints": [
+    "be3b76b712023aa774ba58da23c91a788cb49470cb4902e530221dde0d4eea7c",
+    "44aab0291c4196ebe141ad44765b895d4d2463a2768ba5ca6a86ef70bae93d6b",
+    "ba644c73b712cb40f2f6df8956ef2dfd4f482ddd1bde032b2550e789843dc1f6"
+  ],
+  "fingerprint": "072c2c641c8c51e76d9ff469573175322cda11cabaaab7b94327c904f30332b5",
+  "fingerprint_alg": "tree-json-v1"
+}

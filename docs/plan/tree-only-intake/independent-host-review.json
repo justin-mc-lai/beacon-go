@@ -1,0 +1,6 @@
+{
+  "children":[
+    {"kind":"touchpoint","slug":"host-independent-reviewer","title":"Q2 独立宿主 Reviewer","intent":"审阅独立于候选生成且内核不跑 agent。","doc":"来源：requirements.md Q2；入口：internal/orchestrator/planner_review.go 及统一回执。","acs":[{"id":"Q2","text":"宿主启动与候选生成独立的 Reviewer；同执行者自审、缺回执及阻塞发现均拒绝。内核仅核验登记，不执行 reviewer subprocess 或 LLM。"}],"verification":{"type":"test","spec":"go test ./internal/cli ./internal/intenttree ./internal/orchestrator -count=1；自审拒绝、独立回执成功及内核依赖/执行路径检查。"}},
+    {"kind":"touchpoint","slug":"verifiable-review-artifact","title":"Q12 可查独立审阅工件","intent":"不同名字不是独立审阅证明。","doc":"来源：requirements.md Q12；入口：统一审阅回执规范化。","acs":[{"id":"Q12","text":"回执包含生成者、审阅者、不同独立执行标识、输入指纹、发现及结论和真实工件 hash；字段空白、工件缺失/篡改、零评估、只改姓名均拒绝。宿主不支持独立执行时报告阻塞。"}],"verification":{"type":"test","spec":"go test ./internal/cli ./internal/intenttree -count=1；有效外部工件成功及空白、相同 session、坏 hash、零评估拒绝。"}}
+  ],"provenance":{"by":"host-tree-only-maker","sources":["docs/plan/tree-only-intake/requirements.md"]}
+}

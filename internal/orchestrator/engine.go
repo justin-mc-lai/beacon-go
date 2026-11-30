@@ -123,6 +123,8 @@ func (e *Engine) RegisterExecutorForAllStages(ex StageExecutor) {
 // RunView is the stable JSON surface of one goal run (AC-065 style:
 // snake_case, one document).
 type RunView struct {
+	TreeNodeID            string           `json:"tree_node_id,omitempty"`
+	TreeScopeHash         string           `json:"tree_scope_hash,omitempty"`
 	Workflow              *WorkflowView    `json:"workflow,omitempty"`
 	RunID                 string           `json:"run_id"`
 	FeatureID             string           `json:"feature_id"`
@@ -193,6 +195,12 @@ func (e *Engine) loadRun(runID string) (store.Run, *runMeta, string, error) {
 			return store.Run{}, nil, "", core.NewError(ReasonRunNotFound, "goal.loadRun", "no such goal run: "+runID)
 		}
 		return store.Run{}, nil, "", err
+	}
+	if run.Origin == "history" {
+		return store.Run{}, nil, "", core.NewError("history_read_only", "goal.loadRun", "historical runs cannot resume or authorize current delivery")
+	}
+	if run.Origin == "tree" {
+		return store.Run{}, nil, "", core.NewError("tree_run_stage_not_supported", "goal.loadRun", "tree-native stage mutation must use its own admitted transition; package fallback is forbidden")
 	}
 	m := &runMeta{}
 	if len(run.Metadata) > 0 {
@@ -329,6 +337,19 @@ func viewOf(run store.Run, m *runMeta, slug string) RunView {
 
 // Status returns the current view of a run (read-only).
 func (e *Engine) Status(runID string) (RunView, error) {
+	stored, err := e.store.Runs().GetByID(runID)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return RunView{}, core.NewError(ReasonRunNotFound, "goal.Status", "no such goal run: "+runID)
+		}
+		return RunView{}, err
+	}
+	if stored.Origin == "tree" {
+		return e.treeRunView(stored)
+	}
+	if stored.Origin == "history" {
+		return RunView{RunID: stored.ID, Status: "history_only", RunStatus: stored.Status.String(), Blocked: true, ReasonCode: "history_read_only", StartedAt: stored.StartedAt}, nil
+	}
 	run, m, slug, err := e.loadRun(runID)
 	if err != nil {
 		return RunView{}, err

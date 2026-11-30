@@ -16,7 +16,7 @@ import (
 // started_at, then insertion order). The discovery queue (G-09) is the
 // runs rows with run_kind="discovery_queue".
 func (d *RunDao) ListByKind(kind string) ([]Run, error) {
-	rows, err := d.q.Query(`SELECT `+runCols+` FROM runs WHERE run_kind = ? ORDER BY started_at, rowid`, kind)
+	rows, err := d.q.Query(`SELECT `+d.columns()+` FROM runs WHERE run_kind = ? ORDER BY started_at, rowid`, kind)
 	if err != nil {
 		return nil, err
 	}

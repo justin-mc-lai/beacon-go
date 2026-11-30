@@ -1,0 +1,11 @@
+{
+  "schema": "host-user-tree-approval.v1",
+  "provenance": "用户在收到具体树 HTML、source_hash、候选及范围链接后的直接回复：确认。",
+  "user_response": "确认。",
+  "source_hash": "04ffdebc69ce6317e273a8df5e686f011dffd439965e7022b265104fc80e9ee6",
+  "html_sha256": "be3be15ff4d131f66e01e96f949c4df8c930b6510f7473ce64aeeaf93c6ea5d2",
+  "index_sha256": "fba44219a0db9d893435961b4929d104de259228d2202f6e9dfc0f2968b2282e",
+  "candidate_sha256": "b44e15b00b5a613f602017ae01bf12c1cbf1741d94b9ee17647287e8428d0ded",
+  "scope": "本轮21节点/Q1–Q15、47来源映射及root级联影响",
+  "authorization": "批准当前内容冻结并检查实现准入；不授权提交、推送、安装、发布或用户账本迁移"
+}

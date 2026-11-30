@@ -2,7 +2,6 @@
 package store
 
 import (
-	"database/sql"
 	"fmt"
 	"sort"
 	"strings"
@@ -12,7 +11,7 @@ import (
 
 // SchemaVersion is the current PRAGMA user_version (migration skeleton,
 // AC-080). Bumping it requires a migration step in Open.
-const SchemaVersion = 2
+const SchemaVersion = 3
 
 // SchemaContract is the frozen column contract per table, in DDL order.
 var SchemaContract = map[string][]string{
@@ -20,7 +19,7 @@ var SchemaContract = map[string][]string{
 	"project_versions":  {"id", "project_id", "version", "docs_root", "is_current"},
 	"feature_packages":  {"id", "project_version_id", "slug", "truth_path", "tests_path", "status"},
 	"feature_lifecycle": {"feature_id", "stage", "status", "reason_codes_json", "updated_at"},
-	"runs":              {"id", "feature_id", "run_kind", "status", "iteration", "started_at", "ended_at", "metadata_json"},
+	"runs":              {"id", "feature_id", "run_kind", "status", "iteration", "started_at", "ended_at", "metadata_json", "record_origin", "project_version_id", "node_id", "contract_fingerprint", "scope_hash"},
 	"lifecycle_events":  {"id", "feature_id", "run_id", "event_type", "payload_json", "created_at"},
 	"gate_results":      {"id", "feature_id", "gate_type", "verdict", "reason_codes_json", "evaluated_at"},
 	"artifact_refs":     {"id", "run_id", "kind", "abs_path", "content_hash", "size_bytes", "created_at", "scope_kind", "scope_id"},
@@ -85,17 +84,30 @@ func schemaDDL() []string {
 		)`,
 		fmt.Sprintf(`CREATE TABLE IF NOT EXISTS runs (
 			id TEXT PRIMARY KEY,
-			feature_id TEXT NOT NULL REFERENCES feature_packages(id),
+			feature_id TEXT REFERENCES feature_packages(id),
 			run_kind TEXT NOT NULL,
 			status TEXT NOT NULL CHECK (status IN (%s)),
 			iteration INTEGER NOT NULL DEFAULT 0,
 			started_at TEXT NOT NULL,
 			ended_at TEXT,
-			metadata_json TEXT NOT NULL DEFAULT '{}'
+			metadata_json TEXT NOT NULL DEFAULT '{}',
+			record_origin TEXT NOT NULL DEFAULT 'package',
+			project_version_id TEXT REFERENCES project_versions(id),
+			node_id TEXT,
+			contract_fingerprint TEXT,
+			scope_hash TEXT,
+			CHECK (
+			 (record_origin IN ('package','history') AND feature_id IS NOT NULL
+			  AND project_version_id IS NULL AND node_id IS NULL AND contract_fingerprint IS NULL AND scope_hash IS NULL)
+			 OR (record_origin='tree' AND feature_id IS NULL AND project_version_id IS NOT NULL
+			  AND node_id IS NOT NULL AND length(trim(node_id))>0
+			  AND contract_fingerprint IS NOT NULL AND length(contract_fingerprint)=64
+			  AND scope_hash IS NOT NULL AND length(scope_hash)=64))
 		)`, runStatusCheckList()),
+		`CREATE INDEX IF NOT EXISTS idx_runs_tree_scope ON runs(project_version_id,node_id,contract_fingerprint,scope_hash) WHERE record_origin='tree'`,
 		`CREATE TABLE IF NOT EXISTS lifecycle_events (
 			id TEXT PRIMARY KEY,
-			feature_id TEXT NOT NULL,
+			feature_id TEXT,
 			run_id TEXT,
 			event_type TEXT NOT NULL,
 			payload_json TEXT NOT NULL DEFAULT '{}',
@@ -163,6 +175,53 @@ func schemaDDL() []string {
 			node_count INTEGER NOT NULL,
 			created_at TEXT NOT NULL
 		)`,
+		`CREATE TRIGGER IF NOT EXISTS trg_runs_history_no_update BEFORE UPDATE ON runs
+		 WHEN OLD.record_origin='history' BEGIN SELECT RAISE(ABORT,'history_read_only'); END`,
+		`CREATE TRIGGER IF NOT EXISTS trg_runs_history_no_delete BEFORE DELETE ON runs
+		 WHEN OLD.record_origin IN ('history','tree') BEGIN SELECT RAISE(ABORT,'run_binding_immutable'); END`,
+		`CREATE TRIGGER IF NOT EXISTS trg_runs_history_no_replace BEFORE INSERT ON runs
+		 WHEN EXISTS(SELECT 1 FROM runs WHERE id=NEW.id AND record_origin IN ('history','tree'))
+		 BEGIN SELECT RAISE(ABORT,'run_binding_immutable'); END`,
+		`CREATE TRIGGER IF NOT EXISTS trg_runs_binding_immutable BEFORE UPDATE ON runs
+		 WHEN OLD.record_origin IS NOT NEW.record_origin OR OLD.feature_id IS NOT NEW.feature_id
+		 OR OLD.project_version_id IS NOT NEW.project_version_id OR OLD.node_id IS NOT NEW.node_id
+		 OR OLD.contract_fingerprint IS NOT NEW.contract_fingerprint OR OLD.scope_hash IS NOT NEW.scope_hash
+		 OR (OLD.record_origin='tree' AND OLD.metadata_json IS NOT NEW.metadata_json)
+		 BEGIN SELECT RAISE(ABORT,'run_binding_immutable'); END`,
+		`CREATE TRIGGER IF NOT EXISTS trg_events_history_no_append BEFORE INSERT ON lifecycle_events
+		 WHEN EXISTS(SELECT 1 FROM runs WHERE id=NEW.run_id AND record_origin='history')
+		 BEGIN SELECT RAISE(ABORT,'history_read_only'); END`,
+		`CREATE TRIGGER IF NOT EXISTS trg_events_tree_binding BEFORE INSERT ON lifecycle_events
+		 WHEN (NEW.feature_id IS NULL AND NOT EXISTS(SELECT 1 FROM runs WHERE id=NEW.run_id AND record_origin='tree'))
+		 OR (NEW.feature_id IS NOT NULL AND EXISTS(SELECT 1 FROM runs WHERE id=NEW.run_id AND record_origin='tree'))
+		 BEGIN SELECT RAISE(ABORT,'tree_event_run_required'); END`,
+		`CREATE TRIGGER IF NOT EXISTS trg_events_no_replace BEFORE INSERT ON lifecycle_events
+		 WHEN EXISTS(SELECT 1 FROM lifecycle_events WHERE id=NEW.id)
+		 BEGIN SELECT RAISE(ABORT,'lifecycle_events_append_only'); END`,
+		`CREATE TRIGGER IF NOT EXISTS trg_checkpoint_history_no_append BEFORE INSERT ON checkpoints
+		 WHEN EXISTS(SELECT 1 FROM runs WHERE id=NEW.run_id AND record_origin='history')
+		 BEGIN SELECT RAISE(ABORT,'history_read_only'); END`,
+		`CREATE TRIGGER IF NOT EXISTS trg_checkpoint_history_no_update BEFORE UPDATE ON checkpoints
+		 WHEN EXISTS(SELECT 1 FROM runs WHERE id=OLD.run_id AND record_origin='history')
+		 OR EXISTS(SELECT 1 FROM runs WHERE id=NEW.run_id AND record_origin='history')
+		 BEGIN SELECT RAISE(ABORT,'history_read_only'); END`,
+		`CREATE TRIGGER IF NOT EXISTS trg_checkpoint_history_no_delete BEFORE DELETE ON checkpoints
+		 WHEN EXISTS(SELECT 1 FROM runs WHERE id=OLD.run_id AND record_origin='history')
+		 BEGIN SELECT RAISE(ABORT,'history_read_only'); END`,
+		`CREATE TRIGGER IF NOT EXISTS trg_checkpoint_history_no_replace BEFORE INSERT ON checkpoints
+		 WHEN EXISTS(SELECT 1 FROM checkpoints c JOIN runs r ON r.id=c.run_id WHERE c.id=NEW.id AND r.record_origin='history')
+		 BEGIN SELECT RAISE(ABORT,'history_read_only'); END`,
+		`CREATE TRIGGER IF NOT EXISTS trg_artifact_history_no_insert BEFORE INSERT ON artifact_refs
+		 WHEN EXISTS(SELECT 1 FROM runs WHERE id=NEW.run_id AND record_origin='history')
+		 OR EXISTS(SELECT 1 FROM artifact_refs a JOIN runs r ON r.id=a.run_id WHERE a.id=NEW.id AND r.record_origin='history')
+		 BEGIN SELECT RAISE(ABORT,'history_read_only'); END`,
+		`CREATE TRIGGER IF NOT EXISTS trg_artifact_history_no_update BEFORE UPDATE ON artifact_refs
+		 WHEN EXISTS(SELECT 1 FROM runs WHERE id=OLD.run_id AND record_origin='history')
+		 OR EXISTS(SELECT 1 FROM runs WHERE id=NEW.run_id AND record_origin='history')
+		 BEGIN SELECT RAISE(ABORT,'history_read_only'); END`,
+		`CREATE TRIGGER IF NOT EXISTS trg_artifact_history_no_delete BEFORE DELETE ON artifact_refs
+		 WHEN EXISTS(SELECT 1 FROM runs WHERE id=OLD.run_id AND record_origin='history')
+		 BEGIN SELECT RAISE(ABORT,'history_read_only'); END`,
 	}
 }
 
@@ -170,7 +229,11 @@ func schemaDDL() []string {
 // nine-table contract (AC-161). Any missing/extra table or column returns
 // a typed error with reason_code=schema_contract_drift.
 func (s *Store) VerifySchemaContract() error {
-	rows, err := s.db.Query(`SELECT name FROM sqlite_master WHERE type='table'`)
+	return verifySchemaContract(s.db, SchemaContract, true)
+}
+
+func verifySchemaContract(q dbtx, contract map[string][]string, checkDefinitions bool) error {
+	rows, err := q.Query(`SELECT name FROM sqlite_master WHERE type='table'`)
 	if err != nil {
 		return err
 	}
@@ -191,21 +254,41 @@ func (s *Store) VerifySchemaContract() error {
 		if internalTables[table] || strings.HasPrefix(table, "sqlite_") {
 			continue
 		}
-		if _, ok := SchemaContract[table]; !ok {
+		if _, ok := contract[table]; !ok {
 			drift = append(drift, "unexpected table "+table)
 		}
 	}
-	for table, wantCols := range SchemaContract {
+	for table, wantCols := range contract {
 		if !live[table] {
 			drift = append(drift, "missing table "+table)
 			continue
 		}
-		gotCols, err := s.tableColumns(table)
+		gotCols, err := tableColumns(q, table)
 		if err != nil {
 			return err
 		}
 		if !sameStringSet(gotCols, wantCols) {
 			drift = append(drift, fmt.Sprintf("table %s columns live=%v want=%v", table, gotCols, wantCols))
+		}
+	}
+	if checkDefinitions {
+		for _, ddl := range schemaDDL() {
+			fields := strings.Fields(ddl)
+			if len(fields) < 6 || fields[0] != "CREATE" {
+				continue
+			}
+			kind, name := strings.ToLower(fields[1]), fields[5]
+			// UNIQUE INDEX has one extra keyword before its name.
+			if fields[1] == "UNIQUE" {
+				kind, name = "index", fields[6]
+			}
+			if kind != "trigger" && kind != "index" && name != "runs" && name != "lifecycle_events" {
+				continue
+			}
+			var actual string
+			if err := q.QueryRow(`SELECT sql FROM sqlite_master WHERE type=? AND name=?`, kind, name).Scan(&actual); err != nil || normalizeDDL(actual) != normalizeDDL(ddl) {
+				drift = append(drift, "missing or changed schema guard "+name)
+			}
 		}
 	}
 	if len(drift) > 0 {
@@ -217,7 +300,7 @@ func (s *Store) VerifySchemaContract() error {
 
 // migrateArtifactScope upgrades a v1 artifact table to explicit scope.
 // Rows whose run has no feature are refused instead of silently scoped.
-func migrateArtifactScope(db *sql.DB) error {
+func migrateArtifactScope(db dbtx) error {
 	var hasKind int
 	if err := db.QueryRow(`SELECT COUNT(*) FROM pragma_table_info('artifact_refs') WHERE name='scope_kind'`).Scan(&hasKind); err != nil {
 		return err
@@ -249,7 +332,44 @@ func migrateArtifactScope(db *sql.DB) error {
 }
 
 func (s *Store) tableColumns(table string) ([]string, error) {
-	rows, err := s.db.Query(fmt.Sprintf(`SELECT name FROM pragma_table_info('%s') ORDER BY cid`, table))
+	return tableColumns(s.db, table)
+}
+
+func normalizeDDL(ddl string) string {
+	var out strings.Builder
+	var syntax strings.Builder
+	flush := func() {
+		part := strings.ToLower(syntax.String())
+		part = strings.Join(strings.Fields(part), "")
+		part = strings.ReplaceAll(part, "ifnotexists", "")
+		out.WriteString(strings.ReplaceAll(part, `"`, ""))
+		syntax.Reset()
+	}
+	for i := 0; i < len(ddl); i++ {
+		if ddl[i] != '\'' {
+			syntax.WriteByte(ddl[i])
+			continue
+		}
+		flush()
+		out.WriteByte('\'')
+		for i++; i < len(ddl); i++ {
+			out.WriteByte(ddl[i])
+			if ddl[i] == '\'' {
+				if i+1 < len(ddl) && ddl[i+1] == '\'' {
+					out.WriteByte(ddl[i+1])
+					i++
+					continue
+				}
+				break
+			}
+		}
+	}
+	flush()
+	return out.String()
+}
+
+func tableColumns(q dbtx, table string) ([]string, error) {
+	rows, err := q.Query(fmt.Sprintf(`SELECT name FROM pragma_table_info('%s') ORDER BY cid`, table))
 	if err != nil {
 		return nil, err
 	}

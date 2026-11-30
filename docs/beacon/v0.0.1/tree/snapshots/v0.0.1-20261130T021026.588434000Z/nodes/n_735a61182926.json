@@ -1,0 +1,31 @@
+{
+  "id": "n_735a61182926",
+  "kind": "touchpoint",
+  "title": "Q15 通用夹具与 Portfolio 双验证",
+  "intent": "内核新规则真实执行，真实项目产出可审阅结果。",
+  "doc": "来源：requirements.md Q15；入口：e2e/run_e2e.sh 及 Portfolio intake。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+  "parent_id": "n_bf07d93358e3",
+  "path": "root/reviewed-tree-delivery/portfolio-reconstruction/fixture-and-real-project-proof",
+  "status": "frozen",
+  "acs": [
+    {
+      "id": "Q15",
+      "text": "真实 CLI 三类输入成功链和缺审阅/同执行者/过期内容/阻塞问题/无冻结树/旧状态拒绝链有真实输出；Portfolio 用新临时二进制产有来源候选、覆盖与独立审阅。具体树未批准不冻结，不自动安装发布。"
+    }
+  ],
+  "test_cases": [
+    {
+      "id": "TC-Q15",
+      "ac_id": "Q15",
+      "kind": "e2e",
+      "ref": "scripts/check_portfolio_intake.py:portfolio-q15-real-artifacts",
+      "status": "planned"
+    }
+  ],
+  "verification": {
+    "type": "test",
+    "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"custom-json\",\"argv\":[\"./scripts/check_portfolio_intake.py\",\"--requirement\",\"Q15\",\"--manifest\",\".beacon/intake/portfolio/current.json\"],\"test_files\":[\"scripts/check_portfolio_intake.py\"],\"required_tests\":[\"portfolio-q15-real-artifacts\"]}"
+  },
+  "fingerprint": "4e1d0fb1bb7e69818a8463e502d227e57fbb28e05bc01ba7250b7bfc9bca505c",
+  "fingerprint_alg": "tree-json-v1"
+}

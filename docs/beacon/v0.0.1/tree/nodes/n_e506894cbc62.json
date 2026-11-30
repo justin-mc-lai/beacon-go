@@ -1,0 +1,31 @@
+{
+  "id": "n_e506894cbc62",
+  "kind": "touchpoint",
+  "title": "Q14 现状缺陷改进分别呈现",
+  "intent": "需求重建不偷偷扩大为全项目修复。",
+  "doc": "来源：requirements.md Q14；目标：Portfolio 候选及冲突清单。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+  "parent_id": "n_bf07d93358e3",
+  "path": "root/reviewed-tree-delivery/portfolio-reconstruction/separate-behavior-defect-proposal",
+  "status": "frozen",
+  "acs": [
+    {
+      "id": "Q14",
+      "text": "current_behavior、defect、proposed_improvement 分别列明来源与需求取舍；未批准改进不进入本轮范围，缺陷有问题登记及明确后续决定。"
+    }
+  ],
+  "test_cases": [
+    {
+      "id": "TC-Q14",
+      "ac_id": "Q14",
+      "kind": "e2e",
+      "ref": "scripts/check_portfolio_intake.py:portfolio-q14-real-artifacts",
+      "status": "planned"
+    }
+  ],
+  "verification": {
+    "type": "test",
+    "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"custom-json\",\"argv\":[\"./scripts/check_portfolio_intake.py\",\"--requirement\",\"Q14\",\"--manifest\",\".beacon/intake/portfolio/current.json\"],\"test_files\":[\"scripts/check_portfolio_intake.py\"],\"required_tests\":[\"portfolio-q14-real-artifacts\"]}"
+  },
+  "fingerprint": "40822a4e3634bbfc437d177f2b8885a6a51b1c0fe045d73eb1038b2755ecd5a8",
+  "fingerprint_alg": "tree-json-v1"
+}

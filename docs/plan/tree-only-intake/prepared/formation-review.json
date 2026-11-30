@@ -1,0 +1,18 @@
+{
+  "schema": "host-formation-review.v1",
+  "reviewer_execution": "ses_dd5d10f20ffeeCqrKUiQKjFbD6",
+  "provenance": "宿主依据独立 functions.task 两次只读核对回执登记。首次将32条静态来源映射误判为缺planned，澄清原要求后Reviewer撤回误报；没有修改候选或放宽15项执行验证要求。",
+  "verdict": "pass",
+  "candidate_sha256": "b44e15b00b5a613f602017ae01bf12c1cbf1741d94b9ee17647287e8428d0ded",
+  "index_sha256": "fba44219a0db9d893435961b4929d104de259228d2202f6e9dfc0f2968b2282e",
+  "source_hash": "04ffdebc69ce6317e273a8df5e686f011dffd439965e7022b265104fc80e9ee6",
+  "html_sha256": "be3be15ff4d131f66e01e96f949c4df8c930b6510f7473ce64aeeaf93c6ea5d2",
+  "added_nodes": 21,
+  "equivalent_fields_checked": 168,
+  "source_coverage_rows": 47,
+  "requirements_planned": 15,
+  "findings": [],
+  "user_html_approval": "pending",
+  "freeze_allowed": false,
+  "implementation_admitted": false
+}

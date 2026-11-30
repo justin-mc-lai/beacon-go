@@ -1,0 +1,18 @@
+{
+  "children": [
+    {
+      "kind": "module",
+      "slug": "reviewed-tree-delivery",
+      "title": "统一审阅转换与树原生交付",
+      "intent": "接受用户需求、代码和原需求材料，经宿主独立审阅形成唯一正式需求树；交付直接消费已确认冻结的树，不存在旧包接入模式。",
+      "doc": "来源：docs/plan/tree-only-intake/requirements.md；用户已确认 Q1–Q15。本模块仅表示本轮改造范围，历史血缘留在审计材料而不作为产品节点。"
+    }
+  ],
+  "provenance": {
+    "by": "host-tree-only-maker",
+    "skill": "grill-me",
+    "sources": [
+      "docs/plan/tree-only-intake/requirements.md"
+    ]
+  }
+}

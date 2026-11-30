@@ -1,0 +1,31 @@
+{
+  "id": "n_98b8e4636f44",
+  "kind": "touchpoint",
+  "title": "Q11 来源覆盖与未知阻塞",
+  "intent": "所有来源都有可审阅去向。",
+  "doc": "来源：requirements.md Q11；入口：coverage_manifest 规范化与依赖闭包。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+  "parent_id": "n_39905c68dc81",
+  "path": "root/reviewed-tree-delivery/candidate-coverage/complete-source-disposition",
+  "status": "frozen",
+  "acs": [
+    {
+      "id": "Q11",
+      "text": "来源逐项 covered、用户确认 excluded 或 unknown；遗漏、未知、未确认排除及阻塞 findings 拒绝受影响范围冻结，无依赖范围可以继续。"
+    }
+  ],
+  "test_cases": [
+    {
+      "id": "TC-Q11",
+      "ac_id": "Q11",
+      "kind": "e2e",
+      "ref": "internal/cli/tree_only_contract_test.go:TestTreeOnlyQ11",
+      "status": "planned"
+    }
+  ],
+  "verification": {
+    "type": "test",
+    "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"go-json\",\"argv\":[\"go\",\"test\",\"./internal/cli\",\"-run\",\"^TestTreeOnlyQ11$\"],\"discover_tests\":true,\"required_tests\":[\"TestTreeOnlyQ11\"]}"
+  },
+  "fingerprint": "e63abf5029d187d4805d4939404a3924c3783f596208c1226ec6d352b915f37b",
+  "fingerprint_alg": "tree-json-v1"
+}

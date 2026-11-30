@@ -9,7 +9,7 @@
       "status": "frozen",
       "title": "需求树驱动的 SDD 产品",
       "path": "root",
-      "fingerprint": "4354a5c4a01ea2541c70aa4f119cb2c3d925d3a9ba8387138c92734a562e4f7d",
+      "fingerprint": "436e34d73fd406d1527e593fe8469b7df52f85c8b426f91f1630c7a343e3aa08",
       "fingerprint_alg": "tree-json-v1"
     },
     {
@@ -260,6 +260,216 @@
       "title": "module run cmd",
       "path": "root/module-orchestration/module-scheduler/module-run-cmd",
       "fingerprint": "bd863a3ec974833838f94cfaa5a05f49afeb2208196ef6192feb6a09aee7cc6f",
+      "fingerprint_alg": "tree-json-v1"
+    },
+    {
+      "id": "n_0328948f6126",
+      "parent_id": "nroot_6b8991789867",
+      "kind": "module",
+      "status": "frozen",
+      "title": "统一审阅转换与树原生交付",
+      "path": "root/reviewed-tree-delivery",
+      "fingerprint": "57805380d39cbcebcb553f6f65354148eeab8ab722204b666b186370c68fe8ab",
+      "fingerprint_alg": "tree-json-v1"
+    },
+    {
+      "id": "n_39905c68dc81",
+      "parent_id": "n_0328948f6126",
+      "kind": "feature",
+      "status": "frozen",
+      "title": "审阅前候选及覆盖",
+      "path": "root/reviewed-tree-delivery/candidate-coverage",
+      "fingerprint": "c10d764dc3b44f87b479263e2b574bcaae54287434656247d18493f0b2197f68",
+      "fingerprint_alg": "tree-json-v1"
+    },
+    {
+      "id": "n_98b8e4636f44",
+      "parent_id": "n_39905c68dc81",
+      "kind": "touchpoint",
+      "status": "frozen",
+      "title": "Q11 来源覆盖与未知阻塞",
+      "path": "root/reviewed-tree-delivery/candidate-coverage/complete-source-disposition",
+      "fingerprint": "e63abf5029d187d4805d4939404a3924c3783f596208c1226ec6d352b915f37b",
+      "fingerprint_alg": "tree-json-v1"
+    },
+    {
+      "id": "n_6f39d446cc46",
+      "parent_id": "n_39905c68dc81",
+      "kind": "touchpoint",
+      "status": "frozen",
+      "title": "Q4 代码与需求冲突显式裁决",
+      "path": "root/reviewed-tree-delivery/candidate-coverage/explicit-conflict-decision",
+      "fingerprint": "d7963437d75b8eddb546123f3415518a71859c4cc7a405f927fbc23a0ebd8573",
+      "fingerprint_alg": "tree-json-v1"
+    },
+    {
+      "id": "n_b91ad80b2c0f",
+      "parent_id": "n_39905c68dc81",
+      "kind": "touchpoint",
+      "status": "frozen",
+      "title": "Q1 审阅前不写正式树",
+      "path": "root/reviewed-tree-delivery/candidate-coverage/review-before-canonical",
+      "fingerprint": "ddc7236abb65907f8be48e28a03b88b1cff86658fbbceafedfcae3aa0d17185a",
+      "fingerprint_alg": "tree-json-v1"
+    },
+    {
+      "id": "n_2b67ee02d3e4",
+      "parent_id": "n_39905c68dc81",
+      "kind": "touchpoint",
+      "status": "frozen",
+      "title": "Q3 审阅绑定相关输入",
+      "path": "root/reviewed-tree-delivery/candidate-coverage/review-current-inputs",
+      "fingerprint": "e4e0bc58227d6bd1276a2c443e288207f7b21cb3d410f04c6666645741e2bda3",
+      "fingerprint_alg": "tree-json-v1"
+    },
+    {
+      "id": "n_76a098b670a8",
+      "parent_id": "n_0328948f6126",
+      "kind": "feature",
+      "status": "frozen",
+      "title": "受控演进与历史隔离",
+      "path": "root/reviewed-tree-delivery/governed-evolution",
+      "fingerprint": "072c2c641c8c51e76d9ff469573175322cda11cabaaab7b94327c904f30332b5",
+      "fingerprint_alg": "tree-json-v1"
+    },
+    {
+      "id": "n_aa3970366aa4",
+      "parent_id": "n_76a098b670a8",
+      "kind": "touchpoint",
+      "status": "frozen",
+      "title": "Q10 用户确认绑定具体树内容",
+      "path": "root/reviewed-tree-delivery/governed-evolution/approve-exact-tree-scope",
+      "fingerprint": "be3b76b712023aa774ba58da23c91a788cb49470cb4902e530221dde0d4eea7c",
+      "fingerprint_alg": "tree-json-v1"
+    },
+    {
+      "id": "n_728a47503983",
+      "parent_id": "n_76a098b670a8",
+      "kind": "touchpoint",
+      "status": "frozen",
+      "title": "Q8 历史只读退出交付判定",
+      "path": "root/reviewed-tree-delivery/governed-evolution/history-read-only",
+      "fingerprint": "44aab0291c4196ebe141ad44765b895d4d2463a2768ba5ca6a86ef70bae93d6b",
+      "fingerprint_alg": "tree-json-v1"
+    },
+    {
+      "id": "n_80e13c42215c",
+      "parent_id": "n_76a098b670a8",
+      "kind": "touchpoint",
+      "status": "frozen",
+      "title": "Q7 后续演进统一 change",
+      "path": "root/reviewed-tree-delivery/governed-evolution/reviewed-change-entry",
+      "fingerprint": "ba644c73b712cb40f2f6df8956ef2dfd4f482ddd1bde032b2550e789843dc1f6",
+      "fingerprint_alg": "tree-json-v1"
+    },
+    {
+      "id": "n_8758697f9a34",
+      "parent_id": "n_0328948f6126",
+      "kind": "feature",
+      "status": "frozen",
+      "title": "独立宿主审阅",
+      "path": "root/reviewed-tree-delivery/independent-host-review",
+      "fingerprint": "6c4a13b731fb4028a74b6dbf11c72d72fadb2dbf02bdb2b1706ea5f6d37de89f",
+      "fingerprint_alg": "tree-json-v1"
+    },
+    {
+      "id": "n_e35350f13b1a",
+      "parent_id": "n_8758697f9a34",
+      "kind": "touchpoint",
+      "status": "frozen",
+      "title": "Q2 独立宿主 Reviewer",
+      "path": "root/reviewed-tree-delivery/independent-host-review/host-independent-reviewer",
+      "fingerprint": "3b99faead2434e96d9f0cf9f3116481ecfad3ffb559ea09377ee9968a84a1e01",
+      "fingerprint_alg": "tree-json-v1"
+    },
+    {
+      "id": "n_59cde1302a50",
+      "parent_id": "n_8758697f9a34",
+      "kind": "touchpoint",
+      "status": "frozen",
+      "title": "Q12 可查独立审阅工件",
+      "path": "root/reviewed-tree-delivery/independent-host-review/verifiable-review-artifact",
+      "fingerprint": "30b73004f08e7ba179d71dc9af65a1bd6a1cdcbe3846fa0038f1289178577664",
+      "fingerprint_alg": "tree-json-v1"
+    },
+    {
+      "id": "n_bf07d93358e3",
+      "parent_id": "n_0328948f6126",
+      "kind": "feature",
+      "status": "frozen",
+      "title": "Portfolio 全量需求重建",
+      "path": "root/reviewed-tree-delivery/portfolio-reconstruction",
+      "fingerprint": "4a3a02875aad522605d48e2c0fcafb751f47b11ec9cf4f5c4bf71aa5e7ff7e38",
+      "fingerprint_alg": "tree-json-v1"
+    },
+    {
+      "id": "n_735a61182926",
+      "parent_id": "n_bf07d93358e3",
+      "kind": "touchpoint",
+      "status": "frozen",
+      "title": "Q15 通用夹具与 Portfolio 双验证",
+      "path": "root/reviewed-tree-delivery/portfolio-reconstruction/fixture-and-real-project-proof",
+      "fingerprint": "4e1d0fb1bb7e69818a8463e502d227e57fbb28e05bc01ba7250b7bfc9bca505c",
+      "fingerprint_alg": "tree-json-v1"
+    },
+    {
+      "id": "n_1e5befaced53",
+      "parent_id": "n_bf07d93358e3",
+      "kind": "touchpoint",
+      "status": "frozen",
+      "title": "Q9 Portfolio 全量来源重审",
+      "path": "root/reviewed-tree-delivery/portfolio-reconstruction/full-source-reconstruction",
+      "fingerprint": "8146465f1c38b5d4aafe7d68e9490e029d21d4880e6ca986c49a72e17e24a6b0",
+      "fingerprint_alg": "tree-json-v1"
+    },
+    {
+      "id": "n_e506894cbc62",
+      "parent_id": "n_bf07d93358e3",
+      "kind": "touchpoint",
+      "status": "frozen",
+      "title": "Q14 现状缺陷改进分别呈现",
+      "path": "root/reviewed-tree-delivery/portfolio-reconstruction/separate-behavior-defect-proposal",
+      "fingerprint": "40822a4e3634bbfc437d177f2b8885a6a51b1c0fe045d73eb1038b2755ecd5a8",
+      "fingerprint_alg": "tree-json-v1"
+    },
+    {
+      "id": "n_63348f03e6df",
+      "parent_id": "n_0328948f6126",
+      "kind": "feature",
+      "status": "frozen",
+      "title": "树原生交付与证据",
+      "path": "root/reviewed-tree-delivery/tree-native-delivery",
+      "fingerprint": "7d9e8671b79e187b3160e9d782374ac6682d54aae6f08600e8c8e7c85e83cdda",
+      "fingerprint_alg": "tree-json-v1"
+    },
+    {
+      "id": "n_7ea972bdf978",
+      "parent_id": "n_63348f03e6df",
+      "kind": "touchpoint",
+      "status": "frozen",
+      "title": "Q13 旧方法复用但证据重跑",
+      "path": "root/reviewed-tree-delivery/tree-native-delivery/fresh-contract-evidence",
+      "fingerprint": "0751ecc4ddb55cc41bb277677fe0b7cd57e347c4c3ea13b94272ee706c90da2f",
+      "fingerprint_alg": "tree-json-v1"
+    },
+    {
+      "id": "n_78979fb9e9a6",
+      "parent_id": "n_63348f03e6df",
+      "kind": "touchpoint",
+      "status": "frozen",
+      "title": "Q5 无正式冻结树不得交付",
+      "path": "root/reviewed-tree-delivery/tree-native-delivery/frozen-tree-required",
+      "fingerprint": "2f6d7c7e91a5c531e2f16e638d9a7e2bc5d902e5c8ce39c66a4fa6fcc1a90e00",
+      "fingerprint_alg": "tree-json-v1"
+    },
+    {
+      "id": "n_d1399763393c",
+      "parent_id": "n_63348f03e6df",
+      "kind": "touchpoint",
+      "status": "frozen",
+      "title": "Q6 树节点直接驱动交付",
+      "path": "root/reviewed-tree-delivery/tree-native-delivery/no-package-delivery-authority",
+      "fingerprint": "169d36d56532f6f651622ec2e074752df526b984ac3fe92b4144f807a09389c6",
       "fingerprint_alg": "tree-json-v1"
     },
     {

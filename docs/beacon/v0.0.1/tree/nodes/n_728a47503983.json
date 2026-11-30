@@ -1,0 +1,31 @@
+{
+  "id": "n_728a47503983",
+  "kind": "touchpoint",
+  "title": "Q8 历史只读退出交付判定",
+  "intent": "取消旧接入而不是隐藏入口。",
+  "doc": "来源：requirements.md Q8；入口：truth、migrate、projects import-state、doctor rebuild、sync-status、legacy-close 及自动恢复调用点。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+  "parent_id": "n_76a098b670a8",
+  "path": "root/reviewed-tree-delivery/governed-evolution/history-read-only",
+  "status": "frozen",
+  "acs": [
+    {
+      "id": "Q8",
+      "text": "旧模式创建、修改、状态导入及回写路径不可继续交付；旧文档与 hash 仅作审计来源，旧冻结/verified/gate/release 不授予当前状态。来源血缘不作为产品树节点。"
+    }
+  ],
+  "test_cases": [
+    {
+      "id": "TC-Q8",
+      "ac_id": "Q8",
+      "kind": "e2e",
+      "ref": "internal/cli/tree_only_contract_test.go:TestTreeOnlyQ08",
+      "status": "planned"
+    }
+  ],
+  "verification": {
+    "type": "test",
+    "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"go-json\",\"argv\":[\"go\",\"test\",\"./internal/cli\",\"-run\",\"^TestTreeOnlyQ08$\"],\"discover_tests\":true,\"required_tests\":[\"TestTreeOnlyQ08\"]}"
+  },
+  "fingerprint": "44aab0291c4196ebe141ad44765b895d4d2463a2768ba5ca6a86ef70bae93d6b",
+  "fingerprint_alg": "tree-json-v1"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "n_0328948f6126",
+  "kind": "module",
+  "title": "统一审阅转换与树原生交付",
+  "intent": "接受用户需求、代码和原需求材料，经宿主独立审阅形成唯一正式需求树；交付直接消费已确认冻结的树，不存在旧包接入模式。",
+  "doc": "来源：docs/plan/tree-only-intake/requirements.md；用户已确认 Q1–Q15。本模块仅表示本轮改造范围，历史血缘留在审计材料而不作为产品节点。",
+  "parent_id": "nroot_6b8991789867",
+  "path": "root/reviewed-tree-delivery",
+  "status": "frozen",
+  "child_fingerprints": [
+    "c10d764dc3b44f87b479263e2b574bcaae54287434656247d18493f0b2197f68",
+    "072c2c641c8c51e76d9ff469573175322cda11cabaaab7b94327c904f30332b5",
+    "6c4a13b731fb4028a74b6dbf11c72d72fadb2dbf02bdb2b1706ea5f6d37de89f",
+    "4a3a02875aad522605d48e2c0fcafb751f47b11ec9cf4f5c4bf71aa5e7ff7e38",
+    "7d9e8671b79e187b3160e9d782374ac6682d54aae6f08600e8c8e7c85e83cdda"
+  ],
+  "fingerprint": "57805380d39cbcebcb553f6f65354148eeab8ab722204b666b186370c68fe8ab",
+  "fingerprint_alg": "tree-json-v1"
+}

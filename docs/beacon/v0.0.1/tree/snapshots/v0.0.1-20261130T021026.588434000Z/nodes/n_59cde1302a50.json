@@ -1,0 +1,31 @@
+{
+  "id": "n_59cde1302a50",
+  "kind": "touchpoint",
+  "title": "Q12 可查独立审阅工件",
+  "intent": "不同名字不是独立审阅证明。",
+  "doc": "来源：requirements.md Q12；入口：统一审阅回执规范化。 验证为 planned；命令与用例未实现/未执行，不是通过证据。",
+  "parent_id": "n_8758697f9a34",
+  "path": "root/reviewed-tree-delivery/independent-host-review/verifiable-review-artifact",
+  "status": "frozen",
+  "acs": [
+    {
+      "id": "Q12",
+      "text": "回执包含生成者、审阅者、不同独立执行标识、输入指纹、发现及结论和真实工件 hash；字段空白、工件缺失/篡改、零评估、只改姓名均拒绝。宿主不支持独立执行时报告阻塞。"
+    }
+  ],
+  "test_cases": [
+    {
+      "id": "TC-Q12",
+      "ac_id": "Q12",
+      "kind": "e2e",
+      "ref": "internal/cli/tree_only_contract_test.go:TestTreeOnlyQ12",
+      "status": "planned"
+    }
+  ],
+  "verification": {
+    "type": "test",
+    "spec": "{\"schema\":\"beacon-capture-command.v1\",\"adapter\":\"go-json\",\"argv\":[\"go\",\"test\",\"./internal/cli\",\"-run\",\"^TestTreeOnlyQ12$\"],\"discover_tests\":true,\"required_tests\":[\"TestTreeOnlyQ12\"]}"
+  },
+  "fingerprint": "30b73004f08e7ba179d71dc9af65a1bd6a1cdcbe3846fa0038f1289178577664",
+  "fingerprint_alg": "tree-json-v1"
+}

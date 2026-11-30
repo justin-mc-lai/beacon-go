@@ -1,0 +1,38 @@
+{
+  "action": "grow",
+  "id": "chg_6280624a350e",
+  "node_id": "n_39905c68dc81",
+  "summary": "Q1-Q15 reviewed tree-only contract; candidate b44e15b00b5a613f602017ae01bf12c1cbf1741d94b9ee17647287e8428d0ded",
+  "by": "host-tree-only-maker",
+  "base_fingerprint": "9edf479c8b07388493f139f0b0baa5b13bc14826775bc40bb6da7507cd5ef2ea",
+  "affected": [
+    "n_39905c68dc81",
+    "n_0328948f6126",
+    "nroot_6b8991789867",
+    "n_b91ad80b2c0f",
+    "n_2b67ee02d3e4",
+    "n_6f39d446cc46",
+    "n_98b8e4636f44"
+  ],
+  "created_at": "2026-11-30T02:00:12.548758Z",
+  "added": [
+    "n_b91ad80b2c0f",
+    "n_2b67ee02d3e4",
+    "n_6f39d446cc46",
+    "n_98b8e4636f44"
+  ],
+  "modified": [
+    "n_39905c68dc81",
+    "n_0328948f6126",
+    "nroot_6b8991789867"
+  ],
+  "deprecated": [],
+  "dependency_scope": [
+    "n_39905c68dc81",
+    "n_0328948f6126",
+    "nroot_6b8991789867"
+  ],
+  "source_hash": "585144a271beb26bdea3615c9c11c583647f95be7c124f83c3a8ea5ea449c6c2",
+  "source_commit": "bf8caa7fc614b0caa15648b4b7f13c355e66e190",
+  "binary_sha256": "c1c00f58cb6653fd9ff5603c2a6e30896354047f960bec290033b1efcb96fb06"
+}

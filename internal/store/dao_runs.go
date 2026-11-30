@@ -11,31 +11,42 @@ import (
 
 // Run is a runs row (AC-071).
 type Run struct {
-	ID        string          `json:"id"`
-	FeatureID string          `json:"feature_id"`
-	RunKind   string          `json:"run_kind"`
-	Status    core.RunStatus  `json:"status"`
-	Iteration int             `json:"iteration"`
-	StartedAt string          `json:"started_at"`
-	EndedAt   sql.NullString  `json:"ended_at,omitempty"`
-	Metadata  json.RawMessage `json:"metadata_json,omitempty"`
+	ID                  string          `json:"id"`
+	FeatureID           string          `json:"feature_id"`
+	RunKind             string          `json:"run_kind"`
+	Status              core.RunStatus  `json:"status"`
+	Iteration           int             `json:"iteration"`
+	StartedAt           string          `json:"started_at"`
+	EndedAt             sql.NullString  `json:"ended_at,omitempty"`
+	Metadata            json.RawMessage `json:"metadata_json,omitempty"`
+	Origin              string          `json:"record_origin"`
+	ProjectVersionID    string          `json:"project_version_id,omitempty"`
+	NodeID              string          `json:"node_id,omitempty"`
+	ContractFingerprint string          `json:"contract_fingerprint,omitempty"`
+	ScopeHash           string          `json:"scope_hash,omitempty"`
 }
 
 // MarshalJSON renders ended_at as a plain string-or-null instead of
 // the sql.NullString object shape (AC-065 stable JSON schema).
 func (r Run) MarshalJSON() ([]byte, error) {
 	type runJSON struct {
-		ID        string          `json:"id"`
-		FeatureID string          `json:"feature_id"`
-		RunKind   string          `json:"run_kind"`
-		Status    core.RunStatus  `json:"status"`
-		Iteration int             `json:"iteration"`
-		StartedAt string          `json:"started_at"`
-		EndedAt   *string         `json:"ended_at"`
-		Metadata  json.RawMessage `json:"metadata_json,omitempty"`
+		ID                  string          `json:"id"`
+		FeatureID           string          `json:"feature_id"`
+		RunKind             string          `json:"run_kind"`
+		Status              core.RunStatus  `json:"status"`
+		Iteration           int             `json:"iteration"`
+		StartedAt           string          `json:"started_at"`
+		EndedAt             *string         `json:"ended_at"`
+		Metadata            json.RawMessage `json:"metadata_json,omitempty"`
+		Origin              string          `json:"record_origin"`
+		ProjectVersionID    string          `json:"project_version_id,omitempty"`
+		NodeID              string          `json:"node_id,omitempty"`
+		ContractFingerprint string          `json:"contract_fingerprint,omitempty"`
+		ScopeHash           string          `json:"scope_hash,omitempty"`
 	}
 	out := runJSON{ID: r.ID, FeatureID: r.FeatureID, RunKind: r.RunKind,
 		Status: r.Status, Iteration: r.Iteration, StartedAt: r.StartedAt, Metadata: r.Metadata}
+	out.Origin, out.ProjectVersionID, out.NodeID, out.ContractFingerprint, out.ScopeHash = r.Origin, r.ProjectVersionID, r.NodeID, r.ContractFingerprint, r.ScopeHash
 	if r.EndedAt.Valid {
 		out.EndedAt = &r.EndedAt.String
 	}
@@ -80,6 +91,12 @@ func (d *RunDao) CreateRun(r Run) (Run, error) {
 	if !r.Status.Valid() {
 		return Run{}, core.NewError(core.ReasonInvalidRunStatus, "RunDao.CreateRun", "invalid run status "+string(r.Status))
 	}
+	if r.Origin == "history" {
+		return Run{}, core.NewError("history_read_only", "RunDao.CreateRun", "history can only be preserved by authorized schema migration")
+	}
+	if r.Origin == "" {
+		r.Origin = "package"
+	}
 	if r.ID == "" {
 		r.ID = newID("run_")
 	}
@@ -88,8 +105,8 @@ func (d *RunDao) CreateRun(r Run) (Run, error) {
 	if len(meta) == 0 {
 		meta = json.RawMessage("{}")
 	}
-	_, err := d.q.Exec(`INSERT INTO runs(id, feature_id, run_kind, status, iteration, started_at, ended_at, metadata_json) VALUES(?,?,?,?,?,?,?,?)`,
-		r.ID, r.FeatureID, r.RunKind, string(r.Status), r.Iteration, r.StartedAt, r.EndedAt, string(meta))
+	_, err := d.q.Exec(`INSERT INTO runs(id, feature_id, run_kind, status, iteration, started_at, ended_at, metadata_json,record_origin,project_version_id,node_id,contract_fingerprint,scope_hash) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+		r.ID, nullableString(r.FeatureID), r.RunKind, string(r.Status), r.Iteration, r.StartedAt, r.EndedAt, string(meta), r.Origin, nullableString(r.ProjectVersionID), nullableString(r.NodeID), nullableString(r.ContractFingerprint), nullableString(r.ScopeHash))
 	if err != nil {
 		return Run{}, err
 	}
@@ -100,7 +117,7 @@ func (d *RunDao) CreateRun(r Run) (Run, error) {
 func scanRun(row interface{ Scan(...any) error }) (Run, error) {
 	var r Run
 	var status, meta string
-	err := row.Scan(&r.ID, &r.FeatureID, &r.RunKind, &status, &r.Iteration, &r.StartedAt, &r.EndedAt, &meta)
+	err := row.Scan(&r.ID, &r.FeatureID, &r.RunKind, &status, &r.Iteration, &r.StartedAt, &r.EndedAt, &meta, &r.Origin, &r.ProjectVersionID, &r.NodeID, &r.ContractFingerprint, &r.ScopeHash)
 	r.Status = core.RunStatus(status)
 	if meta != "" {
 		r.Metadata = json.RawMessage(meta)
@@ -108,11 +125,25 @@ func scanRun(row interface{ Scan(...any) error }) (Run, error) {
 	return r, err
 }
 
-const runCols = `id, feature_id, run_kind, status, iteration, started_at, ended_at, metadata_json`
+const runCols = `id, COALESCE(feature_id,''), run_kind, status, iteration, started_at, ended_at, metadata_json,record_origin,COALESCE(project_version_id,''),COALESCE(node_id,''),COALESCE(contract_fingerprint,''),COALESCE(scope_hash,'')`
+
+func nullableString(value string) any {
+	if value == "" {
+		return nil
+	}
+	return value
+}
+
+func (d *RunDao) columns() string {
+	if d.s.Schema > 0 && d.s.Schema < 3 {
+		return `id,feature_id,run_kind,status,iteration,started_at,ended_at,metadata_json,'history','','','',''`
+	}
+	return runCols
+}
 
 // GetByID returns one run.
 func (d *RunDao) GetByID(id string) (Run, error) {
-	return scanRun(d.q.QueryRow(`SELECT `+runCols+` FROM runs WHERE id = ?`, id))
+	return scanRun(d.q.QueryRow(`SELECT `+d.columns()+` FROM runs WHERE id = ?`, id))
 }
 
 // UpdateStatus changes a run's status after core validation (AC-031).
@@ -131,7 +162,7 @@ func (d *RunDao) UpdateStatus(id string, status core.RunStatus) error {
 
 // ListByFeature returns runs of a feature, oldest first.
 func (d *RunDao) ListByFeature(featureID string) ([]Run, error) {
-	rows, err := d.q.Query(`SELECT `+runCols+` FROM runs WHERE feature_id = ? ORDER BY started_at, id`, featureID)
+	rows, err := d.q.Query(`SELECT `+d.columns()+` FROM runs WHERE feature_id = ? ORDER BY started_at, id`, featureID)
 	if err != nil {
 		return nil, err
 	}
@@ -150,7 +181,7 @@ func (d *RunDao) ListByFeature(featureID string) ([]Run, error) {
 // ListAll returns every run, newest first; equal started_at values are
 // ordered by run id ascending so the read surface is deterministic.
 func (d *RunDao) ListAll() ([]Run, error) {
-	rows, err := d.q.Query(`SELECT ` + runCols + ` FROM runs ORDER BY started_at DESC, id ASC`)
+	rows, err := d.q.Query(`SELECT ` + d.columns() + ` FROM runs ORDER BY started_at DESC, id ASC`)
 	if err != nil {
 		return nil, err
 	}
@@ -189,7 +220,7 @@ func (s *Store) appendEvent(q dbtx, inTx bool, e LifecycleEvent) (LifecycleEvent
 		payload = json.RawMessage("{}")
 	}
 	_, err := q.Exec(`INSERT INTO lifecycle_events(id, feature_id, run_id, event_type, payload_json, created_at) VALUES(?,?,?,?,?,?)`,
-		e.ID, e.FeatureID, e.RunID, e.EventType, string(payload), e.CreatedAt)
+		e.ID, nullableString(e.FeatureID), e.RunID, e.EventType, string(payload), e.CreatedAt)
 	if err != nil {
 		return LifecycleEvent{}, err
 	}
@@ -199,7 +230,7 @@ func (s *Store) appendEvent(q dbtx, inTx bool, e LifecycleEvent) (LifecycleEvent
 
 // ListEvents returns events for a feature in append order.
 func (s *Store) ListEvents(featureID string) ([]LifecycleEvent, error) {
-	rows, err := s.db.Query(`SELECT id, feature_id, run_id, event_type, payload_json, created_at FROM lifecycle_events WHERE feature_id = ? ORDER BY created_at, rowid`, featureID)
+	rows, err := s.db.Query(`SELECT id, COALESCE(feature_id,''), run_id, event_type, payload_json, created_at FROM lifecycle_events WHERE feature_id = ? ORDER BY created_at, rowid`, featureID)
 	if err != nil {
 		return nil, err
 	}

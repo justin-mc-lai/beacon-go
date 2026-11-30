@@ -1,0 +1,8 @@
+{
+  "children":[
+    {"kind":"touchpoint","slug":"review-before-canonical","title":"Q1 审阅前不写正式树","intent":"三类输入统一先候选后审阅。","doc":"来源：requirements.md Q1；入口：internal/cli/tree_init.go、tree_expand.go、change_grow.go。","acs":[{"id":"Q1","text":"用户描述、代码、旧需求均先生成候选与覆盖。未审阅写 canonical 必须拒绝且正式树字节不变；当前有效审阅允许形成草稿。"}],"verification":{"type":"test","spec":"go test ./internal/cli ./internal/intenttree -count=1；CLI 黑盒验证三类输入成功及未审阅零写拒绝。"}},
+    {"kind":"touchpoint","slug":"review-current-inputs","title":"Q3 审阅绑定相关输入","intent":"相关来源、候选及覆盖变化使原审阅失效。","doc":"来源：requirements.md Q3；入口：候选规范化与审阅回执校验。","acs":[{"id":"Q3","text":"回执绑定作用域内来源快照、候选、覆盖清单；任一相关内容漂移均拒绝。无关文件及执行证据追加不引发需求重审。"}],"verification":{"type":"test","spec":"go test ./internal/cli ./internal/intenttree -count=1；相关字段逐项篡改拒绝、无关文件与证据追加仍可用。"}},
+    {"kind":"touchpoint","slug":"explicit-conflict-decision","title":"Q4 代码与需求冲突显式裁决","intent":"代码描述事实，不自动定义正确需求。","doc":"来源：requirements.md Q4；入口：候选来源及冲突校验。","acs":[{"id":"Q4","text":"分别登记原要求、当前行为、建议。未裁决冲突不得进入正式树；已决定范围可形成，不能将缺陷自动转换为 AC。"}],"verification":{"type":"test","spec":"go test ./internal/cli ./internal/intenttree -count=1；冲突未决拒绝及用户裁决后成功，反向描述探针。"}},
+    {"kind":"touchpoint","slug":"complete-source-disposition","title":"Q11 来源覆盖与未知阻塞","intent":"所有来源都有可审阅去向。","doc":"来源：requirements.md Q11；入口：coverage_manifest 规范化与依赖闭包。","acs":[{"id":"Q11","text":"来源逐项 covered、用户确认 excluded 或 unknown；遗漏、未知、未确认排除及阻塞 findings 拒绝受影响范围冻结，无依赖范围可以继续。"}],"verification":{"type":"test","spec":"go test ./internal/cli ./internal/intenttree -count=1；空集合、缺来源、重复 key、未知、未批准排除、范围依赖及无依赖成功探针。"}}
+  ],"provenance":{"by":"host-tree-only-maker","sources":["docs/plan/tree-only-intake/requirements.md"]}
+}
