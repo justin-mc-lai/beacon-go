@@ -10,6 +10,11 @@
 - `pln-tree`: propose an optional candidate tree.
 - `pln-friction`: record friction as a truth question.
 
+One primary mode plus conditional supporting analyses (for example `pln-brownfield`
+with `pln-fsm`) is allowed and expected; modes are not mutually exclusive.
+Complete Reframe (`references/reframe.md`) is a shared analysis for every valid
+business planning request, not an optional mode.
+
 ## Tree planning
 
 plan 是调查、头脑风暴、分析；没有既有树、HTML 或已冻结包也可以开始。

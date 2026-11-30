@@ -151,7 +151,7 @@ beacon skills show plan                # full SKILL.md
 beacon skills hosts                    # detected host directories
 beacon skills install --host codex     # write beacon-go-<id> + router
 beacon skills install --dir <path>     # explicit target directory
-beacon skills verify --host codex      # installed vs embedded drift
+beacon skills verify --json            # installed vs embedded drift
 ```
 
 Installed names are namespaced (`beacon-go-goal`, `beacon-go-verify`, …) so

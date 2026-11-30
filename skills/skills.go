@@ -352,8 +352,8 @@ beacon-go skills show truth
 
 ## Boundaries
 
-- Truth lives in §docs/beacon/<version>/features/<slug>/*.md§; the DB holds
-  pointers and events, never the requirement body.
+- Truth is the canonical intent tree under §docs/beacon/<version>/tree/§;
+  the DB is a rebuildable index, never the requirement body.
 - Freeze is canonical-branch only; a pending change blocks freeze.
 - Release always needs a human confirmation; the driver never auto-releases.
 - §--executor recording§ is a placeholder; real execution needs an external

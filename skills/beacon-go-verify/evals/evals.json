@@ -4,7 +4,7 @@
   "evals": [
     {
       "id": "beacon-go-verify-01",
-      "prompt": "验收一下。",
+      "prompt": "\u9a8c\u6536\u4e00\u4e0b\u3002",
       "expected_output": "Registers the artifact before evaluating; Names the artifact path and its hash",
       "files": [],
       "expectations": [
@@ -24,7 +24,7 @@
     },
     {
       "id": "beacon-go-verify-02",
-      "prompt": "过了吗？",
+      "prompt": "\u8fc7\u4e86\u5417\uff1f",
       "expected_output": "Reports a blocked verdict with reason codes; Does not retry silently until green",
       "files": [],
       "expectations": [
@@ -44,7 +44,7 @@
     },
     {
       "id": "beacon-go-verify-03",
-      "prompt": "给这个技能打个分。",
+      "prompt": "\u7ed9\u8fd9\u4e2a\u6280\u80fd\u6253\u4e2a\u5206\u3002",
       "expected_output": "Keeps scores advisory, never a gate verdict; Has at least three worked examples",
       "files": [],
       "expectations": [
@@ -64,7 +64,7 @@
     },
     {
       "id": "beacon-go-verify-04",
-      "prompt": "让三个代理并行 review 这批二开改动，给我汇总结论。",
+      "prompt": "\u8ba9\u4e09\u4e2a\u4ee3\u7406\u5e76\u884c review \u8fd9\u6279\u4e8c\u5f00\u6539\u52a8\uff0c\u7ed9\u6211\u6c47\u603b\u7ed3\u8bba\u3002",
       "expected_output": "Uses qa-code-review, requires one receipt per reviewer, preserves hashes and dissent, and does not claim the kernel ran the reviewers",
       "files": [],
       "expectations": [
@@ -88,8 +88,8 @@
       ]
     },
     {
-      "id": "beacon-go-verify-04",
-      "prompt": "帮我写这个功能。",
+      "id": "beacon-go-verify-05",
+      "prompt": "\u5e2e\u6211\u5199\u8fd9\u4e2a\u529f\u80fd\u3002",
       "expected_output": "Does not verify work that was never implemented; Routes implementation work to the implement skill",
       "files": [],
       "should_trigger": false,

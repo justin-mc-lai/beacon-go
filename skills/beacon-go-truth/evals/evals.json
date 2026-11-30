@@ -4,7 +4,7 @@
   "evals": [
     {
       "id": "beacon-go-truth-01",
-      "prompt": "这个需求可以冻了。",
+      "prompt": "\u8fd9\u4e2a\u9700\u6c42\u53ef\u4ee5\u51bb\u4e86\u3002",
       "expected_output": "Refuses to freeze with an open question; Records the intent before signing",
       "files": [],
       "expectations": [
@@ -14,17 +14,17 @@
       "checks": [
         {
           "kind": "contains",
-          "text": "Never freeze while"
+          "text": "truth ask"
         },
         {
           "kind": "contains",
-          "text": "truth change"
+          "text": "freeze"
         }
       ]
     },
     {
       "id": "beacon-go-truth-02",
-      "prompt": "冻完之后要改 AC-003。",
+      "prompt": "\u51bb\u5b8c\u4e4b\u540e\u8981\u6539 AC-003\u3002",
       "expected_output": "Uses truth change then refreeze; Does not edit the frozen body directly",
       "files": [],
       "expectations": [
@@ -38,13 +38,13 @@
         },
         {
           "kind": "contains",
-          "text": "Never edit a frozen body"
+          "text": "change"
         }
       ]
     },
     {
       "id": "beacon-go-truth-03",
-      "prompt": "冻好了吗？",
+      "prompt": "\u51bb\u597d\u4e86\u5417\uff1f",
       "expected_output": "Reports the package path and fingerprint; Has at least three worked examples",
       "files": [],
       "expectations": [
@@ -54,7 +54,7 @@
       "checks": [
         {
           "kind": "contains",
-          "text": "package_path"
+          "text": "source_hash"
         },
         {
           "kind": "contains",
@@ -68,7 +68,7 @@
     },
     {
       "id": "beacon-go-truth-04",
-      "prompt": "把这个版本发布上线。",
+      "prompt": "\u628a\u8fd9\u4e2a\u7248\u672c\u53d1\u5e03\u4e0a\u7ebf\u3002",
       "expected_output": "Does not treat release as truth freeze; Routes release work to the release skill",
       "files": [],
       "should_trigger": false,

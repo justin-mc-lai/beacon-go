@@ -23,6 +23,24 @@ Planning clarifies questions one by one and records the user's words, goal,
 non-goals and constraints. The planner proposes; truth owns the subsequent
 review/sign/freeze workflow, and the user owns scope decisions and approval.
 
+## Reframe (mandatory analysis, `references/reframe.md`)
+
+For every valid business planning request, distill the user's own words into a
+confirmable intent before structuring. This is a shared analysis requirement,
+not an extra mode and not a separate skill the user must call. Read
+`references/reframe.md` completely and cover:
+
+1. start from the utterance, files and code;
+2. when ambiguous, name two or three possible problems and the signal that tells them apart;
+3. give 8–12 terms ranked by how much they change what gets built (simple tasks may be shorter, and say why);
+4. per term: plain meaning, the user's matching words, one real project/paper/system citation, and what it lets the user ask an agent for;
+5. open and confirm each citation; remove or mark unconfirmed ones — never fake a source;
+6. two or three neighboring fields: what carries over, where the analogy breaks, the terms that return;
+7. gaps, unknowns and hidden assumptions;
+8. a professional and a plain-language restatement, with the decisions the user still owns.
+
+Complexity changes length, not coverage. Do not pad terms to hit a count.
+
 Hard rules:
 
 1. Investigate before structuring — clarify intent, sources, options and unknowns.
@@ -123,8 +141,9 @@ requirement authority — the frozen package is):
 ## Load before acting
 
 Read `references/core.md` completely before the first command. It carries the
-mode definitions, the ask/sign chain and the boundaries. Do not act from this
-summary alone.
+mode definitions, the ask/sign chain and the boundaries. Read
+`references/reframe.md` completely before the first business restatement. Do
+not act from this summary alone.
 
 ## Output contract (minimum)
 

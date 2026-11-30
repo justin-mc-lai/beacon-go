@@ -27,3 +27,10 @@ future draft 可与本轮同时存在，范围和依赖闭包外的草稿不拖�
 若实际内核尚未支持所需范围隔离，明确报告阻塞，不能靠文档改变 gate 事实。
 完成仍需 release_gate、人工批准、独立 verifier 与 verify pass 的真实记录。
 本轮完成、hash verified、gate pass、tree verified、version ready 分开报告。
+
+## 宿主执行协议
+
+每轮按 `references/host-workflow.md` 执行：锁定一次上下文 → 读缺项并分类
+（可自动补齐 / 业务决定 / 批准 / 能力硬缺失）→ 加载对应阶段 → 真实执行 →
+回读并登记证据 → 满足退出条件才 tick。缺独立 reviewer 或树原生阶段未实现时
+如实阻塞，不换名字凑独立审查、不回退旧包链冒充完成。

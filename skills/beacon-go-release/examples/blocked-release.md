@@ -5,7 +5,7 @@
 **mode_id**：`rel-check`
 
 **做法**
-1. `beacon release evaluate --run-id <id> --evaluator operator`
+1. `beacon release evaluate --project . --feature order-refund --run <id> --evaluator operator`
 2. 返回 `verdict=blocked` + `qa_gate_not_passed`
 3. 把原因原样报给用户，给出修复路径
 

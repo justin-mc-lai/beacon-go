@@ -37,7 +37,7 @@ func TestPluginManifestLists1Plus6(t *testing.T) {
 	}
 	want := make([]string, 0, len(IDs()))
 	for _, id := range IDs() {
-		want = append(want, "./skills/"+id)
+		want = append(want, "./skills/"+InstallDirName(id))
 	}
 	if len(plugin.Skills) != len(want) {
 		t.Fatalf("plugin skills = %v want %v", plugin.Skills, want)

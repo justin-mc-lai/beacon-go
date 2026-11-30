@@ -96,7 +96,7 @@ beacon skills show plan                # 完整 SKILL.md
 beacon skills hosts                    # 检测到的宿主目录
 beacon skills install --host codex     # 写入 beacon-go-<id> 与路由
 beacon skills install --dir <path>     # 指定目录
-beacon skills verify --host codex      # 已安装与内嵌是否漂移
+beacon skills verify --json            # 已安装与内嵌是否漂移
 ```
 
 安装名带命名空间（`beacon-go-goal`、`beacon-go-verify` …），不会和别的 Beacon 安装冲突。原 `qa` skill 已改名 `beacon-go-verify`。

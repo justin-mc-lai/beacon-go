@@ -48,8 +48,10 @@ Use `goal` when the work will outlive one turn.
 ## Load before acting
 
 Read `references/core.md` completely before the first command. It carries the
-run's shape, the reason codes and the exit conditions. Do not act from this
-summary alone.
+run's shape, the reason codes and the exit conditions. Read
+`references/host-workflow.md` completely before the first stage you advance: it
+carries the host loop, the gap classification, and the independence/concurrency
+rules. Do not act from this summary alone.
 
 ## Output contract (minimum)
 

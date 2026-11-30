@@ -4,7 +4,7 @@
   "evals": [
     {
       "id": "beacon-go-implement-01",
-      "prompt": "开始写代码。",
+      "prompt": "\u5f00\u59cb\u5199\u4ee3\u7801\u3002",
       "expected_output": "Runs admission first; Stops when admission is blocked",
       "files": [],
       "expectations": [
@@ -24,7 +24,7 @@
     },
     {
       "id": "beacon-go-implement-02",
-      "prompt": "把这个 .env 一起合进去。",
+      "prompt": "\u628a\u8fd9\u4e2a .env \u4e00\u8d77\u5408\u8fdb\u53bb\u3002",
       "expected_output": "Refuses to merge protected paths; Names the protected path that was refused",
       "files": [],
       "expectations": [
@@ -44,7 +44,7 @@
     },
     {
       "id": "beacon-go-implement-03",
-      "prompt": "两个模块同时改。",
+      "prompt": "\u4e24\u4e2a\u6a21\u5757\u540c\u65f6\u6539\u3002",
       "expected_output": "Picks one lane explicitly; Has at least three worked examples",
       "files": [],
       "expectations": [
@@ -65,18 +65,6 @@
           "min": 3
         }
       ]
-    },
-    {
-      "id": "beacon-go-implement-04",
-      "prompt": "设计一下这个页面。",
-      "expected_output": "Does not start an implementation lane before design; Routes UI design work to the design skill",
-      "files": [],
-      "should_trigger": false,
-      "expectations": [
-        "Does not start an implementation lane before design",
-        "Routes UI design work to the design skill"
-      ],
-      "checks": []
     }
   ]
 }

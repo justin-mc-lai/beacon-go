@@ -1,7 +1,7 @@
 {
   "name": "beacon-go",
   "version": "0.0.1",
-  "description": "Beacon Go — evidence-first requirement truth and hard gates for coding agents. Skills that can prove they did the work.",
+  "description": "Beacon Go \u2014 evidence-first requirement truth and hard gates for coding agents. Skills that can prove they did the work.",
   "author": {
     "name": "justin-mc-lai",
     "url": "https://github.com/justin-mc-lai"
@@ -18,12 +18,12 @@
     "skills"
   ],
   "skills": [
-    "./skills/goal",
-    "./skills/plan",
-    "./skills/truth",
-    "./skills/change",
-    "./skills/implement",
-    "./skills/verify",
-    "./skills/release"
+    "./skills/beacon-go-goal",
+    "./skills/beacon-go-plan",
+    "./skills/beacon-go-truth",
+    "./skills/beacon-go-change",
+    "./skills/beacon-go-implement",
+    "./skills/beacon-go-verify",
+    "./skills/beacon-go-release"
   ]
 }
