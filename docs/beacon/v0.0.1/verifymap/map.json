@@ -868,6 +868,1435 @@
       ]
     },
     {
+      "derived_from": "8d502ee58731caeee59a90487e7dd9cc69d0b3cf63df590a43a72486ba44277c",
+      "node_id": "n_98b8e4636f44",
+      "purpose": "来源必须逐项交代：已覆盖、用户确认排除或未知；受影响范围有未决项时不得冻结。",
+      "sub_features": [
+        {
+          "id": "disposition",
+          "statement": "来源三态登记"
+        },
+        {
+          "id": "blocking",
+          "statement": "未决项阻塞受影响范围冻结"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon plan code2truth"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "证据接手与候选交接",
+            "command": "go test ./internal/cli -run '^TestPlanCode2TruthContinuesWithoutRequirementPackageOrTree$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "三态清单由宿主在候选树阶段维护，内核不落库"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/complete-source-disposition.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "内核没有 covered/excluded/unknown 三态登记，只有候选 claim 与 coverage_manifest 的交接提示"
+      ]
+    },
+    {
+      "derived_from": "160619ea76b4177d698d6226a0e79f0a72214ad3d5969041386848df3f8e6c29",
+      "node_id": "n_6f39d446cc46",
+      "purpose": "原要求、当前行为与建议分别登记，未裁决冲突不得写入正式树。",
+      "sub_features": [
+        {
+          "id": "conflict",
+          "statement": "冲突在选择阶段被拒"
+        },
+        {
+          "id": "no-auto-ac",
+          "statement": "缺陷不被自动转成 AC"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon plan apply"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "既有冲突在写入前拒绝",
+            "command": "go test ./internal/orchestrator -run '^TestSDDProposalSelectionRefusesExistingConflictsBeforeWrites$' -count=1",
+            "expected": "ok beacon-go/internal/orchestrator"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "拒绝必须发生在写入之前"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/explicit-conflict-decision.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "裁决本身是人的决定，内核只保证不偷偷写入"
+      ]
+    },
+    {
+      "derived_from": "24058fd04b6b714cd830dd835ec72483f0adc98c6335ca53436b8c6a0cc08bac",
+      "node_id": "n_b91ad80b2c0f",
+      "purpose": "未审阅的候选不得写入 canonical，正式树字节保持不变；当前有效审阅才允许形成草稿。",
+      "sub_features": [
+        {
+          "id": "review-first",
+          "statement": "写 canonical 前必须有审阅"
+        },
+        {
+          "id": "no-byte-change",
+          "statement": "拒绝时正式树字节不变"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon plan apply"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "只有通过校验的候选才落草稿",
+            "command": "go test ./internal/orchestrator -run '^TestSDDProposalSelectionMaterializesOnlyValidatedTwoFileDraft$' -count=1",
+            "expected": "ok beacon-go/internal/orchestrator"
+          },
+          {
+            "action": "自审与过期内容被拒",
+            "command": "go test ./internal/orchestrator -run '^TestSDDReviewRejectsSelfAndStaleContent$' -count=1",
+            "expected": "ok beacon-go/internal/orchestrator"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "拒绝时不能留下半份文件"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/review-before-canonical.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "审阅通过不等于用户批准"
+      ]
+    },
+    {
+      "derived_from": "28e7df8b0c2a2245a6828976edaacac2bfb780c0c752f958ad2b9fb3655a331e",
+      "node_id": "n_2b67ee02d3e4",
+      "purpose": "回执绑定作用域内来源快照、候选与覆盖清单；任一相关内容漂移即拒绝，无关文件与证据追加不触发重审。",
+      "sub_features": [
+        {
+          "id": "snapshot",
+          "statement": "回执绑定来源快照"
+        },
+        {
+          "id": "drift-rejected",
+          "statement": "内容漂移即失效"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon verify leaf"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "过期内容阻塞核销",
+            "command": "go test ./internal/cli -run '^TestDeliveryReceiptStaleBlocksRollupAndDelivery$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "绑定对象是内容哈希，不是时间戳"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/review-current-inputs.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "证据追加不改合同指纹，因此不触发需求重审"
+      ]
+    },
+    {
+      "derived_from": "a2000b24037dd8c1592372b6f336164e31813e07c95b9cef530c8fce9c48469e",
+      "node_id": "n_aa3970366aa4",
+      "purpose": "首次冻结需要整树 HTML 与覆盖清单的当前批准；内容变化后旧批准失效，独立 Reviewer 不能替代用户确认。",
+      "sub_features": [
+        {
+          "id": "scope-approval",
+          "statement": "批准绑定精确范围"
+        },
+        {
+          "id": "approval-expires",
+          "statement": "内容变化后批准失效"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon goal run --authorization"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "未审阅与自审被拒",
+            "command": "go test ./internal/cli -run '^TestTreeNativeRunRejectsUnreviewedPartialAndSelfReview$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "批准是针对具体内容的，不是针对人"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/approve-exact-tree-scope.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "独立审阅 pass 不等于用户已确认"
+      ]
+    },
+    {
+      "derived_from": "0e462f2f7e5d8975f587b368d0d83c8a09b5da45079bf306d1375c391c5223dd",
+      "node_id": "n_728a47503983",
+      "purpose": "旧格式包在 canonical 树存在后不可继续交付；旧文档与旧状态只作审计来源，不授予当前状态。",
+      "sub_features": [
+        {
+          "id": "legacy-read-only",
+          "statement": "旧写入路径被拒"
+        },
+        {
+          "id": "no-state-grant",
+          "statement": "旧 verified/gate 不授予当前状态"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon truth freeze"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "canonical 树存在时拒绝旧包写入",
+            "command": "go test ./internal/cli -run '^TestLegacyPackageWritesRefusedWhenCanonicalTreeExists$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "读旧文档可以，写不行"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/history-read-only.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "旧血缘不作为产品树节点"
+      ]
+    },
+    {
+      "derived_from": "df1553e225ae4d3b0d0c93ac93a72e36dfbcca66ed8b95878344575a282dc001",
+      "node_id": "n_80e13c42215c",
+      "purpose": "已有正式树后，增删改移动都要当前审阅、基线与影响范围；祖先失效与自底向上 refreeze 保持一致。",
+      "sub_features": [
+        {
+          "id": "reviewed-entry",
+          "statement": "非 change 入口不能绕过"
+        },
+        {
+          "id": "cascade",
+          "statement": "祖先标 change_pending 后 refreeze"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon change request"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "未审阅的部分候选被拒",
+            "command": "go test ./internal/cli -run '^TestTreeNativeRunRejectsUnreviewedPartialAndSelfReview$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          },
+          {
+            "action": "子树失效与 refreeze",
+            "command": "go test ./internal/cli -run '^TestSubtreeChangeCascadeAndRefreeze$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "变更必须带 base 指纹，乐观并发"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/reviewed-change-entry.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "‘当前独立审阅’由宿主与 tree run 授权承担，内核只校验绑定"
+      ]
+    },
+    {
+      "derived_from": "19c56b5a155cd5c449fd7321846d103261a064170301a3bb0b1746987965de7d",
+      "node_id": "n_e35350f13b1a",
+      "purpose": "宿主启动与候选生成独立的 Reviewer；自审、缺回执或有阻塞发现都拒绝。内核只核验登记。",
+      "sub_features": [
+        {
+          "id": "independent",
+          "statement": "reviewer 与 maker 必须不同"
+        },
+        {
+          "id": "kernel-verifies-only",
+          "statement": "内核不执行 reviewer"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon verify leaf"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "自审与过期内容被拒",
+            "command": "go test ./internal/orchestrator -run '^TestSDDReviewRejectsSelfAndStaleContent$' -count=1",
+            "expected": "ok beacon-go/internal/orchestrator"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "内核不启动 agent，也不调 LLM"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/host-independent-reviewer.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "身份字符串不同不等于真实独立执行"
+      ]
+    },
+    {
+      "derived_from": "bd3ea5b89cbeb3d5692855c9c09a12f2d0dbe4a91df75af19a2f490dad91df09",
+      "node_id": "n_59cde1302a50",
+      "purpose": "回执包含生成者、审阅者、独立执行标识、输入指纹、发现与真实工件 hash；空白、篡改、零评估与只改姓名都拒绝。",
+      "sub_features": [
+        {
+          "id": "fields",
+          "statement": "回执字段完整"
+        },
+        {
+          "id": "tamper",
+          "statement": "篡改与零评估被拒"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon verify leaf"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "回执缺项与篡改被拒",
+            "command": "go test ./internal/cli -run '^TestDeliveryReceiptCLIRefusals$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "结论必须绑定工件 hash，不是文字描述"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/verifiable-review-artifact.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "宿主不支持独立执行时应报阻塞"
+      ]
+    },
+    {
+      "derived_from": "1efd0b3e825eb786e2afbaacf9b49e76146ad6a78b3cadce13a4c582afbadcb5",
+      "node_id": "n_735a61182926",
+      "purpose": "真实 CLI 的成功链与各类拒绝链都有实际输出；真实项目产出的候选不自动冻结或安装。",
+      "sub_features": [
+        {
+          "id": "success-chain",
+          "statement": "三类输入成功链真实可跑"
+        },
+        {
+          "id": "refusal-chain",
+          "statement": "缺审阅/同执行者/过期内容被拒"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "go test ./e2e/portableacceptance"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "严格交付守卫真实执行",
+            "command": "go test ./e2e/portableacceptance -run '^TestPortableStrictDeliveryGuard$' -count=1",
+            "expected": "ok beacon-go/e2e/portableacceptance"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "fixture 通过不等于真实项目已批准"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/fixture-and-real-project-proof.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "未批准的树不冻结、不安装、不发布"
+      ]
+    },
+    {
+      "derived_from": "5a88b50e3614c6657a200cf27d55d450257a995903f3575a8499c55d3227f798",
+      "node_id": "n_1e5befaced53",
+      "purpose": "调查全部授权来源并记录覆盖；已有节点逐项保留、合并或废弃都要有解释，未知项明确暴露。",
+      "sub_features": [
+        {
+          "id": "sources",
+          "statement": "来源逐项记录"
+        },
+        {
+          "id": "reuse",
+          "statement": "已有节点复用不重键"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon plan code2truth"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "无包无树也能产出候选",
+            "command": "go test ./internal/cli -run '^TestPlanCode2TruthContinuesWithoutRequirementPackageOrTree$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "未知项必须留白，不能填零"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/full-source-reconstruction.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "候选数量不是覆盖率证明"
+      ]
+    },
+    {
+      "derived_from": "4afd99e8dfcb2bf217e38bbcbe2ab922ed6a81adc2d28524430338e791347202",
+      "node_id": "n_e506894cbc62",
+      "purpose": "当前行为、缺陷与建议改进分别列明来源与取舍；未批准的改进不进入本轮范围。",
+      "sub_features": [
+        {
+          "id": "three-kinds",
+          "statement": "行为/缺陷/建议分开"
+        },
+        {
+          "id": "not-auto-ac",
+          "statement": "建议不自动变需求"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon plan code2truth"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "候选 claim 带来源且仅候选身份",
+            "command": "go test ./internal/cli -run '^TestPlanCode2TruthContinuesWithoutRequirementPackageOrTree$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "claim 的 authority 必须是 candidate_only"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/separate-behavior-defect-proposal.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "内核 claim 没有 behavior/defect/proposal 分类字段，三类区分目前靠宿主写作纪律"
+      ]
+    },
+    {
+      "derived_from": "6e1fc921ebb744295e7928e27ad2a21ae37a75c67db4c71972556231e6eab0ff",
+      "node_id": "n_7ea972bdf978",
+      "purpose": "旧报告与旧门禁不能授予当前 verified；证据必须针对当前候选重跑登记。",
+      "sub_features": [
+        {
+          "id": "rerun",
+          "statement": "针对当前候选重跑"
+        },
+        {
+          "id": "layered",
+          "statement": "hash verified / tree verified / gate pass 分层"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon verify leaf"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "旧证据过期阻塞核销",
+            "command": "go test ./internal/cli -run '^TestDeliveryReceiptStaleBlocksRollupAndDelivery$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "分层结论不能相互替代"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/fresh-contract-evidence.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "测试方法可复用，证据不可复用"
+      ]
+    },
+    {
+      "derived_from": "716b2b1fde881324218e27d9dce971fb9010607ddae26001b50972e2272428c4",
+      "node_id": "n_78979fb9e9a6",
+      "purpose": "缺树、未冻结、change_pending 或合同漂移时，实现与交付阶段明确拒绝；候选调查不被误阻塞。",
+      "sub_features": [
+        {
+          "id": "binding-required",
+          "statement": "进入实现前必须有绑定"
+        },
+        {
+          "id": "survey-not-blocked",
+          "statement": "候选调查不受阻"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon goal tick"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "阶段机要求绑定合同",
+            "command": "go test ./internal/orchestrator -run '^TestTreeStageMachineBindingGate$' -count=1",
+            "expected": "ok beacon-go/internal/orchestrator"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "拒绝要给出具体 reason code"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/frozen-tree-required.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "缺树本身不是 plan 调查的阻塞"
+      ]
+    },
+    {
+      "derived_from": "6b9468cd0beeed816e36b55dd402dceadbeaeb7ea364622820a609dac3ac3226",
+      "node_id": "n_d1399763393c",
+      "purpose": "run、准入、verify、门禁、release 都用显式的 project/version/node/scope 与合同指纹和证据，不读旧格式包。",
+      "sub_features": [
+        {
+          "id": "explicit-scope",
+          "statement": "显式作用域参数"
+        },
+        {
+          "id": "no-package",
+          "statement": "不生成旧包作为中间层"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon goal run --node"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "无旧包也能创建并准入",
+            "command": "go test ./internal/cli -run '^TestTreeNativeRunCreatesAdmitsWithoutPackage$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "旧包删除或篡改不得改变运行结论"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/no-package-delivery-authority.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "不伪造 FeatureID 来复用旧账本"
+      ]
+    },
+    {
+      "derived_from": "e030c96b10af3e1f37d032928093dfd111b0fe549b8eae9223d4de0c5ebcc912",
+      "node_id": "n_1c00934a592b",
+      "purpose": "缺陷回流走同一个 change request 入口，生成 change_id 后进入实现闭环。",
+      "sub_features": [
+        {
+          "id": "change-id",
+          "statement": "request 生成 change_id"
+        },
+        {
+          "id": "closed-loop",
+          "statement": "记录进入实现闭环"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon change request --node \u003cid\u003e --summary \u003ctext\u003e"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "两个执行者各自请求",
+            "command": "go test ./internal/cli -run '^TestChangeRequestTwoExecutors$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "缺陷也是变更，不走旁路"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/defect-to-change.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "没有 base 指纹的请求会被拒"
+      ]
+    },
+    {
+      "derived_from": "d88deeb00eaf423d0b48153ea2c01c71895c808525612f3bda0348aa2c93b0e9",
+      "node_id": "n_216428d61e27",
+      "purpose": "检查点绑定范围合同、需求指纹、候选与任务引用；合同变化后恢复必须重算并使过期批准失效。",
+      "sub_features": [
+        {
+          "id": "binding",
+          "statement": "检查点绑定合同与候选"
+        },
+        {
+          "id": "invalidate",
+          "statement": "合同变化后恢复被拒"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon goal checkpoint / resume"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "检查点绑定合同",
+            "command": "go test ./internal/orchestrator -run '^TestScopeDeliveryCheckpointBindsContract$' -count=1",
+            "expected": "ok beacon-go/internal/orchestrator"
+          },
+          {
+            "action": "变更后恢复被拒",
+            "command": "go test ./internal/orchestrator -run '^TestScopeDeliveryResumeRejectsChangedContract$' -count=1",
+            "expected": "ok beacon-go/internal/orchestrator"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "恢复不能把中断当成成功"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/checkpoint-recovery.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "resume/recover 不能清除人工门禁"
+      ]
+    },
+    {
+      "derived_from": "536b780440c79eacca9903bc189aeb66bfbd8d6ba2b4a979fa1bf00b6bb9fdff",
+      "node_id": "n_2d82e2f4a3e6",
+      "purpose": "status/check/admit/tick/prepare/confirm/tasks/verifier/complete/release 共用规范化范围与状态迁移规则。",
+      "sub_features": [
+        {
+          "id": "thin-faces",
+          "statement": "薄命令与 goal 结论一致"
+        },
+        {
+          "id": "shared-rules",
+          "statement": "共用同一状态迁移"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon goal status / gate status"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "薄命令与门禁结论一致",
+            "command": "go test ./internal/cli -run '^TestThinFacesAgreeWithGoalAndGate$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "入口多不等于规则多，结论必须一致"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/entrypoint-release.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "旧 program 路径同样受约束"
+      ]
+    },
+    {
+      "derived_from": "96300680b668b851dd6b2d36286a77bcbc3a9c4ed7fa4b2c1bf9c4f7dec5bba1",
+      "node_id": "n_79a3d5d04b76",
+      "purpose": "候选与证据绑定范围指纹、源码候选与执行身份；任一必需任务未核销或证据过期都阻塞整体。",
+      "sub_features": [
+        {
+          "id": "rollup",
+          "statement": "叶子通过不等于整体通过"
+        },
+        {
+          "id": "stale",
+          "statement": "过期/篡改/错范围证据阻塞"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon verify rollup"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "过期证据阻塞 rollup 与交付",
+            "command": "go test ./internal/cli -run '^TestDeliveryReceiptStaleBlocksRollupAndDelivery$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "hash verified / tree verified / gate pass 分层"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/evidence-rollup.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "局部通过不能替代整体核销"
+      ]
+    },
+    {
+      "derived_from": "4111764d4df5760b4ff9860d12c5ff0ec93ebb8c8abe3023d2e95782689e6c77",
+      "node_id": "n_96952d72c093",
+      "purpose": "所有执行入口检查范围冻结、当前确认、committed baseline、worktree 绑定与拓扑。",
+      "sub_features": [
+        {
+          "id": "admission",
+          "statement": "准入检查全部前置"
+        },
+        {
+          "id": "no-partial",
+          "statement": "单个 feature 冻结不能放行其余 draft"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon implement admit"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "未提交基线时准入被拒",
+            "command": "go test ./internal/cli -run '^TestTreeNativeRunGitAdmissionRequiresCommittedBaselineAndTopology$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "包装层不能绕过准入"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/scope-admission.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "dirty policy 与 topology 一起检查"
+      ]
+    },
+    {
+      "derived_from": "f65650ccd1e3e99129d57c6c0a5268687cabe0984975e5239005da92bf58ee35",
+      "node_id": "n_c085c6eac582",
+      "purpose": "单 feature 与多模块交付都绑定明确版本、节点、依赖闭包与需求指纹，validate/persist/query 共用同一结果。",
+      "sub_features": [
+        {
+          "id": "closure",
+          "statement": "依赖闭包解析"
+        },
+        {
+          "id": "lineage",
+          "statement": "显式 baseline 与 lineage"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon change request --base-fingerprint"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "显式基线血缘",
+            "command": "go test ./internal/cli -run '^TestChangeLineageExplicitBaseline$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "空/重复/跨版本/循环依赖都要拒"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/scope-binding.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "历史同名不能靠名字匹配"
+      ]
+    },
+    {
+      "derived_from": "0fa81049dd39277b7f6eeb718f4595773b25fd4d51a7065e3e279dd3defe9284",
+      "node_id": "n_962d573b8698",
+      "purpose": "从确认范围确定性生成依赖任务与稳定 ID，重试和恢复不重复建任务。",
+      "sub_features": [
+        {
+          "id": "deterministic",
+          "statement": "任务由范围确定性生成"
+        },
+        {
+          "id": "idempotent",
+          "statement": "重试不重复建任务"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon implement tasks"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "任务状态与失败报告",
+            "command": "go test ./internal/cli -run '^TestImplementTasksCLIStatusRunAndFailureReport$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "内核不调 LLM/agent"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/task-expansion.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "真并发的唯一写入口要双执行者证明"
+      ]
+    },
+    {
+      "derived_from": "9124c7f02f2db9a5047cd5f62192c42fb88f4156240df188f47862d5d5b67579",
+      "node_id": "n_e203874ad8d4",
+      "purpose": "注册项目后 current_version 为 v0.0.1，注册是唯一入口。",
+      "sub_features": [
+        {
+          "id": "register",
+          "statement": "注册后成为 current"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon projects register"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "注册、列举与展示",
+            "command": "go test ./internal/cli -run '^TestProjectsRegisterListShowClosure$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "注册是写操作，读取不建项目"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/self-project-register.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "重复注册不会产生第二个 current"
+      ]
+    },
+    {
+      "derived_from": "a05c37f7624877e0a31c7e9f9f9378010990c2e6e553beaa4da0759a9602d763",
+      "node_id": "n_b935c7e6837a",
+      "purpose": "doctor rebuild-tree 对本仓退出 0，rebuilt 数等于索引节点数。",
+      "sub_features": [
+        {
+          "id": "rebuild",
+          "statement": "重建数量与索引一致"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon doctor rebuild-tree"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "重建与渲染",
+            "command": "go test ./internal/cli -run '^TestTreeMigrateReadAuditAndIdempotency$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "重建是派生，不是需求写入"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/self-rebuild-tree.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "SQLite 索引可重建，canonical JSON 才是权威"
+      ]
+    },
+    {
+      "derived_from": "3afaa347a1999632788f9a2569517f4b22113d939c23c2bc084a3575838a3283",
+      "node_id": "n_657f878cb0ab",
+      "purpose": "整个测试套件全绿是本仓的自我验证底线。",
+      "sub_features": [
+        {
+          "id": "full-suite",
+          "statement": "go test ./... 全绿"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "go test ./... -count=1"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "跑完整套件",
+            "command": "go test ./... -count=1",
+            "expected": "全部包 ok"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "全绿不等于需求已被验证"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/self-test-suite.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "它证明的是没有回归，不是行为正确"
+      ]
+    },
+    {
+      "derived_from": "f6e6de2016b747ecb76424f10dbc97188520c813e8c3307c144be7cd85245e8c",
+      "node_id": "n_34b30e01b511",
+      "purpose": "truth 的 prepare 用现有 renderer 生成本轮 HTML 与派生覆盖清单，绑定本轮 scope 与依赖闭包。",
+      "sub_features": [
+        {
+          "id": "prepare",
+          "statement": "prepare 生成本轮 HTML"
+        },
+        {
+          "id": "binding",
+          "statement": "绑定 scope 与闭包"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon truth prepare"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "prepare/check/tick 串联",
+            "command": "go test ./internal/cli -run '^TestStableWorkflowPrepareCheckAndTick$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "派生 HTML 不是需求真相"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/auto-workspace.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "prepare 成功不等于阶段交付"
+      ]
+    },
+    {
+      "derived_from": "1db56bd0f356944ab4b7d94ccc6fd7c04b468bd1e5411d135be2b86475e4fe88",
+      "node_id": "n_6f4b7f484e23",
+      "purpose": "已有树的增删改废弃统一经顶层 change 入口，按节点状态授权后落树；两轮变更在同一 canonical 上连续交付。",
+      "sub_features": [
+        {
+          "id": "single-entry",
+          "statement": "grow/request/deprecate 是唯一入口"
+        },
+        {
+          "id": "two-rounds",
+          "statement": "连续两轮变更交付"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon change continue"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "两轮变更连续交付",
+            "command": "go test ./internal/cli -run '^TestChangeContinueApplyTwoDeliveries$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "不得另建隐式变更入口"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/continuous-tree-evolution.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "闭包外的 future draft 不拖累本轮"
+      ]
+    },
+    {
+      "derived_from": "879709ead2c8e78e7001e22d1eea5129b57edfb3cf8cb87567e0526d37719bfe",
+      "node_id": "n_8452f7536218",
+      "purpose": "合同只引用 canonical node ID 并逐项登记源 AC 覆盖，同一源 AC 恰好覆盖一次。",
+      "sub_features": [
+        {
+          "id": "ids-only",
+          "statement": "只引用 canonical ID"
+        },
+        {
+          "id": "once",
+          "statement": "每个源 AC 恰好覆盖一次"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon truth prepare"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "归属与拒绝路径",
+            "command": "go test ./internal/orchestrator -run '^TestStableWorkflowOwnershipAndRefusals$' -count=1",
+            "expected": "ok beacon-go/internal/orchestrator"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "同文多来源可合并，不强制复制正文"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/ownership-preview.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "重复覆盖同一源 AC 是错"
+      ]
+    },
+    {
+      "derived_from": "1c3b44522622166106f4c85aeda89ce0ce1f01769bf1e9e4ed8fbedaaadd18c4",
+      "node_id": "n_366977ee5808",
+      "purpose": "Go 选择器绑定 package 与 required_tests，test_files 在运行时发现记录；新增测试无需改 Spec。",
+      "sub_features": [
+        {
+          "id": "selector",
+          "statement": "选择器绑定 package 与 required_tests"
+        },
+        {
+          "id": "discovery",
+          "statement": "test_files 运行时发现"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon implement capture"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "新增无关测试不改合同",
+            "command": "go test ./internal/cli -run '^TestCaptureAllowsUnrelatedPackageTestWithoutRefreeze$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "声明集合仍参与 test hash"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/selector-snapshot.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "v1 显式清单保持兼容"
+      ]
+    },
+    {
+      "derived_from": "3621a39dd7374d51356d7476d6dc8814fb613e25412767c483199fa99f0c71f5",
+      "node_id": "n_f6ba4267d5d0",
+      "purpose": "只读 check/status 与 tick 共享阶段事实，输出阶段、缺口、下一步与责任人；查询不写账本。",
+      "sub_features": [
+        {
+          "id": "shared",
+          "statement": "check/status 与 tick 同源"
+        },
+        {
+          "id": "read-only",
+          "statement": "查询不写账本"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon goal workflow check"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "check 与 tick 同源",
+            "command": "go test ./internal/cli -run '^TestStableWorkflowPrepareCheckAndTick$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "恢复不能跳步"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/shared-decision.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "不借 latest 隐式作用域"
+      ]
+    },
+    {
+      "derived_from": "b7949e904f7a6af8adac013480448431abcc1855debd179674b689cb8bd1d051",
+      "node_id": "n_b5eb77526785",
+      "purpose": "显式 project/version/feature/run 绑定稳定合同；plan 只做调查与澄清，不要求已有树或 HTML。",
+      "sub_features": [
+        {
+          "id": "binding",
+          "statement": "显式绑定四要素"
+        },
+        {
+          "id": "plan-is-investigation",
+          "statement": "plan 阶段不要求树"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon goal entry-contract"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "入口合同与阶段计划",
+            "command": "go test ./internal/cli -run '^TestGoalEntryContractAndResumePackCLI$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "阶段技能与责任要显式可读"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/stage-contract.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "plan 产出不是冻结需求"
+      ]
+    },
+    {
       "derived_from": "621d7f106b71bbd3b8bc7f926975940be55b9c17fb27b9ac56cb94503c3ec1cb",
       "node_id": "n_17162700446e",
       "purpose": "树视图渲染出 Gate 判定区，逐条列出 gate、判定与 reason code，未评估时给出明确原因码。",
