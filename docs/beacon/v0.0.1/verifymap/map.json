@@ -30,6 +30,11 @@
         ],
         "steps": [
           {
+            "action": "篡改 invocation report 后重跑 qa 门禁",
+            "command": "go test ./internal/cli -run '^TestQAGateBlocksStaleAfterExecutionReportTamper$' -count=1",
+            "expected": "ok beacon-go/internal/cli，错误含 qa_execution_stale，检查项为 TC-001:stale"
+          },
+          {
             "action": "让已登记工件过期后重算",
             "command": "go test ./internal/orchestrator -run '^TestCaptureSDDLedgerExecutedAndStale$' -count=1",
             "expected": "ok beacon-go/internal/orchestrator，stale 被识别"
@@ -55,7 +60,8 @@
         ]
       },
       "gotchas": [
-        "当前没有单测直接断言 qa_execution_stale 字面值，靠 stale 检测与严格交付守卫两条链合并证明；补一条字面断言会更硬"
+        "判定只认文件内容哈希，改 mtime 不会触发 stale",
+        "篡改 invocation report 会把整轮 TC 检查标为 stale，不只标一条"
       ]
     },
     {
