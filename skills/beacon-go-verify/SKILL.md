@@ -74,6 +74,10 @@ reached, driven and proven. It is not a second requirement authority.
    through `beacon change request`).
 6. None of these commands freeze, verify or pass a gate. A host-run drive is what
    produces proof; the map commands only say the recipe is coherent.
+7. Re-run every recipe before trusting the map as a whole:
+   `bash scripts/run_verification_map.sh` executes each declared step and fails
+   on the first stale recipe. It is opt-in and slow, so run it before a release
+   or overnight, not on every edit.
 
 ## Route examples
 
