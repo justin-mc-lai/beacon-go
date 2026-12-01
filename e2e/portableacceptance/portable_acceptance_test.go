@@ -276,9 +276,18 @@ func TestPortableTreeHTMLPanels(t *testing.T) {
 		t.Fatal(err)
 	}
 	raw := string(bytes)
-	for _, want := range []string{"gate-panel", "Gate 判定", "data-bind-ac=", "data-bind-testcase="} {
+	for _, want := range []string{"需求地图", "项目由这些部分组成", "gate-panel", "Gate 判定", "index-tree.html"} {
 		if !strings.Contains(raw, want) {
 			t.Fatalf("html missing %q", want)
+		}
+	}
+	detail, err := os.ReadFile(filepath.Join(project, ".beacon", "artifacts", "tree", "v0.0.1", "index-tree.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"需求工作台", "tree-pane", "detail-pane", "fsm-pane", "需求地图"} {
+		if !strings.Contains(string(detail), want) {
+			t.Fatalf("detail tree missing %q", want)
 		}
 	}
 	ctx, cancel := context.WithCancel(context.Background())

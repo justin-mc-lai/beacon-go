@@ -11,9 +11,11 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"beacon-go/internal/architecture"
 	"beacon-go/internal/core"
 	"beacon-go/internal/intenttree"
 	"beacon-go/internal/orchestrator"
+	"beacon-go/internal/reqmap"
 	"beacon-go/internal/store"
 	buildversion "beacon-go/internal/version"
 )
@@ -132,15 +134,21 @@ func newTreeReadCmd(use, op, short string) *cobra.Command {
 				return nil
 			}
 			if format == "html" {
-				data, err := renderCurrentTree(dir, projRoot, idx, intenttree.RenderContext{
-					RequirementVersion: idx.Version, History: treeHistoryLinks(dir, true),
-					Changes: treeChangeLinks(dir), NodeHistory: treeNodeHistory(dir, true),
-				})
+				def := filepath.Join(projRoot, ".beacon", "artifacts", "tree", idx.Version, "index.html")
+				mapPath, treePath := htmlRenderPaths(outPath, def)
+				mapData, err := renderCurrentMap(projRoot, dir, idx, filepath.Base(treePath))
 				if err != nil {
 					return err
 				}
-				def := filepath.Join(projRoot, ".beacon", "artifacts", "tree", idx.Version, "index.html")
-				p, werr := writeTreeRender(outPath, "", def, data)
+				treeData, err := renderCurrentDetailTree(projRoot, dir, idx, filepath.Base(mapPath))
+				if err != nil {
+					return err
+				}
+				p, werr := writeTreeRender(mapPath, "", mapPath, mapData)
+				if werr != nil {
+					return werr
+				}
+				tp, werr := writeTreeRender(treePath, "", treePath, treeData)
 				if werr != nil {
 					return werr
 				}
@@ -157,10 +165,12 @@ func newTreeReadCmd(use, op, short string) *cobra.Command {
 						return err
 					}
 				}
-				fmt.Fprintf(cmd.OutOrStdout(), "wrote %s (%d bytes, sha256=%s, source=%s)\n", p, len(data), hashHex(data), intenttree.SourceHash(idx))
-				fmt.Fprintln(cmd.OutOrStdout(), "派生产物，勿提交；权威源见 docs/beacon/"+idx.Version+"/")
-				if outPath != "" && !isInside(projRoot, p) {
-					fmt.Fprintln(cmd.OutOrStdout(), "note: --out 指向项目外；该文件不会被项目的 .gitignore 覆盖")
+				out := cmd.OutOrStdout()
+				fmt.Fprintf(out, "wrote %s (%d bytes, sha256=%s, source=%s)\n", p, len(mapData), hashHex(mapData), intenttree.SourceHash(idx))
+				fmt.Fprintf(out, "wrote %s (%d bytes, sha256=%s)\n", tp, len(treeData), hashHex(treeData))
+				fmt.Fprintln(out, "派生产物，勿提交；权威源见 docs/beacon/"+idx.Version+"/")
+				if outPath != "" && (!isInside(projRoot, p) || !isInside(projRoot, tp)) {
+					fmt.Fprintln(out, "note: --out 指向项目外；该文件不会被项目的 .gitignore 覆盖")
 				}
 				return nil
 			}
@@ -176,6 +186,53 @@ func newTreeReadCmd(use, op, short string) *cobra.Command {
 	c.Flags().BoolVar(&asJSON, "json", false, "print JSON (default)")
 	c.AddCommand(newTreeServeCmd())
 	return c
+}
+
+func htmlRenderPaths(outPath, defaultPath string) (string, string) {
+	if outPath == "" {
+		return defaultPath, filepath.Join(filepath.Dir(defaultPath), "index-tree.html")
+	}
+	ext := filepath.Ext(outPath)
+	if ext == "" {
+		ext = ".html"
+	}
+	return outPath, strings.TrimSuffix(outPath, filepath.Ext(outPath)) + "-tree" + ext
+}
+
+func renderCurrentMap(projRoot, dir string, idx intenttree.Index, treeHref string) ([]byte, error) {
+	bodies := map[string]intenttree.Node{}
+	for _, entry := range idx.Nodes {
+		node, err := intenttree.ReadNode(dir, entry.ID)
+		if err != nil {
+			return nil, err
+		}
+		bodies[entry.ID] = node
+	}
+	model, err := architecture.Load(dir)
+	if err != nil {
+		return nil, err
+	}
+	var arch *architecture.Model
+	var warnings []string
+	if len(model.Entities) > 0 || len(model.Relations) > 0 || len(model.Mappings) > 0 {
+		arch = &model
+		warnings = architecture.Validate(model, idx)
+	}
+	verdicts, err := treeGateVerdicts(projRoot, idx.Version, idx, bodies)
+	if err != nil {
+		return nil, err
+	}
+	return reqmap.Render(idx, bodies, reqmap.Options{
+		Version: idx.Version, SourceHash: intenttree.SourceHash(idx),
+		Architecture: arch, ArchitectureWarnings: warnings, GateVerdicts: verdicts,
+		TreeHref: treeHref,
+	}), nil
+}
+
+func renderCurrentDetailTree(projRoot, dir string, idx intenttree.Index, mapHref string) ([]byte, error) {
+	return renderCurrentTree(dir, projRoot, idx, intenttree.RenderContext{
+		RequirementVersion: idx.Version, BackURL: mapHref, BackLabel: "← 需求地图",
+	})
 }
 
 func renderCurrentTree(dir, project string, idx intenttree.Index, rc intenttree.RenderContext) ([]byte, error) {

@@ -62,6 +62,34 @@ Candidate tree only (optional for general discovery; required for inherited func
 4. Never exceed 7 children per expansion; never skip a kind
    (`intent -> module -> feature -> touchpoint`).
 
+### Canonical `proposal.json` (required shape)
+
+`beacon plan expand --children` and `plan apply --proposal` accept exactly this envelope. Do not invent another top-level key.
+
+```json
+{
+  "children": [
+    {
+      "kind": "module",
+      "title": "节点冻结合同",
+      "slug": "node-freeze-contract",
+      "intent": "一句话说明这个节点要达成什么",
+      "acs": ["可验证的验收标准"],
+      "test_cases": [],
+      "verification": {}
+    }
+  ],
+  "provenance": {
+    "model": "<model>",
+    "skill": "beacon-go-plan",
+    "by": "host-agent",
+    "sources": ["GH#52"]
+  }
+}
+```
+
+Rules: `children` is non-empty and at most 7; each child carries `kind` and `title`; kinds follow `intent -> module -> feature -> touchpoint`; leaves carry `acs` and a verification. A top-level `root`, `intent`, `nodes`, `schema` or `schema_version` key is not a proposal and is rejected by `plan expand`.
+
 ## Brownfield intake (pln-brownfield)
 
 Use this mode for existing projects, missing requirements, missing tree nodes,
@@ -121,7 +149,8 @@ For inherited material, map existing node IDs and reconcile duplicates before
 creating new nodes. Do not bulk-copy frozen packages into a parallel tree and call
 that the unified product structure; frozen reorganization uses change/refreeze.
 An optional candidate HTML uses `beacon plan tree --project <root> --version <v> --format html`.
-Return `html_path` and source fingerprint only if actually generated; truth owns
+It is two static pages (human map + companion three-pane detail tree, cross-linked), never a
+service-dependent page; return `html_path` and source fingerprint only if actually generated; truth owns
 the mandatory canonical HTML review and freeze. Existing CLI `plan apply` is a
 tool name, not evidence that canonical formation belongs to the plan stage.
 For a requested full workflow, hand the plan and existing run ID to goal/truth,

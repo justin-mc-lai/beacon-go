@@ -18,7 +18,9 @@ delta 指明新增、修改、移除的节点及来源、指纹、依赖和本�
 1. 将 plan 的调查、范围取舍与可选候选树整理为本轮唯一 canonical 树。
 2. 宿主按既有工具命名 `plan init/expand/apply` 形成节点；每次展开不超过七个子节点。
 3. 每叶有意图来源、可观察 AC、验证命令；覆盖清单列明 covered/excluded/unknown。
-4. `truth tree --format html` 产出真实 HTML，记录路径、source_hash；用户审阅批准当前内容。
+4. `truth tree --format html` 产出两个静态 HTML：`index.html` 需求地图与
+   `index-tree.html` 三栏细节树（互相跳转，可含同页架构分层），记录路径、source_hash；
+   用户审阅批准当前内容。`tree serve` 仅开发调试，不作为验收路径。
 5. `truth node freeze` 自底向上执行并保留回执。叶冻结、父汇总、证据登记、
    harness 只读 hash 校验与 gate/release 评估分层，不互相冒充。
 

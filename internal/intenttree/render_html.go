@@ -28,6 +28,7 @@ type RenderContext struct {
 	NodeHistory        map[string][]NodeRevision
 	GateVerdicts       map[string][]GateVerdictStatus
 	BackURL            string
+	BackLabel          string
 	BindingURL         string
 	BindingToken       string
 	ArchitectureURL    string
@@ -211,7 +212,15 @@ func writeTreePane(b *strings.Builder, idx Index, children map[string][]IndexEnt
 	}
 	b.WriteString(`<aside class="pane tree-pane">`)
 	fmt.Fprintf(b, `<div class="brand">%s</div><div class="sub">需求树 · %d 节点</div>`, esc(root.Title), len(idx.Nodes))
-	b.WriteString(`<div class="tree-tools"><button id="copy-ref" type="button">复制节点引用</button>`)
+	b.WriteString(`<div class="tree-tools">`)
+	if rc.BackURL != "" {
+		label := rc.BackLabel
+		if label == "" {
+			label = "← 当前树"
+		}
+		fmt.Fprintf(b, `<a class="history-link" href="%s">%s</a>`, esc(rc.BackURL), esc(label))
+	}
+	b.WriteString(`<button id="copy-ref" type="button">复制节点引用</button>`)
 	if rc.ArchitectureURL != "" {
 		fmt.Fprintf(b, `<a href="%s">架构视图</a>`, esc(rc.ArchitectureURL))
 	}
@@ -237,15 +246,12 @@ func writeTreePane(b *strings.Builder, idx Index, children map[string][]IndexEnt
 		mode = "本地工作台 · 绑定写回 canonical；冻结节点只读"
 	}
 	fmt.Fprintf(b, `<div class="source-note"><b>权威源</b> tree/index.json · %s<br><b>需求线</b> %s · <b>快照</b> %s<br><b>运行时</b> %s%s<br>%s</div>`, esc(shortHash(SourceHash(idx))), esc(requirement), esc(snapshot), esc(runtime), esc(commit), mode)
-	if rc.BackURL != "" || len(rc.History) > 0 {
+	if len(rc.History) > 0 || len(rc.Changes) > 0 {
 		b.WriteString(`<details class="history"><summary>版本历史`)
 		if len(rc.History) > 0 {
 			fmt.Fprintf(b, `（%d）`, len(rc.History))
 		}
 		b.WriteString(`</summary>`)
-		if rc.BackURL != "" {
-			fmt.Fprintf(b, `<a class="history-link" href="%s">← 当前树</a>`, esc(rc.BackURL))
-		}
 		for _, h := range rc.History {
 			fmt.Fprintf(b, `<a class="history-link" href="%s">%s</a>`, esc(h.URL), esc(h.Label))
 		}

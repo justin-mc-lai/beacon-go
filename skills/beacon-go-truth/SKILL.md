@@ -22,6 +22,9 @@ plan 的调查与候选结构是输入，不是冻结需求或实现证据。
 3. 形成 `intent -> module -> feature -> touchpoint`；叶子含可观察 AC 与可执行验证。
    宿主整理 module_count、coverage_manifest、依赖、来源和未知项。
 4. HTML 必交：`beacon truth tree --project <root> --version <v> --format html`。
+   该静态交付是用户唯一审阅桥梁：`index.html` 是中文需求地图（目标、模块卡、架构分层），
+   同目录 `index-tree.html` 是原有三栏细节树（分支/正文/FSM），两页互相跳转；
+   工程细节折叠，架构模型存在时自动同页，不要求 `tree serve`。
    检查真实文件，交 `html_path`、`source_hash` 和本轮范围供用户审阅批准。
    修改后重新生成；旧 HTML、空清单或文件名不证明审阅通过。
 5. 用户批准当前内容后，按内核缺项补齐，使用
