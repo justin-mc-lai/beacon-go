@@ -582,6 +582,106 @@
       "gotchas": [
         "零测试与全部 skip 不算 Red；不适用 TDD 需明确合同"
       ]
+    },
+    {
+      "derived_from": "6832210c17b8ec233d73e2e863e6871d5af9b930fd2f9bf9e621a22a15b4a851",
+      "node_id": "n_1ebfb857b26f",
+      "purpose": "AutoTest 报告里的 TC 顺序与 tests.md 一致，且门禁只有在全部 TC 都 passed 时才通过。",
+      "sub_features": [
+        {
+          "id": "order-matches-tests",
+          "statement": "报告 TC 顺序与 tests.md 声明顺序一致。"
+        },
+        {
+          "id": "all-pass-required",
+          "statement": "任一 TC 非 passed 即阻塞整体通过。"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon verify autotest run / gate evaluate qa"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "preconditions": [
+          "tests.md 声明多条 TC",
+          "runner 按顺序产出结果"
+        ],
+        "steps": [
+          {
+            "action": "按场景跑通过/缺失/失败/阻塞/过期/重复/零测试",
+            "command": "go test ./internal/cli -run '^TestPerTCVerdictCLI$' -count=1",
+            "expected": "ok beacon-go/internal/cli，checks 顺序为 TC-002 后 TC-001，仅全部通过时 gate pass"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "顺序与通过条件一起看，只看通过会漏掉顺序错位"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/tc-to-gate-link.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "重复 TC 会把两条都判为 blocked，不是取其一",
+        "零测试场景根本不产生 TC 检查项"
+      ]
+    },
+    {
+      "derived_from": "2b4e3e42cb665a9e4b080d4c4b7dd03c8b9ab007bc3b1d401c3febba3e285b01",
+      "node_id": "n_2b2a883e7f64",
+      "purpose": "gate evaluate qa --json 的 checks 以 TC-001:pass 这种带 TC 标识加结论的形式暴露每条验收结果。",
+      "sub_features": [
+        {
+          "id": "per-tc-entry",
+          "statement": "每条 TC 一个检查项，形如 TC-\u003cid\u003e:\u003cverdict\u003e。"
+        },
+        {
+          "id": "ok-flag",
+          "statement": "ok 标志与结论一致，pass 为真其余为假。"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon gate evaluate qa --json"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "preconditions": [
+          "tests.md 至少声明一条 TC"
+        ],
+        "steps": [
+          {
+            "action": "检查 checks 里的 TC 条目形态",
+            "command": "go test ./internal/cli -run '^TestPerTCVerdictCLI$' -count=1",
+            "expected": "ok beacon-go/internal/cli，pass 场景出现 TC-001:pass 且 ok=true"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "结论要能逐条定位到 TC，不接受整包通过"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/tc-verdict-detail.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "阻塞场景下未执行的 TC 显示 :blocked，不是缺项"
+      ]
     }
   ]
 }
