@@ -1,25 +1,25 @@
 ==================================================================
 Beacon Go P6 E2E — full chain
-started: 2026-12-01 21:58:38 CST
+started: 2026-12-01 22:09:14 CST
 beacon:  /Users/hainagou-laikunqi/Developer/personal/beacon-go/e2e/../bin/beacon
 Beacon CLI v0.0.1
-workspace:        /tmp/beacon-e2e.8JfILIGD
-BEACON_STORE_PATH=/tmp/beacon-e2e.8JfILIGD/beacon.db (isolated temp store)
-project:          /tmp/beacon-e2e.8JfILIGD/proj
+workspace:        /tmp/beacon-e2e.LGgVEpn0
+BEACON_STORE_PATH=/tmp/beacon-e2e.LGgVEpn0/beacon.db (isolated temp store)
+project:          /tmp/beacon-e2e.LGgVEpn0/proj
 
 ===== STEP 1: 1 projects register (temp git project) =====
-6213f3f initial commit (README)
+e2ae08e initial commit (README)
 {
-  "id": "proj_a32a07b33e8fb2e150dc3d04",
-  "project_key": "proj--171460f3e1",
-  "root_path": "/private/tmp/beacon-e2e.8JfILIGD/proj",
+  "id": "proj_abd4a27c9d43888a00c00cd6",
+  "project_key": "proj--89ef760d9a",
+  "root_path": "/private/tmp/beacon-e2e.LGgVEpn0/proj",
   "name": "proj",
-  "registered_at": "2026-12-01T13:58:38.371714000Z",
+  "registered_at": "2026-12-01T14:09:14.566701000Z",
   "current_version": "v1.0.0",
   "versions": [
     {
-      "id": "ver_de09e72277c8606a47748f9a",
-      "project_id": "proj_a32a07b33e8fb2e150dc3d04",
+      "id": "ver_5dffd7edeae753e4f57674a5",
+      "project_id": "proj_abd4a27c9d43888a00c00cd6",
       "version": "v1.0.0",
       "docs_root": "docs/beacon/v1.0.0",
       "is_current": true
@@ -28,16 +28,16 @@ project:          /tmp/beacon-e2e.8JfILIGD/proj
 }
 
 ===== STEP 1b: 1b existing code without requirements -> candidate tree review =====
-{"result": "PASS", "fixture": "source -> candidate -> draft tree -> review HTML", "nodes": 4, "candidate_only": true, "user_approval_recorded": false, "binary_sha256": "9b6b7734148375d68eb649a1a4e8c0442e26cd6763c01b39c41bae65a2f09d6c"}
+{"result": "PASS", "fixture": "source -> candidate -> draft tree -> review HTML", "nodes": 4, "candidate_only": true, "user_approval_recorded": false, "binary_sha256": "1acdb81d159746f445d9d1034bb8f8295407957c3a52cb1a68b1ef1529f5b286"}
 
 ===== STEP 1c: 1c tree-native run and admission (isolated committed tree) =====
-{"result": "PASS", "scope": "tree-native create/status/admit + evidence gate/tick/approve/complete", "package_created": false, "success": 1, "refusals": ["uncommitted", "stale-review", "record-tree-removed", "gate-without-coverage"], "binary_sha256": "9b6b7734148375d68eb649a1a4e8c0442e26cd6763c01b39c41bae65a2f09d6c"}
+{"result": "PASS", "scope": "tree-native create/status/admit + evidence gate/tick/approve/complete", "package_created": false, "success": 1, "refusals": ["uncommitted", "stale-review", "record-tree-removed", "gate-without-coverage"], "binary_sha256": "1acdb81d159746f445d9d1034bb8f8295407957c3a52cb1a68b1ef1529f5b286"}
 
 ===== STEP 2: 2 truth create =====
 {
   "slug": "e2e-login-2fa",
-  "feature_id": "feat_925f3cf832b2f43d64b72e88",
-  "project_root": "/private/tmp/beacon-e2e.8JfILIGD/proj",
+  "feature_id": "feat_743a7551feada936977db968",
+  "project_root": "/private/tmp/beacon-e2e.LGgVEpn0/proj",
   "version": "v1.0.0",
   "status": "draft",
   "frozen": false,
@@ -58,7 +58,7 @@ project:          /tmp/beacon-e2e.8JfILIGD/proj
     "AC-001": []
   }
 }
-package dir verified: /tmp/beacon-e2e.8JfILIGD/proj/docs/beacon/v1.0.0/features/e2e-login-2fa (four-piece skeleton present)
+package dir verified: /tmp/beacon-e2e.LGgVEpn0/proj/docs/beacon/v1.0.0/features/e2e-login-2fa (four-piece skeleton present)
 
 ===== STEP 3: 3 fill four-piece package =====
 filled truth.md / tests.md / tasks.md (evidence.md keeps bare-name index per skeleton boundary)
@@ -308,9 +308,9 @@ intent signed: snapshot + closed questions + per-AC coverage verified
   "version": "v1.0.0",
   "run_id": "",
   "intent_path": "docs/beacon/v1.0.0/features/e2e-login-2fa/intent.json",
-  "intent_sha256": "f2970b722874e6300acfe9a3d229e57ab2b2a12a1621af62450641aaf0d44c41",
+  "intent_sha256": "36aae12664892b4ea76f5e636ca9d9d6387bf2d9797c924e421757bae29f64c1",
   "confirmed": true,
-  "recorded_at": "2026-12-01T13:58:39Z",
+  "recorded_at": "2026-12-01T14:09:15Z",
   "event_appended": false
 }
 intent.json recorded and confirmed (kernel-driven run may start)
@@ -318,8 +318,8 @@ intent.json recorded and confirmed (kernel-driven run may start)
 ===== STEP 4: 4 truth freeze =====
 {
   "slug": "e2e-login-2fa",
-  "feature_id": "feat_925f3cf832b2f43d64b72e88",
-  "project_root": "/private/tmp/beacon-e2e.8JfILIGD/proj",
+  "feature_id": "feat_743a7551feada936977db968",
+  "project_root": "/private/tmp/beacon-e2e.LGgVEpn0/proj",
   "version": "v1.0.0",
   "status": "frozen",
   "frozen": true,
@@ -363,8 +363,8 @@ baseline_status=uncommitted after freeze verified (AC-139)
 ===== STEP 4b: 4b commit frozen package + truth baseline (S1, AC-139) =====
 {
   "slug": "e2e-login-2fa",
-  "feature_id": "feat_925f3cf832b2f43d64b72e88",
-  "project_root": "/private/tmp/beacon-e2e.8JfILIGD/proj",
+  "feature_id": "feat_743a7551feada936977db968",
+  "project_root": "/private/tmp/beacon-e2e.LGgVEpn0/proj",
   "version": "v1.0.0",
   "status": "frozen",
   "frozen": true,
@@ -380,7 +380,7 @@ baseline_status=uncommitted after freeze verified (AC-139)
   "current_branch": "main",
   "canonical_branch": "main",
   "baseline_status": "committed",
-  "baseline_commit": "77fd2dcfea296b877d9dc49143ef95aade6eac5d",
+  "baseline_commit": "022a366b1c2057684c620c62a2a9e56aa146bba8",
   "baseline_recorded": true,
   "surfaces": [
     "cli"
@@ -460,10 +460,10 @@ baseline committed + recorded verified (AC-139)
     }
   ],
   "evaluator": "e2e-evaluator",
-  "feature_id": "feat_925f3cf832b2f43d64b72e88",
+  "feature_id": "feat_743a7551feada936977db968",
   "feature_slug": "e2e-login-2fa",
-  "gate_result_id": "gate_3c56b52f6f8d69b67156e61a",
-  "evaluated_at": "2026-12-01T13:58:39.480925000Z"
+  "gate_result_id": "gate_0b50788f0230809d0b412523",
+  "evaluated_at": "2026-12-01T14:09:16.148852000Z"
 }
 truth_freeze verdict=pass verified
 
@@ -474,27 +474,27 @@ truth_freeze verdict=pass verified
   "scopes": [
     {
       "scope_id": "primary",
-      "git_root": "/tmp/beacon-e2e.8JfILIGD/proj",
-      "worktree_path": "/tmp/beacon-e2e.8JfILIGD/proj",
+      "git_root": "/tmp/beacon-e2e.LGgVEpn0/proj",
+      "worktree_path": "/tmp/beacon-e2e.LGgVEpn0/proj",
       "role": "primary",
       "writable": true,
       "dirty_policy": "fail_closed"
     }
   ],
   "topology_gate_status": "pass",
-  "topology_gate_ref": "bc_95ff21a538a9292b",
-  "graph_hash": "95ff21a538a9292b0f0d9a5cbb5afde921a88d50ff308e389dc4c79af9ed9551",
+  "topology_gate_ref": "bc_4a9518bb2e568757",
+  "graph_hash": "4a9518bb2e568757db5838c8bca895d6a3f1d40c4d6edf703830c4517d265a87",
   "source": "file",
   "confirmed": true,
-  "projected_at": "2026-12-01T13:58:39.50447Z"
+  "projected_at": "2026-12-01T14:09:16.188025Z"
 }
-topology projected: ref=bc_95ff21a538a9292b gate=pass (AC-171); step 7 admission will consume it (AC-173)
+topology projected: ref=bc_4a9518bb2e568757 gate=pass (AC-171); step 7 admission will consume it (AC-173)
 
 ===== STEP 6: 6 goal run (manual lane; host agent does the work) =====
-agent script: /tmp/beacon-e2e.8JfILIGD/bin/agent.sh
+agent script: /tmp/beacon-e2e.LGgVEpn0/bin/agent.sh
 {
-  "run_id": "run_a269594943eb1649c95eeb34",
-  "feature_id": "feat_925f3cf832b2f43d64b72e88",
+  "run_id": "run_80a6a7580c695e4c14a6b95a",
+  "feature_id": "feat_743a7551feada936977db968",
   "feature_slug": "e2e-login-2fa",
   "status": "running",
   "run_status": "Running",
@@ -550,26 +550,26 @@ agent script: /tmp/beacon-e2e.8JfILIGD/bin/agent.sh
   },
   "release_human_confirmed": false,
   "executor_mode": "manual",
-  "tick_hint": "not auto-driven: record each stage with `beacon goal tick --run-id run_a269594943eb1649c95eeb34 --by \u003cidentity\u003e`",
+  "tick_hint": "not auto-driven: record each stage with `beacon goal tick --run-id run_80a6a7580c695e4c14a6b95a --by \u003cidentity\u003e`",
   "release_policy": "human",
   "repair_loop_count": 0,
   "blocked_streak": 0,
-  "last_heartbeat_at": "2026-12-01T13:58:39.551997Z",
-  "started_at": "2026-12-01T13:58:39.559457000Z",
+  "last_heartbeat_at": "2026-12-01T14:09:16.262892Z",
+  "started_at": "2026-12-01T14:09:16.279740000Z",
   "topology": {
     "status": "pass",
-    "topology_gate_ref": "bc_95ff21a538a9292b",
+    "topology_gate_ref": "bc_4a9518bb2e568757",
     "topology_kind": "single_repo",
-    "detail": "live topology gate evaluation over the recorded BranchContext bc_95ff21a538a9292b"
+    "detail": "live topology gate evaluation over the recorded BranchContext bc_4a9518bb2e568757"
   }
 }
-run_id=run_a269594943eb1649c95eeb34
+run_id=run_80a6a7580c695e4c14a6b95a
 stage plan has no design stage verified
 
 ===== STEP 7: 7 goal admit =====
 {
   "schema": "goal-implement-admission.v1",
-  "run_id": "run_a269594943eb1649c95eeb34",
+  "run_id": "run_80a6a7580c695e4c14a6b95a",
   "feature_slug": "e2e-login-2fa",
   "allow_implement": true,
   "status": "pass",
@@ -604,7 +604,7 @@ stage plan has no design stage verified
       "check": "baseline_merged",
       "ok": true,
       "applicable": true,
-      "detail": "worktree HEAD 77fd2dcfea29 contains truth_baseline_commit 77fd2dcfea29"
+      "detail": "worktree HEAD 022a366b1c20 contains truth_baseline_commit 022a366b1c20"
     },
     {
       "check": "dirty_policy",
@@ -616,7 +616,7 @@ stage plan has no design stage verified
       "check": "topology_gate",
       "ok": true,
       "applicable": true,
-      "detail": "topology gate pass over bc_95ff21a538a9292b (single_repo, 1 scope(s))"
+      "detail": "topology gate pass over bc_4a9518bb2e568757 (single_repo, 1 scope(s))"
     },
     {
       "check": "review_decision",
@@ -629,12 +629,12 @@ stage plan has no design stage verified
   "worktree_ref": "."
 }
 admit allow_implement=true verified
-admission topology_gate item present and passing (AC-173, ref bc_95ff21a538a9292b)
+admission topology_gate item present and passing (AC-173, ref bc_4a9518bb2e568757)
 
 ===== STEP 7b: 7b goal worktree status (worktree is a core ability) =====
 {
-  "run_id": "run_a269594943eb1649c95eeb34",
-  "project_root": "/private/tmp/beacon-e2e.8JfILIGD/proj",
+  "run_id": "run_80a6a7580c695e4c14a6b95a",
+  "project_root": "/private/tmp/beacon-e2e.LGgVEpn0/proj",
   "records": [],
   "quarantines": []
 }
@@ -642,8 +642,8 @@ worktree status core surface reachable and well-formed (AC-140/AC-173)
 
 ===== STEP 8: 8 execute plan/truth/implement before independent QA =====
 {
-  "run_id": "run_a269594943eb1649c95eeb34",
-  "feature_id": "feat_925f3cf832b2f43d64b72e88",
+  "run_id": "run_80a6a7580c695e4c14a6b95a",
+  "feature_id": "feat_743a7551feada936977db968",
   "feature_slug": "e2e-login-2fa",
   "status": "running",
   "run_status": "Running",
@@ -699,22 +699,22 @@ worktree status core surface reachable and well-formed (AC-140/AC-173)
   },
   "release_human_confirmed": false,
   "executor_mode": "manual",
-  "tick_hint": "not auto-driven: record each stage with `beacon goal tick --run-id run_a269594943eb1649c95eeb34 --by \u003cidentity\u003e`",
+  "tick_hint": "not auto-driven: record each stage with `beacon goal tick --run-id run_80a6a7580c695e4c14a6b95a --by \u003cidentity\u003e`",
   "release_policy": "human",
   "repair_loop_count": 0,
   "blocked_streak": 0,
-  "last_heartbeat_at": "2026-12-01T13:58:39.551997Z",
-  "started_at": "2026-12-01T13:58:39.559457000Z",
+  "last_heartbeat_at": "2026-12-01T14:09:16.262892Z",
+  "started_at": "2026-12-01T14:09:16.279740000Z",
   "topology": {
     "status": "pass",
-    "topology_gate_ref": "bc_95ff21a538a9292b",
+    "topology_gate_ref": "bc_4a9518bb2e568757",
     "topology_kind": "single_repo",
-    "detail": "live topology gate evaluation over the recorded BranchContext bc_95ff21a538a9292b"
+    "detail": "live topology gate evaluation over the recorded BranchContext bc_4a9518bb2e568757"
   }
 }
 {
-  "run_id": "run_a269594943eb1649c95eeb34",
-  "feature_id": "feat_925f3cf832b2f43d64b72e88",
+  "run_id": "run_80a6a7580c695e4c14a6b95a",
+  "feature_id": "feat_743a7551feada936977db968",
   "feature_slug": "e2e-login-2fa",
   "status": "running",
   "run_status": "Running",
@@ -770,22 +770,22 @@ worktree status core surface reachable and well-formed (AC-140/AC-173)
   },
   "release_human_confirmed": false,
   "executor_mode": "manual",
-  "tick_hint": "not auto-driven: record each stage with `beacon goal tick --run-id run_a269594943eb1649c95eeb34 --by \u003cidentity\u003e`",
+  "tick_hint": "not auto-driven: record each stage with `beacon goal tick --run-id run_80a6a7580c695e4c14a6b95a --by \u003cidentity\u003e`",
   "release_policy": "human",
   "repair_loop_count": 0,
   "blocked_streak": 0,
-  "last_heartbeat_at": "2026-12-01T13:58:39.551997Z",
-  "started_at": "2026-12-01T13:58:39.559457000Z",
+  "last_heartbeat_at": "2026-12-01T14:09:16.262892Z",
+  "started_at": "2026-12-01T14:09:16.279740000Z",
   "topology": {
     "status": "pass",
-    "topology_gate_ref": "bc_95ff21a538a9292b",
+    "topology_gate_ref": "bc_4a9518bb2e568757",
     "topology_kind": "single_repo",
-    "detail": "live topology gate evaluation over the recorded BranchContext bc_95ff21a538a9292b"
+    "detail": "live topology gate evaluation over the recorded BranchContext bc_4a9518bb2e568757"
   }
 }
 {
-  "run_id": "run_a269594943eb1649c95eeb34",
-  "feature_id": "feat_925f3cf832b2f43d64b72e88",
+  "run_id": "run_80a6a7580c695e4c14a6b95a",
+  "feature_id": "feat_743a7551feada936977db968",
   "feature_slug": "e2e-login-2fa",
   "status": "running",
   "run_status": "Running",
@@ -841,105 +841,105 @@ worktree status core surface reachable and well-formed (AC-140/AC-173)
   },
   "release_human_confirmed": false,
   "executor_mode": "manual",
-  "tick_hint": "not auto-driven: record each stage with `beacon goal tick --run-id run_a269594943eb1649c95eeb34 --by \u003cidentity\u003e`",
+  "tick_hint": "not auto-driven: record each stage with `beacon goal tick --run-id run_80a6a7580c695e4c14a6b95a --by \u003cidentity\u003e`",
   "release_policy": "human",
   "repair_loop_count": 0,
   "blocked_streak": 0,
-  "last_heartbeat_at": "2026-12-01T13:58:39.551997Z",
-  "started_at": "2026-12-01T13:58:39.559457000Z",
+  "last_heartbeat_at": "2026-12-01T14:09:16.262892Z",
+  "started_at": "2026-12-01T14:09:16.279740000Z",
   "topology": {
     "status": "pass",
-    "topology_gate_ref": "bc_95ff21a538a9292b",
+    "topology_gate_ref": "bc_4a9518bb2e568757",
     "topology_kind": "single_repo",
-    "detail": "live topology gate evaluation over the recorded BranchContext bc_95ff21a538a9292b"
+    "detail": "live topology gate evaluation over the recorded BranchContext bc_4a9518bb2e568757"
   }
 }
 total 40
-drwxr-xr-x@ 7 hainagou-laikunqi  wheel  224 Dec  1 21:58 .
-drwxr-xr-x@ 6 hainagou-laikunqi  wheel  192 Dec  1 21:58 ..
--rw-r--r--@ 1 hainagou-laikunqi  wheel   95 Dec  1 21:58 implementation.py
--rw-r--r--@ 1 hainagou-laikunqi  wheel   60 Dec  1 21:58 implementation.txt
--rw-r--r--@ 1 hainagou-laikunqi  wheel  495 Dec  1 21:58 machine-proof.py
--rwxr-xr-x@ 1 hainagou-laikunqi  wheel  214 Dec  1 21:58 tc-ac001.sh
--rwxr-xr-x@ 1 hainagou-laikunqi  wheel  214 Dec  1 21:58 tc-ac002.sh
+drwxr-xr-x@ 7 hainagou-laikunqi  wheel  224 Dec  1 22:09 .
+drwxr-xr-x@ 6 hainagou-laikunqi  wheel  192 Dec  1 22:09 ..
+-rw-r--r--@ 1 hainagou-laikunqi  wheel   95 Dec  1 22:09 implementation.py
+-rw-r--r--@ 1 hainagou-laikunqi  wheel   60 Dec  1 22:09 implementation.txt
+-rw-r--r--@ 1 hainagou-laikunqi  wheel  495 Dec  1 22:09 machine-proof.py
+-rwxr-xr-x@ 1 hainagou-laikunqi  wheel  214 Dec  1 22:09 tc-ac001.sh
+-rwxr-xr-x@ 1 hainagou-laikunqi  wheel  214 Dec  1 22:09 tc-ac002.sh
 agent implementation and kernel stage captures verified
 
 ===== STEP 8b: 8b goal artifacts register current source candidate =====
 {
   "artifact": {
-    "id": "art_d2bb0bfdb0d90523325c5ec8",
-    "run_id": "run_a269594943eb1649c95eeb34",
+    "id": "art_221c68a2ce6da9239d705a46",
+    "run_id": "run_80a6a7580c695e4c14a6b95a",
     "kind": "qa_candidate",
-    "abs_path": "/tmp/beacon-e2e.8JfILIGD/proj/candidate.json",
-    "content_hash": "7bf0ba7a87290602767c997e3562cd0c993aa15655b7070545ccdd01f8efa48e",
+    "abs_path": "/tmp/beacon-e2e.LGgVEpn0/proj/candidate.json",
+    "content_hash": "3144066c376151621687756042185bf682e9dfe67285253407a245386313a86f",
     "size_bytes": 726,
-    "created_at": "2026-12-01T13:58:40.052205000Z",
+    "created_at": "2026-12-01T14:09:16.938534000Z",
     "scope_kind": "feature",
-    "scope_id": "feat_925f3cf832b2f43d64b72e88"
+    "scope_id": "feat_743a7551feada936977db968"
   },
   "already_registered": false
 }
-candidate registered as artifact art_d2bb0bfdb0d90523325c5ec8
+candidate registered as artifact art_221c68a2ce6da9239d705a46
 {
   "artifact_refs": [
     {
-      "id": "art_d2bb0bfdb0d90523325c5ec8",
-      "run_id": "run_a269594943eb1649c95eeb34",
+      "id": "art_221c68a2ce6da9239d705a46",
+      "run_id": "run_80a6a7580c695e4c14a6b95a",
       "kind": "qa_candidate",
-      "abs_path": "/tmp/beacon-e2e.8JfILIGD/proj/candidate.json",
-      "content_hash": "7bf0ba7a87290602767c997e3562cd0c993aa15655b7070545ccdd01f8efa48e",
+      "abs_path": "/tmp/beacon-e2e.LGgVEpn0/proj/candidate.json",
+      "content_hash": "3144066c376151621687756042185bf682e9dfe67285253407a245386313a86f",
       "size_bytes": 726,
-      "created_at": "2026-12-01T13:58:40.052205000Z",
+      "created_at": "2026-12-01T14:09:16.938534000Z",
       "scope_kind": "feature",
-      "scope_id": "feat_925f3cf832b2f43d64b72e88",
+      "scope_id": "feat_743a7551feada936977db968",
       "stale": false
     }
   ],
-  "run_id": "run_a269594943eb1649c95eeb34"
+  "run_id": "run_80a6a7580c695e4c14a6b95a"
 }
 
 ===== STEP 8c: 8c qa autotest (real TC commands -> autotest evidence) =====
 {
-  "candidate_hash": "7bf0ba7a87290602767c997e3562cd0c993aa15655b7070545ccdd01f8efa48e",
+  "candidate_hash": "3144066c376151621687756042185bf682e9dfe67285253407a245386313a86f",
   "raw_files": [
     {
-      "path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-001/custom_result.json",
-      "sha256": "5fb8809ae675c34ab75f579678eb94bf94b89af1e733005b71eaa76e52828846"
+      "path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-001/custom_result.json",
+      "sha256": "d85a3a043e67126eea1bdd38d54a40fca5c23274ab35216f9577742f2c8d7f40"
     },
     {
-      "path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-001/result.json",
-      "sha256": "4be62bcbdc1e63df0a2c19b01a5ed1511581c8edda668aebefacdbb982fe9b90"
+      "path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-001/result.json",
+      "sha256": "6a3eeaa8f77846c146228a5fd464e387fafd41257d9e37585e02a2aabe33fa87"
     },
     {
-      "path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-001/stderr.log",
+      "path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-001/stderr.log",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-001/stdout.log",
+      "path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-001/stdout.log",
       "sha256": "9b1d72a1ea8a12651cc16293dd9e5995a8d620a0574ad7ab1f1026aa0160dbd6"
     },
     {
-      "path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-002/custom_result.json",
-      "sha256": "ad0eb968ac39f854464398d2f85884af382f41aa9efa9e77dfd9a8a0fb5bb74d"
+      "path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-002/custom_result.json",
+      "sha256": "9a73a8d8815e1ef0f5a594b41702241c5f144b2b8470d2ab90e0eed754d67bc3"
     },
     {
-      "path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-002/result.json",
-      "sha256": "baaf4c5c4970a62732f82b3a2e5352f1678ad7b53897b0bf813175460819f3da"
+      "path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-002/result.json",
+      "sha256": "26f767d530c6f178e60bd21bd995b1d126c7f44bc9e5453338f2a38b56ca4960"
     },
     {
-      "path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-002/stderr.log",
+      "path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-002/stderr.log",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-002/stdout.log",
+      "path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-002/stdout.log",
       "sha256": "13da2c33d5421c3dbd16add396ea8c85e09a22f022fa9fecf9a321c6f4dab155"
     }
   ],
-  "run_id": "run_a269594943eb1649c95eeb34",
+  "run_id": "run_80a6a7580c695e4c14a6b95a",
   "feature_slug": "e2e-login-2fa",
-  "project_root": "/private/tmp/beacon-e2e.8JfILIGD/proj",
-  "started_at": "2026-12-01T13:58:40Z",
-  "finished_at": "2026-12-01T13:58:40Z",
+  "project_root": "/private/tmp/beacon-e2e.LGgVEpn0/proj",
+  "started_at": "2026-12-01T14:09:17Z",
+  "finished_at": "2026-12-01T14:09:17Z",
   "total": 2,
   "passed": 2,
   "failed": 0,
@@ -952,7 +952,7 @@ candidate registered as artifact art_d2bb0bfdb0d90523325c5ec8
       "status": "passed",
       "detail": "custom: 1 case(s) executed",
       "exit_code": 0,
-      "duration_ms": 18,
+      "duration_ms": 23,
       "test_count": 1,
       "execution_adapter": "custom",
       "cases": [
@@ -962,9 +962,9 @@ candidate registered as artifact art_d2bb0bfdb0d90523325c5ec8
           "assertions": 1
         }
       ],
-      "candidate_hash": "7bf0ba7a87290602767c997e3562cd0c993aa15655b7070545ccdd01f8efa48e",
-      "result_path": ".beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-001/result.json",
-      "artifact_id": "art_cf973a633a78c17f369fc879"
+      "candidate_hash": "3144066c376151621687756042185bf682e9dfe67285253407a245386313a86f",
+      "result_path": ".beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-001/result.json",
+      "artifact_id": "art_9411d03c17848fb246dc2110"
     },
     {
       "tc": "TC-002",
@@ -973,7 +973,7 @@ candidate registered as artifact art_d2bb0bfdb0d90523325c5ec8
       "status": "passed",
       "detail": "custom: 1 case(s) executed",
       "exit_code": 0,
-      "duration_ms": 21,
+      "duration_ms": 23,
       "test_count": 1,
       "execution_adapter": "custom",
       "cases": [
@@ -983,49 +983,49 @@ candidate registered as artifact art_d2bb0bfdb0d90523325c5ec8
           "assertions": 1
         }
       ],
-      "candidate_hash": "7bf0ba7a87290602767c997e3562cd0c993aa15655b7070545ccdd01f8efa48e",
-      "result_path": ".beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-002/result.json",
-      "artifact_id": "art_3adf8f40710c3ce70a71ed7b"
+      "candidate_hash": "3144066c376151621687756042185bf682e9dfe67285253407a245386313a86f",
+      "result_path": ".beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-002/result.json",
+      "artifact_id": "art_6adb845a6ddad416579c74b5"
     }
   ],
-  "report_path": ".beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/report.json",
-  "report_artifact_id": "art_414fdf309f06217f91658b82"
+  "report_path": ".beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/report.json",
+  "report_artifact_id": "art_48d1b41c7cfdd9d0d418bc68"
 }
-autotest executed the fixture TCs for real; evidence at .beacon/autotest/run_a269594943eb1649c95eeb34
+autotest executed the fixture TCs for real; evidence at .beacon/autotest/run_80a6a7580c695e4c14a6b95a
 
 ===== STEP 8d: 8d surface evidence: CLI e2e report =====
 {
   "artifact": {
-    "id": "art_599e2cd29f1f7c57df877bf8",
-    "run_id": "run_a269594943eb1649c95eeb34",
+    "id": "art_ea57a0bb3e0bc704f36fc209",
+    "run_id": "run_80a6a7580c695e4c14a6b95a",
     "kind": "e2e_report",
-    "abs_path": "/tmp/beacon-e2e.8JfILIGD/e2e-report.md",
-    "content_hash": "e6e1c8f046993299ea7dabfcdfd5f93da412e8f495cb6ef0a38d7d386da06a7d",
+    "abs_path": "/tmp/beacon-e2e.LGgVEpn0/e2e-report.md",
+    "content_hash": "86abceed58dcfc428519b3371ab9304786c472dd82eb7ba273b532c6a39a82ae",
     "size_bytes": 354,
-    "created_at": "2026-12-01T13:58:40.248602000Z",
+    "created_at": "2026-12-01T14:09:17.199027000Z",
     "scope_kind": "feature",
-    "scope_id": "feat_925f3cf832b2f43d64b72e88"
+    "scope_id": "feat_743a7551feada936977db968"
   },
   "already_registered": false
 }
 CLI surface evidence registered
 {
   "artifact": {
-    "id": "art_c3fdb8eea36552c306d0022e",
-    "run_id": "run_a269594943eb1649c95eeb34",
+    "id": "art_42168ee322e49dca5ec9a94b",
+    "run_id": "run_80a6a7580c695e4c14a6b95a",
     "kind": "qa_report",
-    "abs_path": "/tmp/beacon-e2e.8JfILIGD/proj/product-qa.json",
-    "content_hash": "934247db03c9f7b4485c60548d42adb353bbd4dda070db0cd29e1a9104f6f96c",
+    "abs_path": "/tmp/beacon-e2e.LGgVEpn0/proj/product-qa.json",
+    "content_hash": "e8a294c412d498e3ce4b2fdf5458fe8fb33ff0917a1e77de8b44d413ac78b7e5",
     "size_bytes": 347,
-    "created_at": "2026-12-01T13:58:40.289093000Z",
+    "created_at": "2026-12-01T14:09:17.252673000Z",
     "scope_kind": "feature",
-    "scope_id": "feat_925f3cf832b2f43d64b72e88"
+    "scope_id": "feat_743a7551feada936977db968"
   },
   "already_registered": false
 }
 {
-  "run_id": "run_a269594943eb1649c95eeb34",
-  "feature_id": "feat_925f3cf832b2f43d64b72e88",
+  "run_id": "run_80a6a7580c695e4c14a6b95a",
+  "feature_id": "feat_743a7551feada936977db968",
   "feature_slug": "e2e-login-2fa",
   "status": "running",
   "run_status": "Running",
@@ -1079,23 +1079,23 @@ CLI surface evidence registered
     "required_for_complete": true,
     "present": true,
     "refs": [
-      "/tmp/beacon-e2e.8JfILIGD/proj/product-qa.json"
+      "/tmp/beacon-e2e.LGgVEpn0/proj/product-qa.json"
     ],
     "source": "e2e-checker"
   },
   "release_human_confirmed": false,
   "executor_mode": "manual",
-  "tick_hint": "not auto-driven: record each stage with `beacon goal tick --run-id run_a269594943eb1649c95eeb34 --by \u003cidentity\u003e`",
+  "tick_hint": "not auto-driven: record each stage with `beacon goal tick --run-id run_80a6a7580c695e4c14a6b95a --by \u003cidentity\u003e`",
   "release_policy": "human",
   "repair_loop_count": 0,
   "blocked_streak": 0,
-  "last_heartbeat_at": "2026-12-01T13:58:39.551997Z",
-  "started_at": "2026-12-01T13:58:39.559457000Z",
+  "last_heartbeat_at": "2026-12-01T14:09:16.262892Z",
+  "started_at": "2026-12-01T14:09:16.279740000Z",
   "topology": {
     "status": "pass",
-    "topology_gate_ref": "bc_95ff21a538a9292b",
+    "topology_gate_ref": "bc_4a9518bb2e568757",
     "topology_kind": "single_repo",
-    "detail": "live topology gate evaluation over the recorded BranchContext bc_95ff21a538a9292b"
+    "detail": "live topology gate evaluation over the recorded BranchContext bc_4a9518bb2e568757"
   }
 }
 {
@@ -1112,25 +1112,25 @@ CLI surface evidence registered
       "check": "TC-001:pass",
       "ok": true,
       "applicable": true,
-      "detail": "validated current invocation: .beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/report.json"
+      "detail": "validated current invocation: .beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/report.json"
     },
     {
       "check": "TC-002:pass",
       "ok": true,
       "applicable": true,
-      "detail": "validated current invocation: .beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/report.json"
+      "detail": "validated current invocation: .beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/report.json"
     }
   ],
   "evaluator": "e2e-checker",
-  "feature_id": "feat_925f3cf832b2f43d64b72e88",
+  "feature_id": "feat_743a7551feada936977db968",
   "feature_slug": "e2e-login-2fa",
-  "run_id": "run_a269594943eb1649c95eeb34",
-  "gate_result_id": "gate_7f74fbc795c3ce4e5af9f258",
-  "evaluated_at": "2026-12-01T13:58:40.399940000Z"
+  "run_id": "run_80a6a7580c695e4c14a6b95a",
+  "gate_result_id": "gate_896f11e178663dbff309e927",
+  "evaluated_at": "2026-12-01T14:09:17.403708000Z"
 }
 {
-  "run_id": "run_a269594943eb1649c95eeb34",
-  "feature_id": "feat_925f3cf832b2f43d64b72e88",
+  "run_id": "run_80a6a7580c695e4c14a6b95a",
+  "feature_id": "feat_743a7551feada936977db968",
   "feature_slug": "e2e-login-2fa",
   "status": "running",
   "run_status": "Running",
@@ -1184,23 +1184,23 @@ CLI surface evidence registered
     "required_for_complete": true,
     "present": true,
     "refs": [
-      "/tmp/beacon-e2e.8JfILIGD/proj/product-qa.json"
+      "/tmp/beacon-e2e.LGgVEpn0/proj/product-qa.json"
     ],
     "source": "e2e-checker"
   },
   "release_human_confirmed": false,
   "executor_mode": "manual",
-  "tick_hint": "not auto-driven: record each stage with `beacon goal tick --run-id run_a269594943eb1649c95eeb34 --by \u003cidentity\u003e`",
+  "tick_hint": "not auto-driven: record each stage with `beacon goal tick --run-id run_80a6a7580c695e4c14a6b95a --by \u003cidentity\u003e`",
   "release_policy": "human",
   "repair_loop_count": 0,
   "blocked_streak": 0,
-  "last_heartbeat_at": "2026-12-01T13:58:39.551997Z",
-  "started_at": "2026-12-01T13:58:39.559457000Z",
+  "last_heartbeat_at": "2026-12-01T14:09:16.262892Z",
+  "started_at": "2026-12-01T14:09:16.279740000Z",
   "topology": {
     "status": "pass",
-    "topology_gate_ref": "bc_95ff21a538a9292b",
+    "topology_gate_ref": "bc_4a9518bb2e568757",
     "topology_kind": "single_repo",
-    "detail": "live topology gate evaluation over the recorded BranchContext bc_95ff21a538a9292b"
+    "detail": "live topology gate evaluation over the recorded BranchContext bc_4a9518bb2e568757"
   }
 }
 
@@ -1238,7 +1238,7 @@ CLI surface evidence registered
       "check": "baseline_merged",
       "ok": true,
       "applicable": true,
-      "detail": "worktree HEAD 858022110322 contains truth_baseline_commit 77fd2dcfea29"
+      "detail": "worktree HEAD 54c7bf3252fb contains truth_baseline_commit 022a366b1c20"
     },
     {
       "check": "dirty_policy",
@@ -1250,7 +1250,7 @@ CLI surface evidence registered
       "check": "topology_gate",
       "ok": true,
       "applicable": true,
-      "detail": "topology gate pass over bc_95ff21a538a9292b (single_repo, 1 scope(s))"
+      "detail": "topology gate pass over bc_4a9518bb2e568757 (single_repo, 1 scope(s))"
     },
     {
       "check": "review_decision",
@@ -1266,11 +1266,11 @@ CLI surface evidence registered
     }
   ],
   "evaluator": "e2e-evaluator",
-  "feature_id": "feat_925f3cf832b2f43d64b72e88",
+  "feature_id": "feat_743a7551feada936977db968",
   "feature_slug": "e2e-login-2fa",
-  "run_id": "run_a269594943eb1649c95eeb34",
-  "gate_result_id": "gate_652a8d4e9aa24c8a28b5e37f",
-  "evaluated_at": "2026-12-01T13:58:40.544781000Z"
+  "run_id": "run_80a6a7580c695e4c14a6b95a",
+  "gate_result_id": "gate_e855a4ea92a7f4fa3d09b1bf",
+  "evaluated_at": "2026-12-01T14:09:17.584559000Z"
 }
 gate implement cli_rc=0
 gate implement verdict=pass
@@ -1289,21 +1289,21 @@ gate implement verdict=pass
       "check": "TC-001:pass",
       "ok": true,
       "applicable": true,
-      "detail": "validated current invocation: .beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/report.json"
+      "detail": "validated current invocation: .beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/report.json"
     },
     {
       "check": "TC-002:pass",
       "ok": true,
       "applicable": true,
-      "detail": "validated current invocation: .beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/report.json"
+      "detail": "validated current invocation: .beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/report.json"
     }
   ],
   "evaluator": "e2e-evaluator",
-  "feature_id": "feat_925f3cf832b2f43d64b72e88",
+  "feature_id": "feat_743a7551feada936977db968",
   "feature_slug": "e2e-login-2fa",
-  "run_id": "run_a269594943eb1649c95eeb34",
-  "gate_result_id": "gate_a950fc7a32a7f8394cf94680",
-  "evaluated_at": "2026-12-01T13:58:40.571574000Z"
+  "run_id": "run_80a6a7580c695e4c14a6b95a",
+  "gate_result_id": "gate_c373371fffbfa279c5eea74e",
+  "evaluated_at": "2026-12-01T14:09:17.617097000Z"
 }
 gate qa cli_rc=0
 gate qa verdict=pass
@@ -1348,17 +1348,17 @@ gate qa verdict=pass
     }
   ],
   "evaluator": "e2e-evaluator",
-  "feature_id": "feat_925f3cf832b2f43d64b72e88",
+  "feature_id": "feat_743a7551feada936977db968",
   "feature_slug": "e2e-login-2fa",
-  "run_id": "run_a269594943eb1649c95eeb34",
-  "gate_result_id": "gate_c9e9d24d127b072e8aa2b1da",
-  "evaluated_at": "2026-12-01T13:58:40.583868000Z"
+  "run_id": "run_80a6a7580c695e4c14a6b95a",
+  "gate_result_id": "gate_b97563340eab72d8dcb067fb",
+  "evaluated_at": "2026-12-01T14:09:17.631868000Z"
 }
 Error: gate evaluate: gate release blocked for feature e2e-login-2fa (release_requires_human_confirmation)
 gate release cli_rc=1
 gate release verdict=blocked
 {
-  "feature_id": "feat_925f3cf832b2f43d64b72e88",
+  "feature_id": "feat_743a7551feada936977db968",
   "feature_slug": "e2e-login-2fa",
   "gates": [
     {
@@ -1368,7 +1368,7 @@ gate release verdict=blocked
       "reason_codes": [
         "stage_exit_ok"
       ],
-      "evaluated_at": "2026-12-01T13:58:39.708930000Z"
+      "evaluated_at": "2026-12-01T14:09:16.479661000Z"
     },
     {
       "gate_type": "truth_freeze",
@@ -1377,19 +1377,19 @@ gate release verdict=blocked
       "reason_codes": [
         "stage_exit_ok"
       ],
-      "evaluated_at": "2026-12-01T13:58:39.745731000Z"
+      "evaluated_at": "2026-12-01T14:09:16.526944000Z"
     },
     {
       "gate_type": "implement",
       "evaluated": true,
       "verdict": "pass",
-      "evaluated_at": "2026-12-01T13:58:40.544781000Z"
+      "evaluated_at": "2026-12-01T14:09:17.584559000Z"
     },
     {
       "gate_type": "qa",
       "evaluated": true,
       "verdict": "pass",
-      "evaluated_at": "2026-12-01T13:58:40.571574000Z"
+      "evaluated_at": "2026-12-01T14:09:17.617097000Z"
     },
     {
       "gate_type": "release",
@@ -1398,13 +1398,13 @@ gate release verdict=blocked
       "reason_codes": [
         "release_requires_human_confirmation"
       ],
-      "evaluated_at": "2026-12-01T13:58:40.583868000Z"
+      "evaluated_at": "2026-12-01T14:09:17.631868000Z"
     },
     {
       "gate_type": "truth_integrity",
       "evaluated": true,
       "verdict": "pass",
-      "evaluated_at": "2026-12-01T13:58:39.312229000Z"
+      "evaluated_at": "2026-12-01T14:09:15.917906000Z"
     }
   ],
   "version": "v1.0.0",
@@ -1413,8 +1413,8 @@ gate release verdict=blocked
 
 ===== STEP 10: 10 attach-verifier + complete =====
 {
-  "run_id": "run_a269594943eb1649c95eeb34",
-  "feature_id": "feat_925f3cf832b2f43d64b72e88",
+  "run_id": "run_80a6a7580c695e4c14a6b95a",
+  "feature_id": "feat_743a7551feada936977db968",
   "feature_slug": "e2e-login-2fa",
   "status": "running",
   "run_status": "Running",
@@ -1468,29 +1468,29 @@ gate release verdict=blocked
     "required_for_complete": true,
     "present": true,
     "refs": [
-      "/tmp/beacon-e2e.8JfILIGD/proj/product-qa.json"
+      "/tmp/beacon-e2e.LGgVEpn0/proj/product-qa.json"
     ],
     "source": "e2e-checker"
   },
   "release_human_confirmed": false,
   "executor_mode": "manual",
-  "tick_hint": "not auto-driven: record each stage with `beacon goal tick --run-id run_a269594943eb1649c95eeb34 --by \u003cidentity\u003e`",
+  "tick_hint": "not auto-driven: record each stage with `beacon goal tick --run-id run_80a6a7580c695e4c14a6b95a --by \u003cidentity\u003e`",
   "release_policy": "human",
   "repair_loop_count": 0,
   "blocked_streak": 0,
-  "last_heartbeat_at": "2026-12-01T13:58:39.551997Z",
-  "started_at": "2026-12-01T13:58:39.559457000Z",
+  "last_heartbeat_at": "2026-12-01T14:09:16.262892Z",
+  "started_at": "2026-12-01T14:09:16.279740000Z",
   "topology": {
     "status": "pass",
-    "topology_gate_ref": "bc_95ff21a538a9292b",
+    "topology_gate_ref": "bc_4a9518bb2e568757",
     "topology_kind": "single_repo",
-    "detail": "live topology gate evaluation over the recorded BranchContext bc_95ff21a538a9292b"
+    "detail": "live topology gate evaluation over the recorded BranchContext bc_4a9518bb2e568757"
   }
 }
 verifier attached (source=e2e-checker != maker=e2e-maker)
 {
-  "run_id": "run_a269594943eb1649c95eeb34",
-  "feature_id": "feat_925f3cf832b2f43d64b72e88",
+  "run_id": "run_80a6a7580c695e4c14a6b95a",
+  "feature_id": "feat_743a7551feada936977db968",
   "feature_slug": "e2e-login-2fa",
   "status": "completed",
   "run_status": "Succeeded",
@@ -1544,7 +1544,7 @@ verifier attached (source=e2e-checker != maker=e2e-maker)
     "required_for_complete": true,
     "present": true,
     "refs": [
-      "/tmp/beacon-e2e.8JfILIGD/proj/product-qa.json"
+      "/tmp/beacon-e2e.LGgVEpn0/proj/product-qa.json"
     ],
     "source": "e2e-checker"
   },
@@ -1553,13 +1553,13 @@ verifier attached (source=e2e-checker != maker=e2e-maker)
   "release_policy": "human",
   "repair_loop_count": 0,
   "blocked_streak": 0,
-  "last_heartbeat_at": "2026-12-01T13:58:39.551997Z",
-  "started_at": "2026-12-01T13:58:39.559457000Z",
+  "last_heartbeat_at": "2026-12-01T14:09:16.262892Z",
+  "started_at": "2026-12-01T14:09:16.279740000Z",
   "topology": {
     "status": "pass",
-    "topology_gate_ref": "bc_95ff21a538a9292b",
+    "topology_gate_ref": "bc_4a9518bb2e568757",
     "topology_kind": "single_repo",
-    "detail": "live topology gate evaluation over the recorded BranchContext bc_95ff21a538a9292b"
+    "detail": "live topology gate evaluation over the recorded BranchContext bc_4a9518bb2e568757"
   }
 }
 complete cli_rc=0
@@ -1567,11 +1567,11 @@ run completed (loop_stage=done)
 
 ===== STEP 11: 11 spine + trace read-back =====
 {
-  "run_id": "run_a269594943eb1649c95eeb34",
-  "project_key": "proj--171460f3e1",
-  "project_root": "/private/tmp/beacon-e2e.8JfILIGD/proj",
+  "run_id": "run_80a6a7580c695e4c14a6b95a",
+  "project_key": "proj--89ef760d9a",
+  "project_root": "/private/tmp/beacon-e2e.LGgVEpn0/proj",
   "version": "v1.0.0",
-  "feature_id": "feat_925f3cf832b2f43d64b72e88",
+  "feature_id": "feat_743a7551feada936977db968",
   "feature_slug": "e2e-login-2fa",
   "slug": "e2e-login-2fa",
   "lifecycle_stage": "Release",
@@ -1591,16 +1591,16 @@ run completed (loop_stage=done)
   "run_status": "Succeeded",
   "iteration": 0,
   "blocking_reason_codes": [],
-  "updated_at": "2026-12-01T13:58:40.678939000Z",
+  "updated_at": "2026-12-01T14:09:17.754114000Z",
   "run_count": 1,
   "latest_run": {
-    "id": "run_a269594943eb1649c95eeb34",
-    "feature_id": "feat_925f3cf832b2f43d64b72e88",
+    "id": "run_80a6a7580c695e4c14a6b95a",
+    "feature_id": "feat_743a7551feada936977db968",
     "run_kind": "goal",
     "status": "Succeeded",
     "iteration": 0,
-    "started_at": "2026-12-01T13:58:39.559457000Z",
-    "ended_at": "2026-12-01T13:58:40.678876Z",
+    "started_at": "2026-12-01T14:09:16.279740000Z",
+    "ended_at": "2026-12-01T14:09:17.754025Z",
     "metadata_json": {
       "utterance": "给登录加 TOTP 二次验证",
       "loop_stage": "done",
@@ -1662,7 +1662,7 @@ run completed (loop_stage=done)
         "required_for_complete": true,
         "present": true,
         "refs": [
-          "/tmp/beacon-e2e.8JfILIGD/proj/product-qa.json"
+          "/tmp/beacon-e2e.LGgVEpn0/proj/product-qa.json"
         ],
         "source": "e2e-checker"
       },
@@ -1672,13 +1672,13 @@ run completed (loop_stage=done)
       "blocked": false,
       "blocked_streak": 0,
       "repair_loop_count": 0,
-      "last_heartbeat_at": "2026-12-01T13:58:39.551997Z",
+      "last_heartbeat_at": "2026-12-01T14:09:16.262892Z",
       "stride_turns": [
         {
-          "turn_id": "run_a269594943eb1649c95eeb34:stage:plan:3a2e577f3b94",
+          "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:plan:62374cffd422",
           "records": [
             {
-              "turn_id": "run_a269594943eb1649c95eeb34:stage:plan:3a2e577f3b94",
+              "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:plan:62374cffd422",
               "layer": "effect",
               "boundary": "stage_exit:plan",
               "stop_reason": "semantic_closeout",
@@ -1686,7 +1686,7 @@ run completed (loop_stage=done)
               "outcome": "complete"
             },
             {
-              "turn_id": "run_a269594943eb1649c95eeb34:stage:plan:3a2e577f3b94",
+              "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:plan:62374cffd422",
               "layer": "delivery",
               "boundary": "settlement:stage_exit:plan",
               "stop_reason": "semantic_closeout",
@@ -1694,7 +1694,7 @@ run completed (loop_stage=done)
               "outcome": "complete"
             },
             {
-              "turn_id": "run_a269594943eb1649c95eeb34:stage:plan:3a2e577f3b94",
+              "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:plan:62374cffd422",
               "layer": "authority",
               "boundary": "authority:unchanged",
               "stop_reason": "semantic_closeout",
@@ -1702,15 +1702,15 @@ run completed (loop_stage=done)
               "outcome": "complete"
             }
           ],
-          "settlement": "stage_exit:plan:run_a269594943eb1649c95eeb34",
+          "settlement": "stage_exit:plan:run_80a6a7580c695e4c14a6b95a",
           "progress": 1,
           "complete": true
         },
         {
-          "turn_id": "run_a269594943eb1649c95eeb34:stage:truth:6e82e0a1fbc3",
+          "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:truth:f4cefc8e2ab2",
           "records": [
             {
-              "turn_id": "run_a269594943eb1649c95eeb34:stage:truth:6e82e0a1fbc3",
+              "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:truth:f4cefc8e2ab2",
               "layer": "effect",
               "boundary": "stage_exit:truth_freeze",
               "stop_reason": "semantic_closeout",
@@ -1718,7 +1718,7 @@ run completed (loop_stage=done)
               "outcome": "complete"
             },
             {
-              "turn_id": "run_a269594943eb1649c95eeb34:stage:truth:6e82e0a1fbc3",
+              "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:truth:f4cefc8e2ab2",
               "layer": "delivery",
               "boundary": "settlement:stage_exit:truth",
               "stop_reason": "semantic_closeout",
@@ -1726,7 +1726,7 @@ run completed (loop_stage=done)
               "outcome": "complete"
             },
             {
-              "turn_id": "run_a269594943eb1649c95eeb34:stage:truth:6e82e0a1fbc3",
+              "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:truth:f4cefc8e2ab2",
               "layer": "authority",
               "boundary": "authority:unchanged",
               "stop_reason": "semantic_closeout",
@@ -1734,15 +1734,15 @@ run completed (loop_stage=done)
               "outcome": "complete"
             }
           ],
-          "settlement": "stage_exit:truth:run_a269594943eb1649c95eeb34",
+          "settlement": "stage_exit:truth:run_80a6a7580c695e4c14a6b95a",
           "progress": 1,
           "complete": true
         },
         {
-          "turn_id": "run_a269594943eb1649c95eeb34:stage:implement:366d6a6178cf",
+          "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:implement:2884f089a186",
           "records": [
             {
-              "turn_id": "run_a269594943eb1649c95eeb34:stage:implement:366d6a6178cf",
+              "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:implement:2884f089a186",
               "layer": "effect",
               "boundary": "stage_exit:implement",
               "stop_reason": "semantic_closeout",
@@ -1750,7 +1750,7 @@ run completed (loop_stage=done)
               "outcome": "complete"
             },
             {
-              "turn_id": "run_a269594943eb1649c95eeb34:stage:implement:366d6a6178cf",
+              "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:implement:2884f089a186",
               "layer": "delivery",
               "boundary": "settlement:stage_exit:implement",
               "stop_reason": "semantic_closeout",
@@ -1758,7 +1758,7 @@ run completed (loop_stage=done)
               "outcome": "complete"
             },
             {
-              "turn_id": "run_a269594943eb1649c95eeb34:stage:implement:366d6a6178cf",
+              "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:implement:2884f089a186",
               "layer": "authority",
               "boundary": "authority:unchanged",
               "stop_reason": "semantic_closeout",
@@ -1766,15 +1766,15 @@ run completed (loop_stage=done)
               "outcome": "complete"
             }
           ],
-          "settlement": "stage_exit:implement:run_a269594943eb1649c95eeb34",
+          "settlement": "stage_exit:implement:run_80a6a7580c695e4c14a6b95a",
           "progress": 1,
           "complete": true
         },
         {
-          "turn_id": "run_a269594943eb1649c95eeb34:stage:qa:f926fddd78ce",
+          "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:qa:9a9adfab2330",
           "records": [
             {
-              "turn_id": "run_a269594943eb1649c95eeb34:stage:qa:f926fddd78ce",
+              "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:qa:9a9adfab2330",
               "layer": "effect",
               "boundary": "stage_exit:qa",
               "stop_reason": "semantic_closeout",
@@ -1782,7 +1782,7 @@ run completed (loop_stage=done)
               "outcome": "complete"
             },
             {
-              "turn_id": "run_a269594943eb1649c95eeb34:stage:qa:f926fddd78ce",
+              "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:qa:9a9adfab2330",
               "layer": "delivery",
               "boundary": "settlement:stage_exit:qa",
               "stop_reason": "semantic_closeout",
@@ -1790,7 +1790,7 @@ run completed (loop_stage=done)
               "outcome": "complete"
             },
             {
-              "turn_id": "run_a269594943eb1649c95eeb34:stage:qa:f926fddd78ce",
+              "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:qa:9a9adfab2330",
               "layer": "authority",
               "boundary": "authority:unchanged",
               "stop_reason": "semantic_closeout",
@@ -1798,14 +1798,14 @@ run completed (loop_stage=done)
               "outcome": "complete"
             }
           ],
-          "settlement": "stage_exit:qa:run_a269594943eb1649c95eeb34",
+          "settlement": "stage_exit:qa:run_80a6a7580c695e4c14a6b95a",
           "progress": 1,
           "complete": true
         }
       ],
       "interrupt_pending": false,
       "interrupt_count": 0,
-      "last_tick_key": "run_a269594943eb1649c95eeb34|qa_routing|qa|3|admission_bundle=pass@2026-12-01T13:58:39.977832000Z|implement=pass@2026-12-01T13:58:39.990831000Z|plan=pass@2026-12-01T13:58:39.708930000Z|qa=pass@2026-12-01T13:58:40.399940000Z|truth_freeze=pass@2026-12-01T13:58:39.745731000Z|truth_integrity=pass@2026-12-01T13:58:39.312229000Z|by=e2e-evaluator",
+      "last_tick_key": "run_80a6a7580c695e4c14a6b95a|qa_routing|qa|3|admission_bundle=pass@2026-12-01T14:09:16.826582000Z|implement=pass@2026-12-01T14:09:16.844515000Z|plan=pass@2026-12-01T14:09:16.479661000Z|qa=pass@2026-12-01T14:09:17.403708000Z|truth_freeze=pass@2026-12-01T14:09:16.526944000Z|truth_integrity=pass@2026-12-01T14:09:15.917906000Z|by=e2e-evaluator",
       "stall_count": 0,
       "todo_seq": 0,
       "implement": {
@@ -1813,216 +1813,216 @@ run completed (loop_stage=done)
       },
       "topology": {
         "status": "pass",
-        "topology_gate_ref": "bc_95ff21a538a9292b",
+        "topology_gate_ref": "bc_4a9518bb2e568757",
         "topology_kind": "single_repo",
-        "detail": "live topology gate evaluation over the recorded BranchContext bc_95ff21a538a9292b"
+        "detail": "live topology gate evaluation over the recorded BranchContext bc_4a9518bb2e568757"
       }
     },
     "record_origin": "package"
   },
   "gate_results": [
     {
-      "id": "gate_d748a9343dfb49a5548d6bc4",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "gate_f2d8794898dd2a92afb82b0a",
+      "feature_id": "feat_743a7551feada936977db968",
       "gate_type": "admission_bundle",
       "verdict": "pass",
-      "evaluated_at": "2026-12-01T13:58:39.977832000Z"
+      "evaluated_at": "2026-12-01T14:09:16.826582000Z"
     },
     {
-      "id": "gate_652a8d4e9aa24c8a28b5e37f",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "gate_e855a4ea92a7f4fa3d09b1bf",
+      "feature_id": "feat_743a7551feada936977db968",
       "gate_type": "implement",
       "verdict": "pass",
-      "evaluated_at": "2026-12-01T13:58:40.544781000Z"
+      "evaluated_at": "2026-12-01T14:09:17.584559000Z"
     },
     {
-      "id": "gate_62641a65769a14f7e58c16e9",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "gate_de686fee410ff251b71e3e88",
+      "feature_id": "feat_743a7551feada936977db968",
       "gate_type": "plan",
       "verdict": "pass",
       "reason_codes": [
         "stage_exit_ok"
       ],
-      "evaluated_at": "2026-12-01T13:58:39.708930000Z"
+      "evaluated_at": "2026-12-01T14:09:16.479661000Z"
     },
     {
-      "id": "gate_a950fc7a32a7f8394cf94680",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "gate_c373371fffbfa279c5eea74e",
+      "feature_id": "feat_743a7551feada936977db968",
       "gate_type": "qa",
       "verdict": "pass",
-      "evaluated_at": "2026-12-01T13:58:40.571574000Z"
+      "evaluated_at": "2026-12-01T14:09:17.617097000Z"
     },
     {
-      "id": "gate_c9e9d24d127b072e8aa2b1da",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "gate_b97563340eab72d8dcb067fb",
+      "feature_id": "feat_743a7551feada936977db968",
       "gate_type": "release",
       "verdict": "blocked",
       "reason_codes": [
         "release_requires_human_confirmation"
       ],
-      "evaluated_at": "2026-12-01T13:58:40.583868000Z"
+      "evaluated_at": "2026-12-01T14:09:17.631868000Z"
     },
     {
-      "id": "gate_3c98e4ca9491def399f8aad4",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "gate_63dab6c7df023f3cba8b6141",
+      "feature_id": "feat_743a7551feada936977db968",
       "gate_type": "truth_freeze",
       "verdict": "pass",
       "reason_codes": [
         "stage_exit_ok"
       ],
-      "evaluated_at": "2026-12-01T13:58:39.745731000Z"
+      "evaluated_at": "2026-12-01T14:09:16.526944000Z"
     },
     {
-      "id": "gate_ad748401dd66d8ff48f87877",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "gate_7bdfdfce91fca425f9b6e775",
+      "feature_id": "feat_743a7551feada936977db968",
       "gate_type": "truth_integrity",
       "verdict": "pass",
-      "evaluated_at": "2026-12-01T13:58:39.312229000Z"
+      "evaluated_at": "2026-12-01T14:09:15.917906000Z"
     }
   ],
   "artifact_refs": [
     {
-      "id": "art_d2bb0bfdb0d90523325c5ec8",
-      "run_id": "run_a269594943eb1649c95eeb34",
+      "id": "art_221c68a2ce6da9239d705a46",
+      "run_id": "run_80a6a7580c695e4c14a6b95a",
       "kind": "qa_candidate",
-      "abs_path": "/tmp/beacon-e2e.8JfILIGD/proj/candidate.json",
-      "content_hash": "7bf0ba7a87290602767c997e3562cd0c993aa15655b7070545ccdd01f8efa48e",
+      "abs_path": "/tmp/beacon-e2e.LGgVEpn0/proj/candidate.json",
+      "content_hash": "3144066c376151621687756042185bf682e9dfe67285253407a245386313a86f",
       "size_bytes": 726,
-      "created_at": "2026-12-01T13:58:40.052205000Z",
+      "created_at": "2026-12-01T14:09:16.938534000Z",
       "scope_kind": "feature",
-      "scope_id": "feat_925f3cf832b2f43d64b72e88",
+      "scope_id": "feat_743a7551feada936977db968",
       "stale": false
     },
     {
-      "id": "art_cf973a633a78c17f369fc879",
-      "run_id": "run_a269594943eb1649c95eeb34",
+      "id": "art_9411d03c17848fb246dc2110",
+      "run_id": "run_80a6a7580c695e4c14a6b95a",
       "kind": "test_result",
-      "abs_path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-001/result.json",
-      "content_hash": "4be62bcbdc1e63df0a2c19b01a5ed1511581c8edda668aebefacdbb982fe9b90",
-      "size_bytes": 545,
-      "created_at": "2026-12-01T13:58:40.142761000Z",
+      "abs_path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-001/result.json",
+      "content_hash": "6a3eeaa8f77846c146228a5fd464e387fafd41257d9e37585e02a2aabe33fa87",
+      "size_bytes": 544,
+      "created_at": "2026-12-01T14:09:17.069359000Z",
       "scope_kind": "feature",
-      "scope_id": "feat_925f3cf832b2f43d64b72e88",
+      "scope_id": "feat_743a7551feada936977db968",
       "stale": false
     },
     {
-      "id": "art_3adf8f40710c3ce70a71ed7b",
-      "run_id": "run_a269594943eb1649c95eeb34",
+      "id": "art_6adb845a6ddad416579c74b5",
+      "run_id": "run_80a6a7580c695e4c14a6b95a",
       "kind": "test_result",
-      "abs_path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-002/result.json",
-      "content_hash": "baaf4c5c4970a62732f82b3a2e5352f1678ad7b53897b0bf813175460819f3da",
-      "size_bytes": 545,
-      "created_at": "2026-12-01T13:58:40.193809000Z",
+      "abs_path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-002/result.json",
+      "content_hash": "26f767d530c6f178e60bd21bd995b1d126c7f44bc9e5453338f2a38b56ca4960",
+      "size_bytes": 544,
+      "created_at": "2026-12-01T14:09:17.127187000Z",
       "scope_kind": "feature",
-      "scope_id": "feat_925f3cf832b2f43d64b72e88",
+      "scope_id": "feat_743a7551feada936977db968",
       "stale": false
     },
     {
-      "id": "art_c90c6a098790427a873e7c13",
-      "run_id": "run_a269594943eb1649c95eeb34",
+      "id": "art_780cc60060880bb43bc0cb90",
+      "run_id": "run_80a6a7580c695e4c14a6b95a",
       "kind": "log",
-      "abs_path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-001/custom_result.json",
-      "content_hash": "5fb8809ae675c34ab75f579678eb94bf94b89af1e733005b71eaa76e52828846",
+      "abs_path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-001/custom_result.json",
+      "content_hash": "d85a3a043e67126eea1bdd38d54a40fca5c23274ab35216f9577742f2c8d7f40",
       "size_bytes": 265,
-      "created_at": "2026-12-01T13:58:40.218967000Z",
+      "created_at": "2026-12-01T14:09:17.160970000Z",
       "scope_kind": "feature",
-      "scope_id": "feat_925f3cf832b2f43d64b72e88",
+      "scope_id": "feat_743a7551feada936977db968",
       "stale": false
     },
     {
-      "id": "art_e59432c7a15e68abc0932a83",
-      "run_id": "run_a269594943eb1649c95eeb34",
+      "id": "art_8b2ad3c002d9b81ba7d72293",
+      "run_id": "run_80a6a7580c695e4c14a6b95a",
       "kind": "log",
-      "abs_path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-001/stderr.log",
+      "abs_path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-001/stderr.log",
       "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "size_bytes": 0,
-      "created_at": "2026-12-01T13:58:40.219297000Z",
+      "created_at": "2026-12-01T14:09:17.161421000Z",
       "scope_kind": "feature",
-      "scope_id": "feat_925f3cf832b2f43d64b72e88",
+      "scope_id": "feat_743a7551feada936977db968",
       "stale": false
     },
     {
-      "id": "art_1039ec3e230d11173d3ca769",
-      "run_id": "run_a269594943eb1649c95eeb34",
+      "id": "art_ee0bf8e3d699bf7f3e65b172",
+      "run_id": "run_80a6a7580c695e4c14a6b95a",
       "kind": "log",
-      "abs_path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-001/stdout.log",
+      "abs_path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-001/stdout.log",
       "content_hash": "9b1d72a1ea8a12651cc16293dd9e5995a8d620a0574ad7ab1f1026aa0160dbd6",
       "size_bytes": 30,
-      "created_at": "2026-12-01T13:58:40.219565000Z",
+      "created_at": "2026-12-01T14:09:17.161763000Z",
       "scope_kind": "feature",
-      "scope_id": "feat_925f3cf832b2f43d64b72e88",
+      "scope_id": "feat_743a7551feada936977db968",
       "stale": false
     },
     {
-      "id": "art_cfb8bfdca1ad9f1db5479f1e",
-      "run_id": "run_a269594943eb1649c95eeb34",
+      "id": "art_a01a1bbc013eed05237c4dba",
+      "run_id": "run_80a6a7580c695e4c14a6b95a",
       "kind": "log",
-      "abs_path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-002/custom_result.json",
-      "content_hash": "ad0eb968ac39f854464398d2f85884af382f41aa9efa9e77dfd9a8a0fb5bb74d",
+      "abs_path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-002/custom_result.json",
+      "content_hash": "9a73a8d8815e1ef0f5a594b41702241c5f144b2b8470d2ab90e0eed754d67bc3",
       "size_bytes": 265,
-      "created_at": "2026-12-01T13:58:40.219843000Z",
+      "created_at": "2026-12-01T14:09:17.162140000Z",
       "scope_kind": "feature",
-      "scope_id": "feat_925f3cf832b2f43d64b72e88",
+      "scope_id": "feat_743a7551feada936977db968",
       "stale": false
     },
     {
-      "id": "art_d959cadcbf9bb268bb88527a",
-      "run_id": "run_a269594943eb1649c95eeb34",
+      "id": "art_5688f565d71c98ebac9202ba",
+      "run_id": "run_80a6a7580c695e4c14a6b95a",
       "kind": "log",
-      "abs_path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-002/stderr.log",
+      "abs_path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-002/stderr.log",
       "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "size_bytes": 0,
-      "created_at": "2026-12-01T13:58:40.220134000Z",
+      "created_at": "2026-12-01T14:09:17.162845000Z",
       "scope_kind": "feature",
-      "scope_id": "feat_925f3cf832b2f43d64b72e88",
+      "scope_id": "feat_743a7551feada936977db968",
       "stale": false
     },
     {
-      "id": "art_ba299b57ee61ad14fafb7c8c",
-      "run_id": "run_a269594943eb1649c95eeb34",
+      "id": "art_123c6e524effb641ceb54d71",
+      "run_id": "run_80a6a7580c695e4c14a6b95a",
       "kind": "log",
-      "abs_path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-002/stdout.log",
+      "abs_path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-002/stdout.log",
       "content_hash": "13da2c33d5421c3dbd16add396ea8c85e09a22f022fa9fecf9a321c6f4dab155",
       "size_bytes": 30,
-      "created_at": "2026-12-01T13:58:40.220435000Z",
+      "created_at": "2026-12-01T14:09:17.163539000Z",
       "scope_kind": "feature",
-      "scope_id": "feat_925f3cf832b2f43d64b72e88",
+      "scope_id": "feat_743a7551feada936977db968",
       "stale": false
     },
     {
-      "id": "art_414fdf309f06217f91658b82",
-      "run_id": "run_a269594943eb1649c95eeb34",
+      "id": "art_48d1b41c7cfdd9d0d418bc68",
+      "run_id": "run_80a6a7580c695e4c14a6b95a",
       "kind": "test_results",
-      "abs_path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/report.json",
-      "content_hash": "d7a2998e85f53b97c391c995b793271049cfedc0d8c8251140b59a086db19031",
-      "size_bytes": 3783,
-      "created_at": "2026-12-01T13:58:40.221020000Z",
+      "abs_path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/report.json",
+      "content_hash": "838001c665c1a7676e8b1522451c0aa1807c15c1e07df2839cb7edc6b930c26f",
+      "size_bytes": 3772,
+      "created_at": "2026-12-01T14:09:17.164106000Z",
       "scope_kind": "feature",
-      "scope_id": "feat_925f3cf832b2f43d64b72e88",
+      "scope_id": "feat_743a7551feada936977db968",
       "stale": false
     },
     {
-      "id": "art_599e2cd29f1f7c57df877bf8",
-      "run_id": "run_a269594943eb1649c95eeb34",
+      "id": "art_ea57a0bb3e0bc704f36fc209",
+      "run_id": "run_80a6a7580c695e4c14a6b95a",
       "kind": "e2e_report",
-      "abs_path": "/tmp/beacon-e2e.8JfILIGD/e2e-report.md",
-      "content_hash": "e6e1c8f046993299ea7dabfcdfd5f93da412e8f495cb6ef0a38d7d386da06a7d",
+      "abs_path": "/tmp/beacon-e2e.LGgVEpn0/e2e-report.md",
+      "content_hash": "86abceed58dcfc428519b3371ab9304786c472dd82eb7ba273b532c6a39a82ae",
       "size_bytes": 354,
-      "created_at": "2026-12-01T13:58:40.248602000Z",
+      "created_at": "2026-12-01T14:09:17.199027000Z",
       "scope_kind": "feature",
-      "scope_id": "feat_925f3cf832b2f43d64b72e88",
+      "scope_id": "feat_743a7551feada936977db968",
       "stale": false
     },
     {
-      "id": "art_c3fdb8eea36552c306d0022e",
-      "run_id": "run_a269594943eb1649c95eeb34",
+      "id": "art_42168ee322e49dca5ec9a94b",
+      "run_id": "run_80a6a7580c695e4c14a6b95a",
       "kind": "qa_report",
-      "abs_path": "/tmp/beacon-e2e.8JfILIGD/proj/product-qa.json",
-      "content_hash": "934247db03c9f7b4485c60548d42adb353bbd4dda070db0cd29e1a9104f6f96c",
+      "abs_path": "/tmp/beacon-e2e.LGgVEpn0/proj/product-qa.json",
+      "content_hash": "e8a294c412d498e3ce4b2fdf5458fe8fb33ff0917a1e77de8b44d413ac78b7e5",
       "size_bytes": 347,
-      "created_at": "2026-12-01T13:58:40.289093000Z",
+      "created_at": "2026-12-01T14:09:17.252673000Z",
       "scope_kind": "feature",
-      "scope_id": "feat_925f3cf832b2f43d64b72e88",
+      "scope_id": "feat_743a7551feada936977db968",
       "stale": false
     }
   ],
@@ -2031,11 +2031,11 @@ run completed (loop_stage=done)
 {
   "snapshots": [
     {
-      "run_id": "run_a269594943eb1649c95eeb34",
-      "project_key": "proj--171460f3e1",
-      "project_root": "/private/tmp/beacon-e2e.8JfILIGD/proj",
+      "run_id": "run_80a6a7580c695e4c14a6b95a",
+      "project_key": "proj--89ef760d9a",
+      "project_root": "/private/tmp/beacon-e2e.LGgVEpn0/proj",
       "version": "v1.0.0",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "feature_id": "feat_743a7551feada936977db968",
       "feature_slug": "e2e-login-2fa",
       "slug": "e2e-login-2fa",
       "lifecycle_stage": "Release",
@@ -2055,16 +2055,16 @@ run completed (loop_stage=done)
       "run_status": "Succeeded",
       "iteration": 0,
       "blocking_reason_codes": [],
-      "updated_at": "2026-12-01T13:58:40.678939000Z",
+      "updated_at": "2026-12-01T14:09:17.754114000Z",
       "run_count": 1,
       "latest_run": {
-        "id": "run_a269594943eb1649c95eeb34",
-        "feature_id": "feat_925f3cf832b2f43d64b72e88",
+        "id": "run_80a6a7580c695e4c14a6b95a",
+        "feature_id": "feat_743a7551feada936977db968",
         "run_kind": "goal",
         "status": "Succeeded",
         "iteration": 0,
-        "started_at": "2026-12-01T13:58:39.559457000Z",
-        "ended_at": "2026-12-01T13:58:40.678876Z",
+        "started_at": "2026-12-01T14:09:16.279740000Z",
+        "ended_at": "2026-12-01T14:09:17.754025Z",
         "metadata_json": {
           "utterance": "给登录加 TOTP 二次验证",
           "loop_stage": "done",
@@ -2126,7 +2126,7 @@ run completed (loop_stage=done)
             "required_for_complete": true,
             "present": true,
             "refs": [
-              "/tmp/beacon-e2e.8JfILIGD/proj/product-qa.json"
+              "/tmp/beacon-e2e.LGgVEpn0/proj/product-qa.json"
             ],
             "source": "e2e-checker"
           },
@@ -2136,13 +2136,13 @@ run completed (loop_stage=done)
           "blocked": false,
           "blocked_streak": 0,
           "repair_loop_count": 0,
-          "last_heartbeat_at": "2026-12-01T13:58:39.551997Z",
+          "last_heartbeat_at": "2026-12-01T14:09:16.262892Z",
           "stride_turns": [
             {
-              "turn_id": "run_a269594943eb1649c95eeb34:stage:plan:3a2e577f3b94",
+              "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:plan:62374cffd422",
               "records": [
                 {
-                  "turn_id": "run_a269594943eb1649c95eeb34:stage:plan:3a2e577f3b94",
+                  "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:plan:62374cffd422",
                   "layer": "effect",
                   "boundary": "stage_exit:plan",
                   "stop_reason": "semantic_closeout",
@@ -2150,7 +2150,7 @@ run completed (loop_stage=done)
                   "outcome": "complete"
                 },
                 {
-                  "turn_id": "run_a269594943eb1649c95eeb34:stage:plan:3a2e577f3b94",
+                  "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:plan:62374cffd422",
                   "layer": "delivery",
                   "boundary": "settlement:stage_exit:plan",
                   "stop_reason": "semantic_closeout",
@@ -2158,7 +2158,7 @@ run completed (loop_stage=done)
                   "outcome": "complete"
                 },
                 {
-                  "turn_id": "run_a269594943eb1649c95eeb34:stage:plan:3a2e577f3b94",
+                  "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:plan:62374cffd422",
                   "layer": "authority",
                   "boundary": "authority:unchanged",
                   "stop_reason": "semantic_closeout",
@@ -2166,15 +2166,15 @@ run completed (loop_stage=done)
                   "outcome": "complete"
                 }
               ],
-              "settlement": "stage_exit:plan:run_a269594943eb1649c95eeb34",
+              "settlement": "stage_exit:plan:run_80a6a7580c695e4c14a6b95a",
               "progress": 1,
               "complete": true
             },
             {
-              "turn_id": "run_a269594943eb1649c95eeb34:stage:truth:6e82e0a1fbc3",
+              "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:truth:f4cefc8e2ab2",
               "records": [
                 {
-                  "turn_id": "run_a269594943eb1649c95eeb34:stage:truth:6e82e0a1fbc3",
+                  "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:truth:f4cefc8e2ab2",
                   "layer": "effect",
                   "boundary": "stage_exit:truth_freeze",
                   "stop_reason": "semantic_closeout",
@@ -2182,7 +2182,7 @@ run completed (loop_stage=done)
                   "outcome": "complete"
                 },
                 {
-                  "turn_id": "run_a269594943eb1649c95eeb34:stage:truth:6e82e0a1fbc3",
+                  "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:truth:f4cefc8e2ab2",
                   "layer": "delivery",
                   "boundary": "settlement:stage_exit:truth",
                   "stop_reason": "semantic_closeout",
@@ -2190,7 +2190,7 @@ run completed (loop_stage=done)
                   "outcome": "complete"
                 },
                 {
-                  "turn_id": "run_a269594943eb1649c95eeb34:stage:truth:6e82e0a1fbc3",
+                  "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:truth:f4cefc8e2ab2",
                   "layer": "authority",
                   "boundary": "authority:unchanged",
                   "stop_reason": "semantic_closeout",
@@ -2198,15 +2198,15 @@ run completed (loop_stage=done)
                   "outcome": "complete"
                 }
               ],
-              "settlement": "stage_exit:truth:run_a269594943eb1649c95eeb34",
+              "settlement": "stage_exit:truth:run_80a6a7580c695e4c14a6b95a",
               "progress": 1,
               "complete": true
             },
             {
-              "turn_id": "run_a269594943eb1649c95eeb34:stage:implement:366d6a6178cf",
+              "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:implement:2884f089a186",
               "records": [
                 {
-                  "turn_id": "run_a269594943eb1649c95eeb34:stage:implement:366d6a6178cf",
+                  "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:implement:2884f089a186",
                   "layer": "effect",
                   "boundary": "stage_exit:implement",
                   "stop_reason": "semantic_closeout",
@@ -2214,7 +2214,7 @@ run completed (loop_stage=done)
                   "outcome": "complete"
                 },
                 {
-                  "turn_id": "run_a269594943eb1649c95eeb34:stage:implement:366d6a6178cf",
+                  "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:implement:2884f089a186",
                   "layer": "delivery",
                   "boundary": "settlement:stage_exit:implement",
                   "stop_reason": "semantic_closeout",
@@ -2222,7 +2222,7 @@ run completed (loop_stage=done)
                   "outcome": "complete"
                 },
                 {
-                  "turn_id": "run_a269594943eb1649c95eeb34:stage:implement:366d6a6178cf",
+                  "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:implement:2884f089a186",
                   "layer": "authority",
                   "boundary": "authority:unchanged",
                   "stop_reason": "semantic_closeout",
@@ -2230,15 +2230,15 @@ run completed (loop_stage=done)
                   "outcome": "complete"
                 }
               ],
-              "settlement": "stage_exit:implement:run_a269594943eb1649c95eeb34",
+              "settlement": "stage_exit:implement:run_80a6a7580c695e4c14a6b95a",
               "progress": 1,
               "complete": true
             },
             {
-              "turn_id": "run_a269594943eb1649c95eeb34:stage:qa:f926fddd78ce",
+              "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:qa:9a9adfab2330",
               "records": [
                 {
-                  "turn_id": "run_a269594943eb1649c95eeb34:stage:qa:f926fddd78ce",
+                  "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:qa:9a9adfab2330",
                   "layer": "effect",
                   "boundary": "stage_exit:qa",
                   "stop_reason": "semantic_closeout",
@@ -2246,7 +2246,7 @@ run completed (loop_stage=done)
                   "outcome": "complete"
                 },
                 {
-                  "turn_id": "run_a269594943eb1649c95eeb34:stage:qa:f926fddd78ce",
+                  "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:qa:9a9adfab2330",
                   "layer": "delivery",
                   "boundary": "settlement:stage_exit:qa",
                   "stop_reason": "semantic_closeout",
@@ -2254,7 +2254,7 @@ run completed (loop_stage=done)
                   "outcome": "complete"
                 },
                 {
-                  "turn_id": "run_a269594943eb1649c95eeb34:stage:qa:f926fddd78ce",
+                  "turn_id": "run_80a6a7580c695e4c14a6b95a:stage:qa:9a9adfab2330",
                   "layer": "authority",
                   "boundary": "authority:unchanged",
                   "stop_reason": "semantic_closeout",
@@ -2262,14 +2262,14 @@ run completed (loop_stage=done)
                   "outcome": "complete"
                 }
               ],
-              "settlement": "stage_exit:qa:run_a269594943eb1649c95eeb34",
+              "settlement": "stage_exit:qa:run_80a6a7580c695e4c14a6b95a",
               "progress": 1,
               "complete": true
             }
           ],
           "interrupt_pending": false,
           "interrupt_count": 0,
-          "last_tick_key": "run_a269594943eb1649c95eeb34|qa_routing|qa|3|admission_bundle=pass@2026-12-01T13:58:39.977832000Z|implement=pass@2026-12-01T13:58:39.990831000Z|plan=pass@2026-12-01T13:58:39.708930000Z|qa=pass@2026-12-01T13:58:40.399940000Z|truth_freeze=pass@2026-12-01T13:58:39.745731000Z|truth_integrity=pass@2026-12-01T13:58:39.312229000Z|by=e2e-evaluator",
+          "last_tick_key": "run_80a6a7580c695e4c14a6b95a|qa_routing|qa|3|admission_bundle=pass@2026-12-01T14:09:16.826582000Z|implement=pass@2026-12-01T14:09:16.844515000Z|plan=pass@2026-12-01T14:09:16.479661000Z|qa=pass@2026-12-01T14:09:17.403708000Z|truth_freeze=pass@2026-12-01T14:09:16.526944000Z|truth_integrity=pass@2026-12-01T14:09:15.917906000Z|by=e2e-evaluator",
           "stall_count": 0,
           "todo_seq": 0,
           "implement": {
@@ -2277,216 +2277,216 @@ run completed (loop_stage=done)
           },
           "topology": {
             "status": "pass",
-            "topology_gate_ref": "bc_95ff21a538a9292b",
+            "topology_gate_ref": "bc_4a9518bb2e568757",
             "topology_kind": "single_repo",
-            "detail": "live topology gate evaluation over the recorded BranchContext bc_95ff21a538a9292b"
+            "detail": "live topology gate evaluation over the recorded BranchContext bc_4a9518bb2e568757"
           }
         },
         "record_origin": "package"
       },
       "gate_results": [
         {
-          "id": "gate_d748a9343dfb49a5548d6bc4",
-          "feature_id": "feat_925f3cf832b2f43d64b72e88",
+          "id": "gate_f2d8794898dd2a92afb82b0a",
+          "feature_id": "feat_743a7551feada936977db968",
           "gate_type": "admission_bundle",
           "verdict": "pass",
-          "evaluated_at": "2026-12-01T13:58:39.977832000Z"
+          "evaluated_at": "2026-12-01T14:09:16.826582000Z"
         },
         {
-          "id": "gate_652a8d4e9aa24c8a28b5e37f",
-          "feature_id": "feat_925f3cf832b2f43d64b72e88",
+          "id": "gate_e855a4ea92a7f4fa3d09b1bf",
+          "feature_id": "feat_743a7551feada936977db968",
           "gate_type": "implement",
           "verdict": "pass",
-          "evaluated_at": "2026-12-01T13:58:40.544781000Z"
+          "evaluated_at": "2026-12-01T14:09:17.584559000Z"
         },
         {
-          "id": "gate_62641a65769a14f7e58c16e9",
-          "feature_id": "feat_925f3cf832b2f43d64b72e88",
+          "id": "gate_de686fee410ff251b71e3e88",
+          "feature_id": "feat_743a7551feada936977db968",
           "gate_type": "plan",
           "verdict": "pass",
           "reason_codes": [
             "stage_exit_ok"
           ],
-          "evaluated_at": "2026-12-01T13:58:39.708930000Z"
+          "evaluated_at": "2026-12-01T14:09:16.479661000Z"
         },
         {
-          "id": "gate_a950fc7a32a7f8394cf94680",
-          "feature_id": "feat_925f3cf832b2f43d64b72e88",
+          "id": "gate_c373371fffbfa279c5eea74e",
+          "feature_id": "feat_743a7551feada936977db968",
           "gate_type": "qa",
           "verdict": "pass",
-          "evaluated_at": "2026-12-01T13:58:40.571574000Z"
+          "evaluated_at": "2026-12-01T14:09:17.617097000Z"
         },
         {
-          "id": "gate_c9e9d24d127b072e8aa2b1da",
-          "feature_id": "feat_925f3cf832b2f43d64b72e88",
+          "id": "gate_b97563340eab72d8dcb067fb",
+          "feature_id": "feat_743a7551feada936977db968",
           "gate_type": "release",
           "verdict": "blocked",
           "reason_codes": [
             "release_requires_human_confirmation"
           ],
-          "evaluated_at": "2026-12-01T13:58:40.583868000Z"
+          "evaluated_at": "2026-12-01T14:09:17.631868000Z"
         },
         {
-          "id": "gate_3c98e4ca9491def399f8aad4",
-          "feature_id": "feat_925f3cf832b2f43d64b72e88",
+          "id": "gate_63dab6c7df023f3cba8b6141",
+          "feature_id": "feat_743a7551feada936977db968",
           "gate_type": "truth_freeze",
           "verdict": "pass",
           "reason_codes": [
             "stage_exit_ok"
           ],
-          "evaluated_at": "2026-12-01T13:58:39.745731000Z"
+          "evaluated_at": "2026-12-01T14:09:16.526944000Z"
         },
         {
-          "id": "gate_ad748401dd66d8ff48f87877",
-          "feature_id": "feat_925f3cf832b2f43d64b72e88",
+          "id": "gate_7bdfdfce91fca425f9b6e775",
+          "feature_id": "feat_743a7551feada936977db968",
           "gate_type": "truth_integrity",
           "verdict": "pass",
-          "evaluated_at": "2026-12-01T13:58:39.312229000Z"
+          "evaluated_at": "2026-12-01T14:09:15.917906000Z"
         }
       ],
       "artifact_refs": [
         {
-          "id": "art_d2bb0bfdb0d90523325c5ec8",
-          "run_id": "run_a269594943eb1649c95eeb34",
+          "id": "art_221c68a2ce6da9239d705a46",
+          "run_id": "run_80a6a7580c695e4c14a6b95a",
           "kind": "qa_candidate",
-          "abs_path": "/tmp/beacon-e2e.8JfILIGD/proj/candidate.json",
-          "content_hash": "7bf0ba7a87290602767c997e3562cd0c993aa15655b7070545ccdd01f8efa48e",
+          "abs_path": "/tmp/beacon-e2e.LGgVEpn0/proj/candidate.json",
+          "content_hash": "3144066c376151621687756042185bf682e9dfe67285253407a245386313a86f",
           "size_bytes": 726,
-          "created_at": "2026-12-01T13:58:40.052205000Z",
+          "created_at": "2026-12-01T14:09:16.938534000Z",
           "scope_kind": "feature",
-          "scope_id": "feat_925f3cf832b2f43d64b72e88",
+          "scope_id": "feat_743a7551feada936977db968",
           "stale": false
         },
         {
-          "id": "art_cf973a633a78c17f369fc879",
-          "run_id": "run_a269594943eb1649c95eeb34",
+          "id": "art_9411d03c17848fb246dc2110",
+          "run_id": "run_80a6a7580c695e4c14a6b95a",
           "kind": "test_result",
-          "abs_path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-001/result.json",
-          "content_hash": "4be62bcbdc1e63df0a2c19b01a5ed1511581c8edda668aebefacdbb982fe9b90",
-          "size_bytes": 545,
-          "created_at": "2026-12-01T13:58:40.142761000Z",
+          "abs_path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-001/result.json",
+          "content_hash": "6a3eeaa8f77846c146228a5fd464e387fafd41257d9e37585e02a2aabe33fa87",
+          "size_bytes": 544,
+          "created_at": "2026-12-01T14:09:17.069359000Z",
           "scope_kind": "feature",
-          "scope_id": "feat_925f3cf832b2f43d64b72e88",
+          "scope_id": "feat_743a7551feada936977db968",
           "stale": false
         },
         {
-          "id": "art_3adf8f40710c3ce70a71ed7b",
-          "run_id": "run_a269594943eb1649c95eeb34",
+          "id": "art_6adb845a6ddad416579c74b5",
+          "run_id": "run_80a6a7580c695e4c14a6b95a",
           "kind": "test_result",
-          "abs_path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-002/result.json",
-          "content_hash": "baaf4c5c4970a62732f82b3a2e5352f1678ad7b53897b0bf813175460819f3da",
-          "size_bytes": 545,
-          "created_at": "2026-12-01T13:58:40.193809000Z",
+          "abs_path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-002/result.json",
+          "content_hash": "26f767d530c6f178e60bd21bd995b1d126c7f44bc9e5453338f2a38b56ca4960",
+          "size_bytes": 544,
+          "created_at": "2026-12-01T14:09:17.127187000Z",
           "scope_kind": "feature",
-          "scope_id": "feat_925f3cf832b2f43d64b72e88",
+          "scope_id": "feat_743a7551feada936977db968",
           "stale": false
         },
         {
-          "id": "art_c90c6a098790427a873e7c13",
-          "run_id": "run_a269594943eb1649c95eeb34",
+          "id": "art_780cc60060880bb43bc0cb90",
+          "run_id": "run_80a6a7580c695e4c14a6b95a",
           "kind": "log",
-          "abs_path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-001/custom_result.json",
-          "content_hash": "5fb8809ae675c34ab75f579678eb94bf94b89af1e733005b71eaa76e52828846",
+          "abs_path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-001/custom_result.json",
+          "content_hash": "d85a3a043e67126eea1bdd38d54a40fca5c23274ab35216f9577742f2c8d7f40",
           "size_bytes": 265,
-          "created_at": "2026-12-01T13:58:40.218967000Z",
+          "created_at": "2026-12-01T14:09:17.160970000Z",
           "scope_kind": "feature",
-          "scope_id": "feat_925f3cf832b2f43d64b72e88",
+          "scope_id": "feat_743a7551feada936977db968",
           "stale": false
         },
         {
-          "id": "art_e59432c7a15e68abc0932a83",
-          "run_id": "run_a269594943eb1649c95eeb34",
+          "id": "art_8b2ad3c002d9b81ba7d72293",
+          "run_id": "run_80a6a7580c695e4c14a6b95a",
           "kind": "log",
-          "abs_path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-001/stderr.log",
+          "abs_path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-001/stderr.log",
           "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
           "size_bytes": 0,
-          "created_at": "2026-12-01T13:58:40.219297000Z",
+          "created_at": "2026-12-01T14:09:17.161421000Z",
           "scope_kind": "feature",
-          "scope_id": "feat_925f3cf832b2f43d64b72e88",
+          "scope_id": "feat_743a7551feada936977db968",
           "stale": false
         },
         {
-          "id": "art_1039ec3e230d11173d3ca769",
-          "run_id": "run_a269594943eb1649c95eeb34",
+          "id": "art_ee0bf8e3d699bf7f3e65b172",
+          "run_id": "run_80a6a7580c695e4c14a6b95a",
           "kind": "log",
-          "abs_path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-001/stdout.log",
+          "abs_path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-001/stdout.log",
           "content_hash": "9b1d72a1ea8a12651cc16293dd9e5995a8d620a0574ad7ab1f1026aa0160dbd6",
           "size_bytes": 30,
-          "created_at": "2026-12-01T13:58:40.219565000Z",
+          "created_at": "2026-12-01T14:09:17.161763000Z",
           "scope_kind": "feature",
-          "scope_id": "feat_925f3cf832b2f43d64b72e88",
+          "scope_id": "feat_743a7551feada936977db968",
           "stale": false
         },
         {
-          "id": "art_cfb8bfdca1ad9f1db5479f1e",
-          "run_id": "run_a269594943eb1649c95eeb34",
+          "id": "art_a01a1bbc013eed05237c4dba",
+          "run_id": "run_80a6a7580c695e4c14a6b95a",
           "kind": "log",
-          "abs_path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-002/custom_result.json",
-          "content_hash": "ad0eb968ac39f854464398d2f85884af382f41aa9efa9e77dfd9a8a0fb5bb74d",
+          "abs_path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-002/custom_result.json",
+          "content_hash": "9a73a8d8815e1ef0f5a594b41702241c5f144b2b8470d2ab90e0eed754d67bc3",
           "size_bytes": 265,
-          "created_at": "2026-12-01T13:58:40.219843000Z",
+          "created_at": "2026-12-01T14:09:17.162140000Z",
           "scope_kind": "feature",
-          "scope_id": "feat_925f3cf832b2f43d64b72e88",
+          "scope_id": "feat_743a7551feada936977db968",
           "stale": false
         },
         {
-          "id": "art_d959cadcbf9bb268bb88527a",
-          "run_id": "run_a269594943eb1649c95eeb34",
+          "id": "art_5688f565d71c98ebac9202ba",
+          "run_id": "run_80a6a7580c695e4c14a6b95a",
           "kind": "log",
-          "abs_path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-002/stderr.log",
+          "abs_path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-002/stderr.log",
           "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
           "size_bytes": 0,
-          "created_at": "2026-12-01T13:58:40.220134000Z",
+          "created_at": "2026-12-01T14:09:17.162845000Z",
           "scope_kind": "feature",
-          "scope_id": "feat_925f3cf832b2f43d64b72e88",
+          "scope_id": "feat_743a7551feada936977db968",
           "stale": false
         },
         {
-          "id": "art_ba299b57ee61ad14fafb7c8c",
-          "run_id": "run_a269594943eb1649c95eeb34",
+          "id": "art_123c6e524effb641ceb54d71",
+          "run_id": "run_80a6a7580c695e4c14a6b95a",
           "kind": "log",
-          "abs_path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-002/stdout.log",
+          "abs_path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-002/stdout.log",
           "content_hash": "13da2c33d5421c3dbd16add396ea8c85e09a22f022fa9fecf9a321c6f4dab155",
           "size_bytes": 30,
-          "created_at": "2026-12-01T13:58:40.220435000Z",
+          "created_at": "2026-12-01T14:09:17.163539000Z",
           "scope_kind": "feature",
-          "scope_id": "feat_925f3cf832b2f43d64b72e88",
+          "scope_id": "feat_743a7551feada936977db968",
           "stale": false
         },
         {
-          "id": "art_414fdf309f06217f91658b82",
-          "run_id": "run_a269594943eb1649c95eeb34",
+          "id": "art_48d1b41c7cfdd9d0d418bc68",
+          "run_id": "run_80a6a7580c695e4c14a6b95a",
           "kind": "test_results",
-          "abs_path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/report.json",
-          "content_hash": "d7a2998e85f53b97c391c995b793271049cfedc0d8c8251140b59a086db19031",
-          "size_bytes": 3783,
-          "created_at": "2026-12-01T13:58:40.221020000Z",
+          "abs_path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/report.json",
+          "content_hash": "838001c665c1a7676e8b1522451c0aa1807c15c1e07df2839cb7edc6b930c26f",
+          "size_bytes": 3772,
+          "created_at": "2026-12-01T14:09:17.164106000Z",
           "scope_kind": "feature",
-          "scope_id": "feat_925f3cf832b2f43d64b72e88",
+          "scope_id": "feat_743a7551feada936977db968",
           "stale": false
         },
         {
-          "id": "art_599e2cd29f1f7c57df877bf8",
-          "run_id": "run_a269594943eb1649c95eeb34",
+          "id": "art_ea57a0bb3e0bc704f36fc209",
+          "run_id": "run_80a6a7580c695e4c14a6b95a",
           "kind": "e2e_report",
-          "abs_path": "/tmp/beacon-e2e.8JfILIGD/e2e-report.md",
-          "content_hash": "e6e1c8f046993299ea7dabfcdfd5f93da412e8f495cb6ef0a38d7d386da06a7d",
+          "abs_path": "/tmp/beacon-e2e.LGgVEpn0/e2e-report.md",
+          "content_hash": "86abceed58dcfc428519b3371ab9304786c472dd82eb7ba273b532c6a39a82ae",
           "size_bytes": 354,
-          "created_at": "2026-12-01T13:58:40.248602000Z",
+          "created_at": "2026-12-01T14:09:17.199027000Z",
           "scope_kind": "feature",
-          "scope_id": "feat_925f3cf832b2f43d64b72e88",
+          "scope_id": "feat_743a7551feada936977db968",
           "stale": false
         },
         {
-          "id": "art_c3fdb8eea36552c306d0022e",
-          "run_id": "run_a269594943eb1649c95eeb34",
+          "id": "art_42168ee322e49dca5ec9a94b",
+          "run_id": "run_80a6a7580c695e4c14a6b95a",
           "kind": "qa_report",
-          "abs_path": "/tmp/beacon-e2e.8JfILIGD/proj/product-qa.json",
-          "content_hash": "934247db03c9f7b4485c60548d42adb353bbd4dda070db0cd29e1a9104f6f96c",
+          "abs_path": "/tmp/beacon-e2e.LGgVEpn0/proj/product-qa.json",
+          "content_hash": "e8a294c412d498e3ce4b2fdf5458fe8fb33ff0917a1e77de8b44d413ac78b7e5",
           "size_bytes": 347,
-          "created_at": "2026-12-01T13:58:40.289093000Z",
+          "created_at": "2026-12-01T14:09:17.252673000Z",
           "scope_kind": "feature",
-          "scope_id": "feat_925f3cf832b2f43d64b72e88",
+          "scope_id": "feat_743a7551feada936977db968",
           "stale": false
         }
       ],
@@ -2495,8 +2495,8 @@ run completed (loop_stage=done)
   ]
 }
 {
-  "run_id": "run_a269594943eb1649c95eeb34",
-  "feature_id": "feat_925f3cf832b2f43d64b72e88",
+  "run_id": "run_80a6a7580c695e4c14a6b95a",
+  "feature_id": "feat_743a7551feada936977db968",
   "feature_slug": "e2e-login-2fa",
   "run_kind": "goal",
   "status": "completed",
@@ -2504,10 +2504,10 @@ run completed (loop_stage=done)
   "event_count": 37,
   "events": [
     {
-      "id": "evt_9e86a612b2542f2327022c4a",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_ea32420749a08ea14ae97435",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "goal_run_created",
@@ -2523,13 +2523,13 @@ run completed (loop_stage=done)
         ],
         "utterance": "给登录加 TOTP 二次验证"
       },
-      "created_at": "2026-12-01T13:58:39.559570000Z"
+      "created_at": "2026-12-01T14:09:16.280020000Z"
     },
     {
-      "id": "evt_cd967c2f6cd1d6468142183c",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_edd3d16cc9b91f68b9cbcbdc",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "stage_executed",
@@ -2542,36 +2542,36 @@ run completed (loop_stage=done)
         "source": "external",
         "stage": "plan"
       },
-      "created_at": "2026-12-01T13:58:39.708860000Z"
+      "created_at": "2026-12-01T14:09:16.479588000Z"
     },
     {
-      "id": "evt_900c9a7eb6bd7ac2777aed4e",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_13fbfd03af7b2c35678a375c",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "stage_exit_evaluated",
       "payload_json": {
         "completed_by": "e2e-maker",
         "derived": true,
-        "evaluated_at": "2026-12-01T13:58:39.708930000Z",
+        "evaluated_at": "2026-12-01T14:09:16.479661000Z",
         "evaluator": "e2e-maker",
         "executor": "manual",
         "formal_verdict": "",
         "frozen_source": "",
-        "gate_result_id": "gate_62641a65769a14f7e58c16e9",
+        "gate_result_id": "gate_de686fee410ff251b71e3e88",
         "gate_type": "plan",
         "stage": "plan",
         "verdict": "pass"
       },
-      "created_at": "2026-12-01T13:58:39.708958000Z"
+      "created_at": "2026-12-01T14:09:16.479687000Z"
     },
     {
-      "id": "evt_4bfc037bafe5aa80d64ad439",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_b0f27990a837c7baf705afcf",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "stage_advanced",
@@ -2580,13 +2580,13 @@ run completed (loop_stage=done)
         "loop_stage": "truth_routing",
         "to_stage": "truth"
       },
-      "created_at": "2026-12-01T13:58:39.709009000Z"
+      "created_at": "2026-12-01T14:09:16.479749000Z"
     },
     {
-      "id": "evt_aeb5698c53bf5afe0eb6d871",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_c5adf6e669d08045d48e3a2c",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "stage_executed",
@@ -2599,36 +2599,36 @@ run completed (loop_stage=done)
         "source": "external",
         "stage": "truth"
       },
-      "created_at": "2026-12-01T13:58:39.745659000Z"
+      "created_at": "2026-12-01T14:09:16.526872000Z"
     },
     {
-      "id": "evt_b77658ded88819d5611b27b4",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_86a837a7e2fe400cbd4080fa",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "stage_exit_evaluated",
       "payload_json": {
         "completed_by": "e2e-maker",
         "derived": true,
-        "evaluated_at": "2026-12-01T13:58:39.745731000Z",
+        "evaluated_at": "2026-12-01T14:09:16.526944000Z",
         "evaluator": "e2e-maker",
         "executor": "manual",
         "formal_verdict": "pass",
         "frozen_source": "frontmatter",
-        "gate_result_id": "gate_3c98e4ca9491def399f8aad4",
+        "gate_result_id": "gate_63dab6c7df023f3cba8b6141",
         "gate_type": "truth_freeze",
         "stage": "truth",
         "verdict": "pass"
       },
-      "created_at": "2026-12-01T13:58:39.745772000Z"
+      "created_at": "2026-12-01T14:09:16.526976000Z"
     },
     {
-      "id": "evt_ad0ee5367b91c7f1eabd3676",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_d01558736912b10f3338dcd6",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "stage_advanced",
@@ -2637,20 +2637,20 @@ run completed (loop_stage=done)
         "loop_stage": "implement_routing",
         "to_stage": "implement"
       },
-      "created_at": "2026-12-01T13:58:39.745826000Z"
+      "created_at": "2026-12-01T14:09:16.527038000Z"
     },
     {
-      "id": "evt_179c7502299d16fd9f373187",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_b2ce8ed3f4a7d65e7c787d1c",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "admission_bundle_evaluated",
       "payload_json": {
-        "baseline_commit": "77fd2dcfea296b877d9dc49143ef95aade6eac5d",
+        "baseline_commit": "022a366b1c2057684c620c62a2a9e56aa146bba8",
         "evaluator": "beacon-goal-admission",
-        "gate_result_id": "gate_d748a9343dfb49a5548d6bc4",
+        "gate_result_id": "gate_f2d8794898dd2a92afb82b0a",
         "gate_type": "admission_bundle",
         "items": [
           {
@@ -2693,15 +2693,15 @@ run completed (loop_stage=done)
         "schema": "admission-bundle.v1",
         "status": "pass",
         "verdict": "pass",
-        "worktree_dir": "/private/tmp/beacon-e2e.8JfILIGD/proj"
+        "worktree_dir": "/private/tmp/beacon-e2e.LGgVEpn0/proj"
       },
-      "created_at": "2026-12-01T13:58:39.977907000Z"
+      "created_at": "2026-12-01T14:09:16.826725000Z"
     },
     {
-      "id": "evt_a3fee1184908225e7821e75d",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_c145dd85dbf2f291d50c0d3f",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "stage_executed",
@@ -2714,36 +2714,36 @@ run completed (loop_stage=done)
         "source": "external",
         "stage": "implement"
       },
-      "created_at": "2026-12-01T13:58:39.990786000Z"
+      "created_at": "2026-12-01T14:09:16.844426000Z"
     },
     {
-      "id": "evt_9e1eab97b251171d8892165c",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_15c455d770e4c81c27df9075",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "stage_exit_evaluated",
       "payload_json": {
         "completed_by": "e2e-maker",
         "derived": true,
-        "evaluated_at": "2026-12-01T13:58:39.990831000Z",
+        "evaluated_at": "2026-12-01T14:09:16.844515000Z",
         "evaluator": "e2e-maker",
         "executor": "manual",
         "formal_verdict": "",
         "frozen_source": "",
-        "gate_result_id": "gate_3c6fd8551be7ca1a3cde66fa",
+        "gate_result_id": "gate_5d1a507d74f52502586be1ea",
         "gate_type": "implement",
         "stage": "implement",
         "verdict": "pass"
       },
-      "created_at": "2026-12-01T13:58:39.990849000Z"
+      "created_at": "2026-12-01T14:09:16.844546000Z"
     },
     {
-      "id": "evt_a8ce6dc3420948f9a059b4c0",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_cabeb54d53fd709910d7b597",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "stage_advanced",
@@ -2752,228 +2752,228 @@ run completed (loop_stage=done)
         "loop_stage": "qa_routing",
         "to_stage": "qa"
       },
-      "created_at": "2026-12-01T13:58:39.990901000Z"
+      "created_at": "2026-12-01T14:09:16.844672000Z"
     },
     {
-      "id": "evt_b0e1823759c317473ee0f154",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_2dcc94cc80df7bf82f0b734e",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "artifact_registered",
       "payload_json": {
-        "abs_path": "/tmp/beacon-e2e.8JfILIGD/proj/candidate.json",
-        "artifact_id": "art_d2bb0bfdb0d90523325c5ec8",
-        "content_hash": "7bf0ba7a87290602767c997e3562cd0c993aa15655b7070545ccdd01f8efa48e",
+        "abs_path": "/tmp/beacon-e2e.LGgVEpn0/proj/candidate.json",
+        "artifact_id": "art_221c68a2ce6da9239d705a46",
+        "content_hash": "3144066c376151621687756042185bf682e9dfe67285253407a245386313a86f",
         "kind": "qa_candidate",
         "registered_by": "e2e-maker",
         "size_bytes": 726
       },
-      "created_at": "2026-12-01T13:58:40.052480000Z"
+      "created_at": "2026-12-01T14:09:16.938885000Z"
     },
     {
-      "id": "evt_1d52c69d1933829147a6574a",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_e55ce094aab1e9e5a0e9b27d",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "autotest_executed",
       "payload_json": {
-        "candidate_hash": "7bf0ba7a87290602767c997e3562cd0c993aa15655b7070545ccdd01f8efa48e",
+        "candidate_hash": "3144066c376151621687756042185bf682e9dfe67285253407a245386313a86f",
         "outcome": "started",
-        "report_path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/report.json"
+        "report_path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/report.json"
       },
-      "created_at": "2026-12-01T13:58:40.110620000Z"
+      "created_at": "2026-12-01T14:09:17.028336000Z"
     },
     {
-      "id": "evt_b0fa8257856994640b4a3071",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_616886ff385e0878234d9cfb",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "artifact_registered",
       "payload_json": {
-        "abs_path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-001/result.json",
-        "artifact_id": "art_cf973a633a78c17f369fc879",
-        "content_hash": "4be62bcbdc1e63df0a2c19b01a5ed1511581c8edda668aebefacdbb982fe9b90",
+        "abs_path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-001/result.json",
+        "artifact_id": "art_9411d03c17848fb246dc2110",
+        "content_hash": "6a3eeaa8f77846c146228a5fd464e387fafd41257d9e37585e02a2aabe33fa87",
         "kind": "test_result",
         "registered_by": "e2e-evaluator",
-        "size_bytes": 545
+        "size_bytes": 544
       },
-      "created_at": "2026-12-01T13:58:40.142904000Z"
+      "created_at": "2026-12-01T14:09:17.069522000Z"
     },
     {
-      "id": "evt_4385c87a32e5feda813f48ae",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_1ce641de531b001e72b0a1ee",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "artifact_registered",
       "payload_json": {
-        "abs_path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-002/result.json",
-        "artifact_id": "art_3adf8f40710c3ce70a71ed7b",
-        "content_hash": "baaf4c5c4970a62732f82b3a2e5352f1678ad7b53897b0bf813175460819f3da",
+        "abs_path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-002/result.json",
+        "artifact_id": "art_6adb845a6ddad416579c74b5",
+        "content_hash": "26f767d530c6f178e60bd21bd995b1d126c7f44bc9e5453338f2a38b56ca4960",
         "kind": "test_result",
         "registered_by": "e2e-evaluator",
-        "size_bytes": 545
+        "size_bytes": 544
       },
-      "created_at": "2026-12-01T13:58:40.193957000Z"
+      "created_at": "2026-12-01T14:09:17.127335000Z"
     },
     {
-      "id": "evt_f22f2db508202a3b8314ace6",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_30af3e27d59167b895916fb2",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "artifact_registered",
       "payload_json": {
-        "abs_path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-001/custom_result.json",
-        "artifact_id": "art_c90c6a098790427a873e7c13",
-        "content_hash": "5fb8809ae675c34ab75f579678eb94bf94b89af1e733005b71eaa76e52828846",
+        "abs_path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-001/custom_result.json",
+        "artifact_id": "art_780cc60060880bb43bc0cb90",
+        "content_hash": "d85a3a043e67126eea1bdd38d54a40fca5c23274ab35216f9577742f2c8d7f40",
         "kind": "log",
         "registered_by": "e2e-evaluator",
         "size_bytes": 265
       },
-      "created_at": "2026-12-01T13:58:40.219087000Z"
+      "created_at": "2026-12-01T14:09:17.161144000Z"
     },
     {
-      "id": "evt_5440e0b63e63e47c0a1a8d7b",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_102d8460d5cdf6298d2657c0",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "artifact_registered",
       "payload_json": {
-        "abs_path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-001/stderr.log",
-        "artifact_id": "art_e59432c7a15e68abc0932a83",
+        "abs_path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-001/stderr.log",
+        "artifact_id": "art_8b2ad3c002d9b81ba7d72293",
         "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "kind": "log",
         "registered_by": "e2e-evaluator",
         "size_bytes": 0
       },
-      "created_at": "2026-12-01T13:58:40.219368000Z"
+      "created_at": "2026-12-01T14:09:17.161515000Z"
     },
     {
-      "id": "evt_c8bb1b4d3e5b4d49a4c025f0",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_bc2176f5a4535106b5ed7bd3",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "artifact_registered",
       "payload_json": {
-        "abs_path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-001/stdout.log",
-        "artifact_id": "art_1039ec3e230d11173d3ca769",
+        "abs_path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-001/stdout.log",
+        "artifact_id": "art_ee0bf8e3d699bf7f3e65b172",
         "content_hash": "9b1d72a1ea8a12651cc16293dd9e5995a8d620a0574ad7ab1f1026aa0160dbd6",
         "kind": "log",
         "registered_by": "e2e-evaluator",
         "size_bytes": 30
       },
-      "created_at": "2026-12-01T13:58:40.219631000Z"
+      "created_at": "2026-12-01T14:09:17.161847000Z"
     },
     {
-      "id": "evt_8b657cacdc91d09114c12db5",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_25374e9af9016f45f6f8c94b",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "artifact_registered",
       "payload_json": {
-        "abs_path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-002/custom_result.json",
-        "artifact_id": "art_cfb8bfdca1ad9f1db5479f1e",
-        "content_hash": "ad0eb968ac39f854464398d2f85884af382f41aa9efa9e77dfd9a8a0fb5bb74d",
+        "abs_path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-002/custom_result.json",
+        "artifact_id": "art_a01a1bbc013eed05237c4dba",
+        "content_hash": "9a73a8d8815e1ef0f5a594b41702241c5f144b2b8470d2ab90e0eed754d67bc3",
         "kind": "log",
         "registered_by": "e2e-evaluator",
         "size_bytes": 265
       },
-      "created_at": "2026-12-01T13:58:40.219912000Z"
+      "created_at": "2026-12-01T14:09:17.162222000Z"
     },
     {
-      "id": "evt_4deda541e61ffcc5042bd213",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_9ba8a1115c673bc52bf2df25",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "artifact_registered",
       "payload_json": {
-        "abs_path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-002/stderr.log",
-        "artifact_id": "art_d959cadcbf9bb268bb88527a",
+        "abs_path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-002/stderr.log",
+        "artifact_id": "art_5688f565d71c98ebac9202ba",
         "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "kind": "log",
         "registered_by": "e2e-evaluator",
         "size_bytes": 0
       },
-      "created_at": "2026-12-01T13:58:40.220197000Z"
+      "created_at": "2026-12-01T14:09:17.162957000Z"
     },
     {
-      "id": "evt_ec55cccad6e1d146c034fff9",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_3f801871ed82d952fe520791",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "artifact_registered",
       "payload_json": {
-        "abs_path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/TC-002/stdout.log",
-        "artifact_id": "art_ba299b57ee61ad14fafb7c8c",
+        "abs_path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/TC-002/stdout.log",
+        "artifact_id": "art_123c6e524effb641ceb54d71",
         "content_hash": "13da2c33d5421c3dbd16add396ea8c85e09a22f022fa9fecf9a321c6f4dab155",
         "kind": "log",
         "registered_by": "e2e-evaluator",
         "size_bytes": 30
       },
-      "created_at": "2026-12-01T13:58:40.220500000Z"
+      "created_at": "2026-12-01T14:09:17.163633000Z"
     },
     {
-      "id": "evt_02922a83e481a1d500627b08",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_20178578a1e4f07feb61e0b1",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "artifact_registered",
       "payload_json": {
-        "abs_path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/report.json",
-        "artifact_id": "art_414fdf309f06217f91658b82",
-        "content_hash": "d7a2998e85f53b97c391c995b793271049cfedc0d8c8251140b59a086db19031",
+        "abs_path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/report.json",
+        "artifact_id": "art_48d1b41c7cfdd9d0d418bc68",
+        "content_hash": "838001c665c1a7676e8b1522451c0aa1807c15c1e07df2839cb7edc6b930c26f",
         "kind": "test_results",
         "registered_by": "e2e-evaluator",
-        "size_bytes": 3783
+        "size_bytes": 3772
       },
-      "created_at": "2026-12-01T13:58:40.221175000Z"
+      "created_at": "2026-12-01T14:09:17.164191000Z"
     },
     {
-      "id": "evt_b772019e452889f1eca85fe0",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_0478aa179b303e6e9461b16d",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "autotest_executed",
       "payload_json": {
         "blocked": 0,
         "by": "e2e-evaluator",
-        "candidate_hash": "7bf0ba7a87290602767c997e3562cd0c993aa15655b7070545ccdd01f8efa48e",
+        "candidate_hash": "3144066c376151621687756042185bf682e9dfe67285253407a245386313a86f",
         "failed": 0,
         "passed": 2,
-        "report_hash": "d7a2998e85f53b97c391c995b793271049cfedc0d8c8251140b59a086db19031",
-        "report_path": ".beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2315295411/report.json",
+        "report_hash": "838001c665c1a7676e8b1522451c0aa1807c15c1e07df2839cb7edc6b930c26f",
+        "report_path": ".beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-349680872/report.json",
         "total": 2
       },
-      "created_at": "2026-12-01T13:58:40.221262000Z"
+      "created_at": "2026-12-01T14:09:17.164268000Z"
     },
     {
-      "id": "evt_8d6e45a53ac7fcf8152408a7",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_5f4690ec1202b1aa2ac1dda0",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "stage_executed",
@@ -2988,56 +2988,56 @@ run completed (loop_stage=done)
         "stage": "qa",
         "total": 2
       },
-      "created_at": "2026-12-01T13:58:40.221436000Z"
+      "created_at": "2026-12-01T14:09:17.164301000Z"
     },
     {
-      "id": "evt_3b262ac3e393eaf0e5f18546",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_5987f8d1df69aa8aab3267b5",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "artifact_registered",
       "payload_json": {
-        "abs_path": "/tmp/beacon-e2e.8JfILIGD/e2e-report.md",
-        "artifact_id": "art_599e2cd29f1f7c57df877bf8",
-        "content_hash": "e6e1c8f046993299ea7dabfcdfd5f93da412e8f495cb6ef0a38d7d386da06a7d",
+        "abs_path": "/tmp/beacon-e2e.LGgVEpn0/e2e-report.md",
+        "artifact_id": "art_ea57a0bb3e0bc704f36fc209",
+        "content_hash": "86abceed58dcfc428519b3371ab9304786c472dd82eb7ba273b532c6a39a82ae",
         "kind": "e2e_report",
         "registered_by": "e2e-evaluator",
         "size_bytes": 354
       },
-      "created_at": "2026-12-01T13:58:40.248827000Z"
+      "created_at": "2026-12-01T14:09:17.199277000Z"
     },
     {
-      "id": "evt_ea71557c0268092ba1ab1abd",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_08f174675455c931e173075f",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "artifact_registered",
       "payload_json": {
-        "abs_path": "/tmp/beacon-e2e.8JfILIGD/proj/product-qa.json",
-        "artifact_id": "art_c3fdb8eea36552c306d0022e",
-        "candidate_hash": "7bf0ba7a87290602767c997e3562cd0c993aa15655b7070545ccdd01f8efa48e",
-        "content_hash": "934247db03c9f7b4485c60548d42adb353bbd4dda070db0cd29e1a9104f6f96c",
+        "abs_path": "/tmp/beacon-e2e.LGgVEpn0/proj/product-qa.json",
+        "artifact_id": "art_42168ee322e49dca5ec9a94b",
+        "candidate_hash": "3144066c376151621687756042185bf682e9dfe67285253407a245386313a86f",
+        "content_hash": "e8a294c412d498e3ce4b2fdf5458fe8fb33ff0917a1e77de8b44d413ac78b7e5",
         "evidence_files": [
           {
-            "path": "/tmp/beacon-e2e.8JfILIGD/e2e-report.md",
-            "sha256": "e6e1c8f046993299ea7dabfcdfd5f93da412e8f495cb6ef0a38d7d386da06a7d"
+            "path": "/tmp/beacon-e2e.LGgVEpn0/e2e-report.md",
+            "sha256": "86abceed58dcfc428519b3371ab9304786c472dd82eb7ba273b532c6a39a82ae"
           }
         ],
         "kind": "qa_report",
         "registered_by": "e2e-checker",
         "size_bytes": 347
       },
-      "created_at": "2026-12-01T13:58:40.305748000Z"
+      "created_at": "2026-12-01T14:09:17.273841000Z"
     },
     {
-      "id": "evt_bbeeb04fd19dbd52dbc732a7",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_2cc95264ab97af6e6d2356be",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "verifier_attached",
@@ -3045,35 +3045,35 @@ run completed (loop_stage=done)
         "block_pending": false,
         "cleared_block": false,
         "refs": [
-          "/tmp/beacon-e2e.8JfILIGD/proj/product-qa.json"
+          "/tmp/beacon-e2e.LGgVEpn0/proj/product-qa.json"
         ],
         "source": "e2e-checker"
       },
-      "created_at": "2026-12-01T13:58:40.346364000Z"
+      "created_at": "2026-12-01T14:09:17.333782000Z"
     },
     {
-      "id": "evt_bcc6b3560dbf19dc8ca216b1",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_57af765daacca48ab9d16967",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "gate_evaluated",
       "payload_json": {
         "evaluator": "e2e-checker",
-        "gate_result_id": "gate_7f74fbc795c3ce4e5af9f258",
+        "gate_result_id": "gate_896f11e178663dbff309e927",
         "gate_type": "qa",
-        "qa_fingerprint": "495394717481b0c10ce4a322e2efa22f0aac7f7c628b3da0c6b5bdeff22fbeb6",
+        "qa_fingerprint": "ec7aac9f3ad029f6d709e7f1b46e07c7c539ebb6d40ffa29fcedb7412ade9273",
         "reason_codes": null,
         "verdict": "pass"
       },
-      "created_at": "2026-12-01T13:58:40.400011000Z"
+      "created_at": "2026-12-01T14:09:17.403760000Z"
     },
     {
-      "id": "evt_f6d603d3fe445951ffee1554",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_62bf008dc6c9a6eb67537cce",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "stage_executed",
@@ -3086,36 +3086,36 @@ run completed (loop_stage=done)
         "source": "external",
         "stage": "qa"
       },
-      "created_at": "2026-12-01T13:58:40.435603000Z"
+      "created_at": "2026-12-01T14:09:17.448539000Z"
     },
     {
-      "id": "evt_4ae80a6edd6fe4480c686d07",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_68c796a79189924ce7bcef5d",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "stage_exit_evaluated",
       "payload_json": {
         "completed_by": "e2e-evaluator",
         "derived": false,
-        "evaluated_at": "2026-12-01T13:58:40.435662000Z",
+        "evaluated_at": "2026-12-01T14:09:17.448617000Z",
         "evaluator": "e2e-evaluator",
         "executor": "manual",
         "formal_verdict": "pass",
         "frozen_source": "",
-        "gate_result_id": "gate_010bfac5a3157b2627ea4a24",
+        "gate_result_id": "gate_c343f8f672f65e5b390d5ee8",
         "gate_type": "qa",
         "stage": "qa",
         "verdict": "pass"
       },
-      "created_at": "2026-12-01T13:58:40.435687000Z"
+      "created_at": "2026-12-01T14:09:17.448645000Z"
     },
     {
-      "id": "evt_14193576179b76e202413ce6",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_099b65c223e7250b73ff1fe0",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "stage_advanced",
@@ -3124,67 +3124,67 @@ run completed (loop_stage=done)
         "loop_stage": "release_gate",
         "to_stage": "release"
       },
-      "created_at": "2026-12-01T13:58:40.435736000Z"
+      "created_at": "2026-12-01T14:09:17.448707000Z"
     },
     {
-      "id": "evt_f1ecb7721786d0e746dd7d36",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_bbafc676487c290b003251bd",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "gate_evaluated",
       "payload_json": {
         "evaluator": "e2e-evaluator",
-        "gate_result_id": "gate_652a8d4e9aa24c8a28b5e37f",
+        "gate_result_id": "gate_e855a4ea92a7f4fa3d09b1bf",
         "gate_type": "implement",
         "reason_codes": null,
         "verdict": "pass"
       },
-      "created_at": "2026-12-01T13:58:40.544829000Z"
+      "created_at": "2026-12-01T14:09:17.584609000Z"
     },
     {
-      "id": "evt_11aafdd0f9a9d1174ae2d04b",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_b110edabbeae122be543d9bc",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "gate_evaluated",
       "payload_json": {
         "evaluator": "e2e-evaluator",
-        "gate_result_id": "gate_a950fc7a32a7f8394cf94680",
+        "gate_result_id": "gate_c373371fffbfa279c5eea74e",
         "gate_type": "qa",
-        "qa_fingerprint": "495394717481b0c10ce4a322e2efa22f0aac7f7c628b3da0c6b5bdeff22fbeb6",
+        "qa_fingerprint": "ec7aac9f3ad029f6d709e7f1b46e07c7c539ebb6d40ffa29fcedb7412ade9273",
         "reason_codes": null,
         "verdict": "pass"
       },
-      "created_at": "2026-12-01T13:58:40.571622000Z"
+      "created_at": "2026-12-01T14:09:17.617146000Z"
     },
     {
-      "id": "evt_2b4473f3c18a7319d56246e4",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_940e912b339010d88d165f02",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "gate_evaluated",
       "payload_json": {
         "evaluator": "e2e-evaluator",
-        "gate_result_id": "gate_c9e9d24d127b072e8aa2b1da",
+        "gate_result_id": "gate_b97563340eab72d8dcb067fb",
         "gate_type": "release",
         "reason_codes": [
           "release_requires_human_confirmation"
         ],
         "verdict": "blocked"
       },
-      "created_at": "2026-12-01T13:58:40.583902000Z"
+      "created_at": "2026-12-01T14:09:17.631906000Z"
     },
     {
-      "id": "evt_d8b56ee09642f2006a65dbf8",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_b44fe0a17a14711013dc282e",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "verifier_attached",
@@ -3192,30 +3192,30 @@ run completed (loop_stage=done)
         "block_pending": false,
         "cleared_block": false,
         "refs": [
-          "/tmp/beacon-e2e.8JfILIGD/proj/product-qa.json"
+          "/tmp/beacon-e2e.LGgVEpn0/proj/product-qa.json"
         ],
         "source": "e2e-checker"
       },
-      "created_at": "2026-12-01T13:58:40.642527000Z"
+      "created_at": "2026-12-01T14:09:17.704907000Z"
     },
     {
-      "id": "evt_21a968caa23c97d688b5422b",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_af538c23668158d45d8ac273",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "release_confirmed",
       "payload_json": {
         "by": "lai"
       },
-      "created_at": "2026-12-01T13:58:40.664521000Z"
+      "created_at": "2026-12-01T14:09:17.732970000Z"
     },
     {
-      "id": "evt_4328ec1c1fafe860ddf8caa9",
-      "feature_id": "feat_925f3cf832b2f43d64b72e88",
+      "id": "evt_d935a9459d26fff3eec8ac55",
+      "feature_id": "feat_743a7551feada936977db968",
       "run_id": {
-        "String": "run_a269594943eb1649c95eeb34",
+        "String": "run_80a6a7580c695e4c14a6b95a",
         "Valid": true
       },
       "event_type": "goal_completed",
@@ -3223,13 +3223,13 @@ run completed (loop_stage=done)
         "human_confirmed_by": "lai",
         "verifier_source": "e2e-checker"
       },
-      "created_at": "2026-12-01T13:58:40.678811000Z"
+      "created_at": "2026-12-01T14:09:17.753944000Z"
     }
   ]
 }
 {
   "workflow": {
-    "run_id": "run_a269594943eb1649c95eeb34",
+    "run_id": "run_80a6a7580c695e4c14a6b95a",
     "mode": "legacy",
     "current_stage": "release",
     "ready": false,
@@ -3241,8 +3241,8 @@ run completed (loop_stage=done)
     "owner": "human",
     "module_count": 0
   },
-  "run_id": "run_a269594943eb1649c95eeb34",
-  "feature_id": "feat_925f3cf832b2f43d64b72e88",
+  "run_id": "run_80a6a7580c695e4c14a6b95a",
+  "feature_id": "feat_743a7551feada936977db968",
   "feature_slug": "e2e-login-2fa",
   "status": "completed",
   "run_status": "Succeeded",
@@ -3296,7 +3296,7 @@ run completed (loop_stage=done)
     "required_for_complete": true,
     "present": true,
     "refs": [
-      "/tmp/beacon-e2e.8JfILIGD/proj/product-qa.json"
+      "/tmp/beacon-e2e.LGgVEpn0/proj/product-qa.json"
     ],
     "source": "e2e-checker"
   },
@@ -3307,54 +3307,54 @@ run completed (loop_stage=done)
     "gate_type": "release",
     "evaluated": true,
     "verdict": "blocked",
-    "evaluated_at": "2026-12-01T13:58:40.583902000Z",
+    "evaluated_at": "2026-12-01T14:09:17.631906000Z",
     "source": "formal_gate"
   },
   "release_policy": "human",
   "repair_loop_count": 0,
   "blocked_streak": 0,
-  "last_heartbeat_at": "2026-12-01T13:58:39.551997Z",
-  "started_at": "2026-12-01T13:58:39.559457000Z",
+  "last_heartbeat_at": "2026-12-01T14:09:16.262892Z",
+  "started_at": "2026-12-01T14:09:16.279740000Z",
   "topology": {
     "status": "pass",
-    "topology_gate_ref": "bc_95ff21a538a9292b",
+    "topology_gate_ref": "bc_4a9518bb2e568757",
     "topology_kind": "single_repo",
-    "detail": "live topology gate evaluation over the recorded BranchContext bc_95ff21a538a9292b"
+    "detail": "live topology gate evaluation over the recorded BranchContext bc_4a9518bb2e568757"
   }
 }
 {
-  "candidate_hash": "7bf0ba7a87290602767c997e3562cd0c993aa15655b7070545ccdd01f8efa48e",
+  "candidate_hash": "3144066c376151621687756042185bf682e9dfe67285253407a245386313a86f",
   "raw_files": [
     {
-      "path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2802180422/TC-001/result.json",
-      "sha256": "3596f514564a003ba3bd5098c18e95b541d68b176b5a361b1c788b260d53789a"
+      "path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-2932773069/TC-001/result.json",
+      "sha256": "4468c5cafac2f6e86eec30ef9c50fcc5beb5077430de739f03623f5dbe9f5708"
     },
     {
-      "path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2802180422/TC-001/stderr.log",
+      "path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-2932773069/TC-001/stderr.log",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2802180422/TC-001/stdout.log",
+      "path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-2932773069/TC-001/stdout.log",
       "sha256": "9b1d72a1ea8a12651cc16293dd9e5995a8d620a0574ad7ab1f1026aa0160dbd6"
     },
     {
-      "path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2802180422/TC-002/result.json",
-      "sha256": "7d4cc487df53868ac147600628b80515c61270b1bda6d84a8accb1b55b2767b1"
+      "path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-2932773069/TC-002/result.json",
+      "sha256": "63be75c79c72f8e17b6d1552b775d0cd882228f3d2b09b4922973c0c7092d072"
     },
     {
-      "path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2802180422/TC-002/stderr.log",
+      "path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-2932773069/TC-002/stderr.log",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": "/private/tmp/beacon-e2e.8JfILIGD/proj/.beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2802180422/TC-002/stdout.log",
+      "path": "/private/tmp/beacon-e2e.LGgVEpn0/proj/.beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-2932773069/TC-002/stdout.log",
       "sha256": "13da2c33d5421c3dbd16add396ea8c85e09a22f022fa9fecf9a321c6f4dab155"
     }
   ],
-  "run_id": "run_a269594943eb1649c95eeb34",
+  "run_id": "run_80a6a7580c695e4c14a6b95a",
   "feature_slug": "e2e-login-2fa",
-  "project_root": "/private/tmp/beacon-e2e.8JfILIGD/proj",
-  "started_at": "2026-12-01T13:58:40Z",
-  "finished_at": "2026-12-01T13:58:40Z",
+  "project_root": "/private/tmp/beacon-e2e.LGgVEpn0/proj",
+  "started_at": "2026-12-01T14:09:17Z",
+  "finished_at": "2026-12-01T14:09:18Z",
   "total": 2,
   "passed": 0,
   "failed": 2,
@@ -3368,10 +3368,10 @@ run completed (loop_stage=done)
       "reason_code": "qa_execution_result_missing",
       "detail": "qa.evaluateQAExecution: command exited 0 but produced no Go -json/-v, JUnit, or BEACON_TEST_RESULT_PATH machine result (qa_execution_result_missing)",
       "exit_code": 0,
-      "duration_ms": 16,
-      "candidate_hash": "7bf0ba7a87290602767c997e3562cd0c993aa15655b7070545ccdd01f8efa48e",
-      "result_path": ".beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2802180422/TC-001/result.json",
-      "artifact_id": "art_bf462e4faf0b8877623d0111"
+      "duration_ms": 18,
+      "candidate_hash": "3144066c376151621687756042185bf682e9dfe67285253407a245386313a86f",
+      "result_path": ".beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-2932773069/TC-001/result.json",
+      "artifact_id": "art_21cd1ed4aa0ad7f99f2bfc50"
     },
     {
       "tc": "TC-002",
@@ -3381,14 +3381,14 @@ run completed (loop_stage=done)
       "reason_code": "qa_execution_result_missing",
       "detail": "qa.evaluateQAExecution: command exited 0 but produced no Go -json/-v, JUnit, or BEACON_TEST_RESULT_PATH machine result (qa_execution_result_missing)",
       "exit_code": 0,
-      "duration_ms": 13,
-      "candidate_hash": "7bf0ba7a87290602767c997e3562cd0c993aa15655b7070545ccdd01f8efa48e",
-      "result_path": ".beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2802180422/TC-002/result.json",
-      "artifact_id": "art_806eb7b7394676a9794a6bc3"
+      "duration_ms": 17,
+      "candidate_hash": "3144066c376151621687756042185bf682e9dfe67285253407a245386313a86f",
+      "result_path": ".beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-2932773069/TC-002/result.json",
+      "artifact_id": "art_4ed2d283faaa229779729c8d"
     }
   ],
-  "report_path": ".beacon/autotest/run_a269594943eb1649c95eeb34/invocation-2802180422/report.json",
-  "report_artifact_id": "art_bd4468f1ec6ef61ad1c3cd14"
+  "report_path": ".beacon/autotest/run_80a6a7580c695e4c14a6b95a/invocation-2932773069/report.json",
+  "report_artifact_id": "art_efc9ec21c6380420105b7454"
 }
 Error: qa.RunAutoTest: auto-test finished with failures or blocked TCs (see report) (autotest_failed)
 {
@@ -3421,14 +3421,14 @@ Error: qa.RunAutoTest: auto-test finished with failures or blocked TCs (see repo
     }
   ],
   "evaluator": "e2e-checker",
-  "feature_id": "feat_925f3cf832b2f43d64b72e88",
+  "feature_id": "feat_743a7551feada936977db968",
   "feature_slug": "e2e-login-2fa",
-  "run_id": "run_a269594943eb1649c95eeb34",
-  "gate_result_id": "gate_1824f249387cf0e90ce0fad9",
-  "evaluated_at": "2026-12-01T13:58:40.903337000Z"
+  "run_id": "run_80a6a7580c695e4c14a6b95a",
+  "gate_result_id": "gate_6635c3aef89c878fac016504",
+  "evaluated_at": "2026-12-01T14:09:18.060355000Z"
 }
 Error: gate evaluate: gate qa blocked for feature e2e-login-2fa (qa_execution_invalid)
 ==================================================================
-E2E RESULT: PASS — full chain completed (run run_a269594943eb1649c95eeb34 done)
-elapsed: 2s
-workspace kept at: /tmp/beacon-e2e.8JfILIGD
+E2E RESULT: PASS — full chain completed (run run_80a6a7580c695e4c14a6b95a done)
+elapsed: 4s
+workspace kept at: /tmp/beacon-e2e.LGgVEpn0

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -16,7 +17,7 @@ import (
 
 func newSkillsBridgeCmd() *cobra.Command {
 	var host, executorRoot, outPath, lockPath, checkLockPath string
-	var write, strict, asJSON bool
+	var write, strict, asJSON, outdated bool
 	c := &cobra.Command{
 		Use:   "bridge",
 		Short: "Report the host/executor bridge and the thin project rule (detection only)",
@@ -38,7 +39,7 @@ func newSkillsBridgeCmd() *cobra.Command {
 			if err != nil {
 				return fail(core.ReasonSkillInstallHostUnknown, "skills bridge", err.Error())
 			}
-			if checkLockPath != "" {
+			if checkLockPath != "" && !outdated {
 				lock, lerr := skills.LoadExecutorLock(checkLockPath)
 				if lerr != nil {
 					return fail(skills.LockAbsent, "skills bridge", lerr.Error())
@@ -68,6 +69,27 @@ func newSkillsBridgeCmd() *cobra.Command {
 					lockPath, dash(lock.Version), shortHash(lock.Commit), shortHash(lock.ContentSHA256))
 				if asJSON {
 					return printJSON(cmd, lock)
+				}
+				return nil
+			}
+			if outdated {
+				current := ""
+				if checkLockPath != "" {
+					lock, lerr := skills.LoadExecutorLock(checkLockPath)
+					if lerr != nil {
+						return fail(skills.LockAbsent, "skills bridge", lerr.Error())
+					}
+					current = lock.Version
+				}
+				rep := skills.ExecutorOutdated(executorRoot, current)
+				if asJSON {
+					if perr := printJSON(cmd, rep); perr != nil {
+						return perr
+					}
+				}
+				printOutdated(cmd, rep)
+				if !rep.Known {
+					return fail(skills.LockAbsent, "skills bridge", rep.Reason)
 				}
 				return nil
 			}
@@ -107,6 +129,7 @@ func newSkillsBridgeCmd() *cobra.Command {
 	c.Flags().StringVar(&outPath, "out", "", "bridge rule path (default .beacon/bridge/<host>.md)")
 	c.Flags().StringVar(&lockPath, "lock", "", "pin the executor into this lock file (composer.lock style)")
 	c.Flags().StringVar(&checkLockPath, "check-lock", "", "fail when the executor no longer matches this lock file")
+	c.Flags().BoolVar(&outdated, "outdated", false, "ask the upstream repository whether a newer tag exists")
 	c.Flags().BoolVar(&strict, "strict", false, "fail when the bridge is not ready")
 	c.Flags().BoolVar(&asJSON, "json", false, "emit one JSON document")
 	return c
@@ -157,4 +180,22 @@ func dash(s string) string {
 		return "-"
 	}
 	return s
+}
+
+func printOutdated(cmd *cobra.Command, rep skills.OutdatedReport) {
+	out := cmd.OutOrStdout()
+	if !rep.Known {
+		fmt.Fprintf(out, "executor outdated: unknown (%s)\n", rep.Reason)
+		return
+	}
+	state := "outdated"
+	if rep.UpToDate {
+		state = "up to date"
+	}
+	fmt.Fprintf(out, "executor outdated: %s (current=%s latest=%s)\n", state, dash(rep.Current), dash(rep.Latest))
+	fmt.Fprintf(out, "remote: %s\n", rep.Remote)
+	if !rep.UpToDate {
+		fmt.Fprintf(out, "available: %s\n", strings.Join(rep.Available, ", "))
+		fmt.Fprintln(out, "upgrade stays with the upstream installer; re-run --lock afterwards")
+	}
 }
