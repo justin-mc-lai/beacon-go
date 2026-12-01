@@ -4,7 +4,9 @@
 package cli
 
 import (
+	"encoding/json"
 	"fmt"
+	"os"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -17,7 +19,68 @@ func newVerifyMapCmd() *cobra.Command {
 		Use:   "map",
 		Short: "Verification-map projection: lint a map against the canonical tree",
 	}
-	c.AddCommand(newVerifyMapLintCmd())
+	c.AddCommand(newVerifyMapLintCmd(), newVerifyMapPlanCmd())
+	return c
+}
+
+func newVerifyMapPlanCmd() *cobra.Command {
+	var project, version, mapPath, outPath string
+	var asJSON bool
+	c := &cobra.Command{
+		Use:   "plan",
+		Short: "List the leaves that still need a verification entry (host work orders)",
+		Long: "Emit one work order per touchpoint that has no map entry, or whose entry\n" +
+			"predates the current requirement contract. A missing map is valid: every\n" +
+			"touchpoint is then unplanned. Nothing is executed and no gate reads this.",
+		Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			dir, projRoot, idx, err := resolveTreeRead(project, version, "verify map plan")
+			if err != nil {
+				return err
+			}
+			path := mapPath
+			var loaded *verifymap.Map
+			if path == "" {
+				path = verifymap.Path(projRoot, idx.Version)
+			}
+			if m, lerr := verifymap.Load(path); lerr == nil {
+				loaded = &m
+			} else if mapPath != "" || !os.IsNotExist(lerr) {
+				return fail(verifymap.ReasonEntryInvalid, "verify map plan", lerr.Error()+" ("+path+")")
+			}
+			doc, err := verifymap.Plan(dir, loaded)
+			if err != nil {
+				return err
+			}
+			if outPath != "" {
+				raw, merr := json.MarshalIndent(doc, "", "  ")
+				if merr != nil {
+					return merr
+				}
+				if err := os.WriteFile(outPath, append(raw, '\n'), 0o644); err != nil {
+					return err
+				}
+			}
+			if asJSON {
+				return printJSON(cmd, doc)
+			}
+			out := cmd.OutOrStdout()
+			fmt.Fprintf(out, "verify map plan: %s (%d orders, %d/%d touchpoints covered)\n",
+				doc.State, len(doc.Orders), doc.CoveredTouchpoints, doc.Touchpoints)
+			for _, o := range doc.Orders {
+				fmt.Fprintf(out, "  %-13s %s  %s\n", o.Reason, o.NodeID, o.Path)
+			}
+			if outPath != "" {
+				fmt.Fprintf(out, "wrote %s\n", outPath)
+			}
+			return nil
+		},
+	}
+	c.Flags().StringVar(&project, "project", ".", "project root")
+	c.Flags().StringVar(&version, "version", "", "docs version (default: current)")
+	c.Flags().StringVar(&mapPath, "map", "", "map file (default <version>/verifymap/map.json)")
+	c.Flags().StringVar(&outPath, "out", "", "write the work orders as JSON")
+	c.Flags().BoolVar(&asJSON, "json", false, "emit one JSON document")
 	return c
 }
 

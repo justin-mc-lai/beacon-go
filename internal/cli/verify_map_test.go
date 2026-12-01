@@ -201,3 +201,95 @@ func findingsContain(doc map[string]any, code string) bool {
 	}
 	return false
 }
+
+func ordersOf(doc map[string]any) []map[string]any {
+	raw, _ := doc["orders"].([]any)
+	out := make([]map[string]any, 0, len(raw))
+	for _, item := range raw {
+		if m, ok := item.(map[string]any); ok {
+			out = append(out, m)
+		}
+	}
+	return out
+}
+
+func TestVerifyMapPlanWithoutAnyMap(t *testing.T) {
+	f := newVerifyMapFixture(t)
+	doc := parseDoc(t, mustRun(t, "verify", "map", "plan", "--project", f.proj, "--json"))
+	if doc["state"] != "incomplete" || doc["touchpoints"] != float64(1) || doc["covered_touchpoints"] != float64(0) {
+		t.Fatalf("unplanned tree: %v", doc)
+	}
+	orders := ordersOf(doc)
+	if len(orders) != 1 {
+		t.Fatalf("want one order: %v", orders)
+	}
+	o := orders[0]
+	if o["node_id"] != f.leaf || o["reason"] != "missing_entry" || o["kind"] != "touchpoint" {
+		t.Fatalf("order identity: %v", o)
+	}
+	acs, _ := o["acs"].([]any)
+	if len(acs) != 1 || !strings.Contains(acs[0].(string), "AC-001") {
+		t.Fatalf("order must carry the acceptance criterion: %v", o)
+	}
+	if o["verification"] == "" || o["verification"] == nil {
+		t.Fatalf("order must carry the frozen verification spec: %v", o)
+	}
+	fields, _ := o["required_fields"].([]any)
+	if len(fields) == 0 {
+		t.Fatalf("order must name the map fields to fill: %v", o)
+	}
+}
+
+func TestVerifyMapPlanCoversAndGoesStale(t *testing.T) {
+	f := newVerifyMapFixture(t)
+	fresh := f.write(t, []any{f.entry()}, f.fingerprint)
+	doc := parseDoc(t, mustRun(t, "verify", "map", "plan", "--project", f.proj, "--map", fresh, "--json"))
+	if doc["state"] != "in_sync" || len(ordersOf(doc)) != 0 {
+		t.Fatalf("covered map must produce no orders: %v", doc)
+	}
+	if doc["covered_touchpoints"] != float64(1) {
+		t.Fatalf("coverage: %v", doc)
+	}
+
+	// A feature-level entry covers its subtree without repeating each leaf.
+	featureEntry := f.entry()
+	featureEntry["node_id"] = f.feature
+	covered := parseDoc(t, mustRun(t, "verify", "map", "plan", "--project", f.proj,
+		"--map", f.write(t, []any{featureEntry}, f.fingerprint), "--json"))
+	if covered["covered_touchpoints"] != float64(1) || len(ordersOf(covered)) != 0 {
+		t.Fatalf("feature entry must cover its leaves: %v", covered)
+	}
+
+	stale := parseDoc(t, mustRun(t, "verify", "map", "plan", "--project", f.proj,
+		"--map", f.write(t, []any{f.entry()}, strings.Repeat("2", 64)), "--json"))
+	if stale["state"] != "stale" {
+		t.Fatalf("stale derivation: %v", stale)
+	}
+	orders := ordersOf(stale)
+	if len(orders) != 1 || orders[0]["reason"] != "stale_entry" {
+		t.Fatalf("stale map must ask for the entry again: %v", orders)
+	}
+	if stale["map_derived_from"] != strings.Repeat("2", 64) {
+		t.Fatalf("map fingerprint must be reported: %v", stale)
+	}
+}
+
+func TestVerifyMapPlanWritesWorkOrders(t *testing.T) {
+	f := newVerifyMapFixture(t)
+	out := filepath.Join(t.TempDir(), "orders.json")
+	mustRun(t, "verify", "map", "plan", "--project", f.proj, "--out", out)
+	raw, err := os.ReadFile(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Schema string           `json:"schema"`
+		Orders []map[string]any `json:"orders"`
+	}
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		t.Fatal(err)
+	}
+	if doc.Schema != "beacon-verify-map-plan.v1" || len(doc.Orders) != 1 {
+		t.Fatalf("written plan: %s", raw)
+	}
+}
