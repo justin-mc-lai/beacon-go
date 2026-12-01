@@ -868,10 +868,10 @@
       "id": "n_40642d4f01bd",
       "parent_id": "n_26809ef014ec",
       "kind": "touchpoint",
-      "status": "frozen",
+      "status": "verified",
       "title": "manifest runtime match",
       "path": "root/version-evolution/dual-axis-alignment/manifest-runtime-match",
-      "fingerprint": "0b1470b419b7a9aa753190a6d8c79099d4742cb83efcd6ac2e1d805c5a7a12dd",
+      "fingerprint": "028a21e1a7a48722d9aff303d831695a12b6085d77c6a6984c225d2d38fc35c0",
       "fingerprint_alg": "tree-json-v1"
     },
     {

@@ -1,0 +1,1 @@
+implementation note: manifest runtime is stamped from the binary version at openVersion

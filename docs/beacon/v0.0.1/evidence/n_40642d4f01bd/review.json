@@ -1,0 +1,14 @@
+{
+  "captures": {
+    "AC-001": "art_437716dc2b05b66fbb3ea26a"
+  },
+  "source_sha256": "c3672409454351a8d1b9b59efc45a300bff578112dc146fb01647872106f318a",
+  "node_id": "n_40642d4f01bd",
+  "requirement_fingerprint": "77be76123f877604d90f6e329b76e867ba7cdfc58a9f3588648e4091949a5d06",
+  "source_commit": "58dc7873487e33dad95953b84788e610bfaf2eb3",
+  "binary_sha256": "8515a586f21ca6bab2350d85a599049d41a05cd7a13bbf3f3d07fe2d719d5f49",
+  "reviewer": "qa",
+  "verdict": "pass",
+  "findings": [],
+  "reviewed_at": "2026-12-01T23:12:44.868Z"
+}

@@ -1,0 +1,14 @@
+# Verification evidence — manifest runtime match
+
+- node: `n_40642d4f01bd`
+- feature_node_id: `n_26809ef014ec`
+- source_commit: `58dc7873487e33dad95953b84788e610bfaf2eb3`
+- binary_sha256: `8515a586f21ca6bab2350d85a599049d41a05cd7a13bbf3f3d07fe2d719d5f49`
+- requirement_fingerprint: `77be76123f877604d90f6e329b76e867ba7cdfc58a9f3588648e4091949a5d06`
+- source_state: committed
+- registered_by: qa
+- registered_at: 2026-12-01T23:12:27Z
+
+---
+
+delivery_receipt: {"schema": "beacon-delivery.v1", "node_id": "n_40642d4f01bd", "requirement_fingerprint": "77be76123f877604d90f6e329b76e867ba7cdfc58a9f3588648e4091949a5d06", "source_commit": "58dc7873487e33dad95953b84788e610bfaf2eb3", "binary_sha256": "8515a586f21ca6bab2350d85a599049d41a05cd7a13bbf3f3d07fe2d719d5f49", "maker": "maker", "tasks": [{"ac_id": "AC-001", "status": "done", "red": {"capture_id": "art_c67a72d156e26adc767ecb8f", "command": ["go", "test", "-json", "-count=1", "./e2e/portableacceptance", "-run", "^TestPortableVersionManifestAlignment$"], "exit_code": 1, "started_at": "2026-12-01T23:11:55.862491Z", "finished_at": "2026-12-01T23:11:58.136264Z", "test_sha256": "e8a3095b2d3be6a21d0a4e94940792a4a6410bbefd8d5626e68cec835032b172", "log_path": "n_40642d4f01bd-AC-001-red.log", "log_sha256": "367aa3d24561d422449c02850ace8b8a3f75d8d2a042959a97bd717fc165d6e5"}, "green": {"capture_id": "art_437716dc2b05b66fbb3ea26a", "command": ["go", "test", "-json", "-count=1", "./e2e/portableacceptance", "-run", "^TestPortableVersionManifestAlignment$"], "exit_code": 0, "started_at": "2026-12-01T23:12:04.658715Z", "finished_at": "2026-12-01T23:12:06.923996Z", "test_sha256": "e8a3095b2d3be6a21d0a4e94940792a4a6410bbefd8d5626e68cec835032b172", "log_path": "n_40642d4f01bd-AC-001-green.log", "log_sha256": "444c90a1efd24acc668e6d23bbfeb6798715ac3a8a7bcb4e3cc3d93777c9e653"}}], "review": {"reviewer": "qa", "verdict": "pass", "open_findings": 0, "receipt_path": "review.json", "receipt_sha256": "2560949a4f9b9ab34cda65e2fd6ce10ffae17ce20d947e1ec6c8ffae8745fc66"}}
