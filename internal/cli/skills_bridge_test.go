@@ -1,6 +1,8 @@
 package cli
 
 import (
+	"beacon-go/skills"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -28,6 +30,32 @@ func executorBridgeFixture(t *testing.T) string {
 	return root
 }
 
+func TestSkillsBridgeJSONLockDriftFails(t *testing.T) {
+	root := executorBridgeFixture(t)
+	lock, err := skills.BuildExecutorLock(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(t.TempDir(), "executor.json")
+	if err := skills.WriteExecutorLock(path, lock); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "hooks", "hooks.json"), []byte("changed"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	out, err := runCLI(t, "skills", "bridge", "--host", "opencode", "--executor-root", root, "--check-lock", path, "--json")
+	if err == nil {
+		t.Fatal("JSON drift returned success")
+	}
+	var check skills.LockCheck
+	if err := json.Unmarshal([]byte(out), &check); err != nil {
+		t.Fatalf("not one JSON document: %s: %v", out, err)
+	}
+	if check.Match {
+		t.Fatal("drift reported match")
+	}
+}
+
 func TestSkillsBridgeReportsExecutorWithoutInstalling(t *testing.T) {
 	root := executorBridgeFixture(t)
 	doc := parseDoc(t, mustRun(t, "skills", "bridge", "--executor-root", root, "--json"))
@@ -35,6 +63,9 @@ func TestSkillsBridgeReportsExecutorWithoutInstalling(t *testing.T) {
 		t.Fatalf("schema: %v", doc)
 	}
 	exec := doc["executor"].(map[string]any)
+	if doc["runtime_verified"] != false || exec["runtime_verified"] != false || !strings.Contains(doc["verification"].(string), "static") {
+		t.Fatalf("static inspection overstated runtime verification: %v", doc)
+	}
 	if exec["root"] != root || exec["version"] != "1.2.3" {
 		t.Fatalf("executor identity not read from the checkout: %v", exec)
 	}

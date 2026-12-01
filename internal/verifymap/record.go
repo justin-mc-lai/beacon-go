@@ -1,7 +1,7 @@
 package verifymap
 
 import (
-	"encoding/json"
+	"fmt"
 	"os"
 	"sort"
 	"strings"
@@ -24,31 +24,21 @@ func LoadEntry(path string) (Entry, error) {
 	if err != nil {
 		return Entry{}, err
 	}
-	dec := json.NewDecoder(strings.NewReader(string(raw)))
-	dec.DisallowUnknownFields()
 	var e Entry
-	if err := dec.Decode(&e); err != nil {
-		return Entry{}, core.NewError(ReasonEntryInvalid, "verifymap.LoadEntry", err.Error())
+	if err := decodeStrict(raw, &e); err != nil {
+		return Entry{}, err
 	}
 	return e, nil
 }
 
-// Record folds one validated entry into the map and re-derives derived_from
-// from the current tree contract. It never invents an entry, never removes one
-// the host did not replace, and never writes a file.
+// Record stamps only the submitted recipe. Retained entries keep their source.
 func Record(projectRoot, treeDir string, current *Map, entry Entry) (RecordResult, error) {
-	idx, err := intenttree.ReadIndex(treeDir)
+	c, err := readContracts(treeDir)
 	if err != nil {
 		return RecordResult{}, err
 	}
-	root, err := intenttree.ReadNode(treeDir, idx.RootID)
-	if err != nil {
-		return RecordResult{}, err
-	}
-	fingerprint, err := intenttree.ContractFingerprint(root)
-	if err != nil {
-		return RecordResult{}, err
-	}
+	idx := c.index
+	fingerprint := c.fingerprint(idx.RootID)
 	byID := map[string]intenttree.IndexEntry{}
 	for _, e := range idx.Nodes {
 		byID[e.ID] = e
@@ -65,19 +55,31 @@ func Record(projectRoot, treeDir string, current *Map, entry Entry) (RecordResul
 	if findings := checkEntry(projectRoot, entry, "entry"); len(findings) > 0 {
 		return RecordResult{}, core.NewError(findings[0].Code, "verifymap.Record", joinFindings(findings))
 	}
+	if _, findings := c.coverage(entry); len(findings) > 0 {
+		return RecordResult{}, core.NewError(findings[0].Code, "verifymap.Record", joinFindings(findings))
+	}
+	entry.DerivedFrom = c.entryFingerprint(entry)
 
 	merged := Map{Schema: Schema, Version: idx.Version, DerivedFrom: fingerprint}
 	if current != nil {
-		if strings.TrimSpace(current.Schema) != "" && current.Schema != Schema {
+		if current.Schema != "beacon-verify-map.v1" && current.Schema != Schema {
 			return RecordResult{}, core.NewError(ReasonSchemaUnknown, "verifymap.Record",
 				"existing map schema is "+current.Schema+", want "+Schema)
 		}
 		if strings.TrimSpace(current.Version) != "" {
 			merged.Version = current.Version
 		}
+		seen := map[string]bool{}
 		for _, existing := range current.Entries {
+			if seen[existing.NodeID] {
+				return RecordResult{}, core.NewError(ReasonDuplicateNode, "verifymap.Record", "existing map repeats node: "+existing.NodeID)
+			}
+			seen[existing.NodeID] = true
 			if existing.NodeID == entry.NodeID {
 				continue
+			}
+			if current.Schema != Schema {
+				existing.DerivedFrom = ""
 			}
 			merged.Entries = append(merged.Entries, existing)
 		}
@@ -92,6 +94,17 @@ func Record(projectRoot, treeDir string, current *Map, entry Entry) (RecordResul
 		return RecordResult{}, err
 	}
 	SortFindings(rep.Findings)
+	if rep.State == StateInvalid || rep.State == StateOrphan {
+		var structural []Finding
+		for _, f := range rep.Findings {
+			if f.Code != ReasonDerivedStale && f.Code != ReasonCoverageMissing {
+				f.Detail = fmt.Sprintf("%s: %s", f.NodeID, f.Detail)
+				structural = append(structural, f)
+			}
+		}
+		return RecordResult{}, core.NewError(structural[0].Code, "verifymap.Record",
+			"merged map is "+rep.State+"; re-record the named entry explicitly before retaining it: "+joinFindings(structural))
+	}
 	return RecordResult{Map: merged, Report: rep}, nil
 }
 

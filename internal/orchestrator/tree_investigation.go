@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"beacon-go/internal/core"
+	"beacon-go/internal/intenttree"
 	"beacon-go/internal/store"
 )
 
@@ -95,5 +96,40 @@ func (e *Engine) InstallRunBinding(opts InstallBindingOptions) (store.RunBinding
 		RunID: opts.RunID, NodeID: opts.NodeID, ScopeHash: opts.ScopeHash,
 		ContractFingerprint: opts.ContractFingerprint, ScopeContractHash: opts.ScopeContractHash,
 		CandidateSHA256: opts.CandidateSHA256, AuthorizedBy: opts.By,
+	})
+}
+
+// BindTreeCandidate explicitly selects the implemented native candidate. A new
+// generation invalidates prior gates and approvals, including same-source retries.
+func (e *Engine) BindTreeCandidate(runID, scopeHash, by string) (store.RunBinding, error) {
+	if strings.TrimSpace(by) == "" || strings.TrimSpace(scopeHash) == "" {
+		return store.RunBinding{}, core.NewError("tree_candidate_binding_invalid", "goal.BindTreeCandidate", "explicit scope hash and actor required")
+	}
+	in, err := e.treeEvalInputs(runID, "goal.BindTreeCandidate")
+	if err != nil {
+		return store.RunBinding{}, err
+	}
+	if in.run.Status != core.RunRunning || metadataInvestigation(in.run.Metadata) || scopeHash != in.binding.ScopeHash {
+		return store.RunBinding{}, core.NewError("tree_candidate_binding_invalid", "goal.BindTreeCandidate", "active native run and matching explicit scope required")
+	}
+	var native treeRunBinding
+	if err := strictTreeRunJSON(in.run.Metadata, &native); err != nil {
+		return store.RunBinding{}, err
+	}
+	scope, err := intenttree.ResolveFrozenScope(in.dir, native.Version, in.binding.NodeID, native.Scope.BaselineSnapshot)
+	if err != nil {
+		return store.RunBinding{}, err
+	}
+	if scope.ScopeHash != scopeHash || scope.ContractFingerprint != in.binding.ContractFingerprint || scope.NodeID != native.Scope.NodeID || scope.ScopeHash != native.Scope.ScopeHash {
+		return store.RunBinding{}, core.NewError("tree_binding_contract_mismatch", "goal.BindTreeCandidate", "candidate binding cannot change the frozen scope")
+	}
+	candidate, err := intenttree.CaptureSourceHash(in.root)
+	if err != nil {
+		return store.RunBinding{}, err
+	}
+	return e.InstallRunBinding(InstallBindingOptions{
+		RunID: runID, NodeID: in.binding.NodeID, ScopeHash: scopeHash,
+		ContractFingerprint: in.binding.ContractFingerprint, ScopeContractHash: in.binding.ScopeContractHash,
+		CandidateSHA256: candidate, By: strings.TrimSpace(by),
 	})
 }

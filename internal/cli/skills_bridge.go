@@ -49,9 +49,12 @@ func newSkillsBridgeCmd() *cobra.Command {
 					return fail(skills.LockAbsent, "skills bridge", cerr.Error())
 				}
 				if asJSON {
-					return printJSON(cmd, check)
+					if err := printJSON(cmd, check); err != nil {
+						return err
+					}
+				} else {
+					printLockCheck(cmd, check)
 				}
-				printLockCheck(cmd, check)
 				if !check.Match {
 					return fail(skills.LockContentChanged, "skills bridge", "executor does not match the lock")
 				}
@@ -65,8 +68,10 @@ func newSkillsBridgeCmd() *cobra.Command {
 				if werr := skills.WriteExecutorLock(lockPath, lock); werr != nil {
 					return werr
 				}
-				fmt.Fprintf(cmd.OutOrStdout(), "wrote %s (version=%s commit=%s content=%s)\n",
-					lockPath, dash(lock.Version), shortHash(lock.Commit), shortHash(lock.ContentSHA256))
+				if !asJSON {
+					fmt.Fprintf(cmd.OutOrStdout(), "wrote %s (version=%s commit=%s content=%s)\n",
+						lockPath, dash(lock.Version), shortHash(lock.Commit), shortHash(lock.ContentSHA256))
+				}
 				if asJSON {
 					return printJSON(cmd, lock)
 				}
@@ -86,8 +91,9 @@ func newSkillsBridgeCmd() *cobra.Command {
 					if perr := printJSON(cmd, rep); perr != nil {
 						return perr
 					}
+				} else {
+					printOutdated(cmd, rep)
 				}
-				printOutdated(cmd, rep)
 				if !rep.Known {
 					return fail(skills.LockAbsent, "skills bridge", rep.Reason)
 				}

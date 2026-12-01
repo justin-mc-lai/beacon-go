@@ -17,6 +17,7 @@ const BridgeSchema = "beacon-host-bridge.v1"
 // Bridge reason codes. A bridge is reported, never silently repaired: the
 // kernel does not install, overwrite or launch the upstream executor.
 const (
+	ReasonBridgeUnsafe           = "bridge_checkout_unsafe"
 	ReasonBridgeExecutorAbsent   = "bridge_executor_absent"
 	ReasonBridgeExecutorPartial  = "bridge_executor_partial"
 	ReasonBridgeReferenceBroken  = "bridge_reference_broken"
@@ -43,30 +44,37 @@ type Reference struct {
 // ExecutorReport describes one detected upstream executor install. Identity
 // fields are read from the checkout itself; nothing is guessed from a name.
 type ExecutorReport struct {
-	Root        string      `json:"root"`
-	Version     string      `json:"version,omitempty"`
-	Commit      string      `json:"commit,omitempty"`
-	Licenses    []string    `json:"licenses,omitempty"`
-	Surfaces    []Surface   `json:"surfaces"`
-	Missing     []string    `json:"missing,omitempty"`
-	Broken      []Reference `json:"broken_references,omitempty"`
-	Verdict     string      `json:"verdict"` // ready | partial | absent
-	ReasonCodes []string    `json:"reason_codes,omitempty"`
+	CheckoutRoot    string      `json:"checkout_root,omitempty"`
+	Source          string      `json:"source"`
+	Licensing       string      `json:"licensing"`
+	Verification    string      `json:"verification"`
+	RuntimeVerified bool        `json:"runtime_verified"`
+	Root            string      `json:"root"`
+	Version         string      `json:"version,omitempty"`
+	Commit          string      `json:"commit,omitempty"`
+	Licenses        []string    `json:"licenses,omitempty"`
+	Surfaces        []Surface   `json:"surfaces"`
+	Missing         []string    `json:"missing,omitempty"`
+	Broken          []Reference `json:"broken_references,omitempty"`
+	Verdict         string      `json:"verdict"` // ready | partial | absent
+	ReasonCodes     []string    `json:"reason_codes,omitempty"`
 }
 
 // BridgeReport is the deterministic host-bridge picture: what the host has
 // installed, what the upstream executor provides, and the thin project rule
 // that joins them.
 type BridgeReport struct {
-	Schema      string          `json:"schema"`
-	Host        string          `json:"host"`
-	HostDir     string          `json:"host_dir"`
-	Beacon      []string        `json:"beacon_skills"`
-	Executor    *ExecutorReport `json:"executor,omitempty"`
-	Contract    string          `json:"contract"`
-	LoadHint    string          `json:"load_hint"`
-	Verdict     string          `json:"verdict"` // ready | partial | absent
-	ReasonCodes []string        `json:"reason_codes,omitempty"`
+	Schema          string          `json:"schema"`
+	Verification    string          `json:"verification"`
+	RuntimeVerified bool            `json:"runtime_verified"`
+	Host            string          `json:"host"`
+	HostDir         string          `json:"host_dir"`
+	Beacon          []string        `json:"beacon_skills"`
+	Executor        *ExecutorReport `json:"executor,omitempty"`
+	Contract        string          `json:"contract"`
+	LoadHint        string          `json:"load_hint"`
+	Verdict         string          `json:"verdict"` // ready | partial | absent
+	ReasonCodes     []string        `json:"reason_codes,omitempty"`
 }
 
 var markdownLink = regexp.MustCompile(`\]\(([^)\s]+)\)`)
@@ -92,14 +100,30 @@ func DetectExecutor(root string) *ExecutorReport {
 	if err != nil {
 		abs = root
 	}
-	rep := &ExecutorReport{Root: abs, Surfaces: []Surface{}, Verdict: "absent"}
+	rep := &ExecutorReport{Root: abs, Surfaces: []Surface{}, Verdict: "absent", Source: "local checkout; upstream provenance not authenticated", Licensing: "file presence only; permission and obligations not verified", Verification: "static file inspection only; dependencies and host invocation unverified"}
+	if strings.TrimSpace(root) == "" {
+		rep.ReasonCodes = append(rep.ReasonCodes, ReasonBridgeExecutorAbsent)
+		return rep
+	}
 	if info, err := os.Stat(abs); err != nil || !info.IsDir() {
 		rep.ReasonCodes = append(rep.ReasonCodes, ReasonBridgeExecutorAbsent)
 		return rep
 	}
+	checkout, err := executorCheckoutRoot(abs)
+	if err != nil {
+		rep.Verdict = "partial"
+		rep.ReasonCodes = append(rep.ReasonCodes, ReasonBridgeUnsafe)
+		return rep
+	}
+	rep.CheckoutRoot = checkout
+	if _, err := executorContentHash(checkout); err != nil {
+		rep.Verdict = "partial"
+		rep.ReasonCodes = append(rep.ReasonCodes, ReasonBridgeUnsafe)
+		return rep
+	}
 	rep.Version = executorVersion(abs)
 	rep.Commit = executorCommit(abs)
-	rep.Licenses = licenseFiles(abs)
+	rep.Licenses = licenseFiles(checkout)
 	for _, s := range executorSurfaces {
 		dir := filepath.Join(abs, s.dir)
 		n := countFiles(dir, s.glob)
@@ -144,13 +168,18 @@ func countFiles(dir, glob string) int {
 	return n
 }
 
-// executorVersion reads the checkout's own version stamp. A plugin directory is
-// often nested one or two levels inside the repository root, so the walk is
-// bounded to those ancestors. A missing stamp is reported as empty, not
-// defaulted.
+// executorVersion searches from the plugin directory through the checkout root.
+// A missing stamp is reported as empty.
 func executorVersion(root string) string {
-	dir := root
-	for depth := 0; depth < 3; depth++ {
+	checkout, err := executorCheckoutRoot(root)
+	if err != nil {
+		return ""
+	}
+	root, err = filepath.EvalSymlinks(root)
+	if err != nil {
+		return ""
+	}
+	for dir := root; ; dir = filepath.Dir(dir) {
 		if raw, err := os.ReadFile(filepath.Join(dir, "VERSION")); err == nil {
 			if v := strings.TrimSpace(string(raw)); v != "" {
 				return v
@@ -159,11 +188,9 @@ func executorVersion(root string) string {
 		if v := packageJSONVersion(filepath.Join(dir, "package.json")); v != "" {
 			return v
 		}
-		parent := filepath.Dir(dir)
-		if parent == dir {
+		if dir == checkout || filepath.Dir(dir) == dir {
 			break
 		}
-		dir = parent
 	}
 	return ""
 }
@@ -214,6 +241,7 @@ func licenseFiles(root string) []string {
 // present in this checkout, and nothing about how a model will read them.
 func brokenReferences(root string) []Reference {
 	var out []Reference
+	checkout, rootErr := executorCheckoutRoot(root)
 	skillDirs, err := filepath.Glob(filepath.Join(root, "skills", "*", "SKILL.md"))
 	if err != nil {
 		return out
@@ -236,8 +264,11 @@ func brokenReferences(root string) []Reference {
 				continue
 			}
 			path := filepath.Join(dir, filepath.FromSlash(ref))
-			_, statErr := os.Stat(path)
-			r := Reference{Skill: name, Ref: ref, Path: path, Resolved: statErr == nil}
+			info, statErr := os.Stat(path)
+			canonical, canonicalErr := filepath.EvalSymlinks(path)
+			rel, relErr := filepath.Rel(checkout, canonical)
+			resolved := statErr == nil && !info.IsDir() && rootErr == nil && canonicalErr == nil && relErr == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
+			r := Reference{Skill: name, Ref: ref, Path: path, Resolved: resolved}
 			if !r.Resolved {
 				out = append(out, r)
 			}
@@ -250,7 +281,7 @@ func brokenReferences(root string) []Reference {
 // An empty executorRoot is reported as absent; it is never searched for in
 // machine-specific locations.
 func DetectBridge(host, home, executorRoot string) (BridgeReport, error) {
-	rep := BridgeReport{Schema: BridgeSchema, Host: canonicalHost(host)}
+	rep := BridgeReport{Schema: BridgeSchema, Host: canonicalHost(host), Verification: "static file inspection only; ready does not mean host compatibility or runtime verified"}
 	dir, err := HostDir(host, home)
 	if err != nil {
 		return BridgeReport{}, err
@@ -305,11 +336,15 @@ func bridgeContract(rep BridgeReport) string {
 	b.WriteString("5. A code change evaluates the regression scope first. A requirement change goes through the controlled change path and waits for approval.\n")
 	b.WriteString("6. A check that could not run is reported as unverified. Never report a pass from an old artifact or a skipped check.\n\n")
 	b.WriteString("## Detected state\n\n")
+	b.WriteString("Static file inspection only. A ready verdict does not verify dependency completeness, licensing permission, project rule loading, host compatibility or actual executor invocation. Runtime remains unverified.\n\n")
 	b.WriteString("- host: `" + rep.Host + "` (" + rep.HostDir + ")\n")
 	if rep.Executor == nil {
 		b.WriteString("- executor: not detected\n")
 	} else {
 		b.WriteString("- executor root: `" + rep.Executor.Root + "`\n")
+		b.WriteString("- checkout coverage root: `" + rep.Executor.CheckoutRoot + "`\n")
+		b.WriteString("- source: " + rep.Executor.Source + "\n")
+		b.WriteString("- licensing: " + rep.Executor.Licensing + "\n")
 		if rep.Executor.Version != "" {
 			b.WriteString("- executor version: `" + rep.Executor.Version + "`\n")
 		}

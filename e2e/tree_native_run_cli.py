@@ -111,11 +111,13 @@ def main():
         created = cli(*args)
         admitted = cli("implement", "admit", "--run-id", created["run_id"], "--json")
         assert admitted["allow_implement"] is True
+        write("implementation.txt", b"normal implementation after admission\n", raw=True)
         assert not (root / "docs/beacon/v0.0.1/features").exists()
         cli("goal", "tick", "--run-id", created["run_id"], "--by", "fixture-maker", "--json", refuse=True)
         write("review.json", {"changed": True})
         refused = cli("implement", "admit", "--run-id", created["run_id"], "--json", refuse=True)
         assert "tree_run_authorization_changed" in refused["reason_codes"]
+        git("restore", "review.json")
 
         # Full tree-native chain: evidence-backed gates -> tick -> approve -> complete.
         # There is no host-attested gate shortcut; a pass must come from
@@ -132,8 +134,20 @@ def main():
         assert any(str(code).startswith("tree_leaf_unverified:") for code in uncovered["reason_codes"]), uncovered
         # Production-adoption baseline: the frozen module subtree is the
         # real, unchanged delivery surface.
-        cli("truth", "adopt", "--project", root, "--version", "v0.0.1", "--node", module,
-            "--by", "human-fixture", "--production-ref", "fixture-prod", "--json")
+        adoption = cli("truth", "adopt", "--project", root, "--version", "v0.0.1", "--node", module,
+                       "--by", "human-fixture", "--production-ref", "fixture-prod", "--json")
+        def bind(run=created, scope=scope_hash, by="fixture-maker", refuse=False):
+            return cli("goal", "bind-candidate", "--run-id", run["run_id"],
+                       "--scope-hash", scope, "--by", by, "--json", refuse=refuse)
+
+        bind(scope=" ", refuse=True)
+        bind(scope="0" * 64, refuse=True)
+        bind(by=" ", refuse=True)
+        stale = cli("goal", "gate", "evaluate-tree", "--run-id", created["run_id"], "--type", "verify",
+                    "--by", "verify-fixture", "--json", refuse=True)
+        assert "tree_candidate_mismatch" in stale["reason_codes"], stale
+        rebound = bind()
+        assert rebound["generation"] == 2, rebound
         verified = cli("goal", "gate", "evaluate-tree", "--run-id", created["run_id"], "--type", "verify",
                        "--by", "verify-fixture", "--json")
         assert verified["verdict"] == "pass", verified
@@ -152,12 +166,57 @@ def main():
         step = cli("goal", "tick", "--run-id", created["run_id"], "--by", "fixture-maker", "--json")
         assert step["current_stage"] == "release", step
         cli("goal", "approve-release", "--run-id", created["run_id"], "--approved-by", "human-fixture", "--json")
+        # A source edit invalidates existing passes and approval without a rebind.
+        write("implementation.txt", b"second implementation candidate\n", raw=True)
+        cli("goal", "complete", "--run-id", created["run_id"], "--human-confirmed",
+            "--confirmed-by", "human-fixture", "--json", refuse=True)
+        stale = cli("goal", "gate", "evaluate-tree", "--run-id", created["run_id"], "--type", "verify",
+                    "--by", "verify-fixture", "--json", refuse=True)
+        assert "tree_candidate_mismatch" in stale["reason_codes"], stale
+        bind()
+        cli("goal", "complete", "--run-id", created["run_id"], "--human-confirmed",
+            "--confirmed-by", "human-fixture", "--json", refuse=True)
+        for typ in ["verify", "release"]:
+            cli("goal", "gate", "evaluate-tree", "--run-id", created["run_id"], "--type", typ,
+                "--by", "verify-fixture", "--json")
+        cli("goal", "complete", "--run-id", created["run_id"], "--human-confirmed",
+            "--confirmed-by", "human-fixture", "--json", refuse=True)
+        cli("goal", "approve-release", "--run-id", created["run_id"], "--approved-by", "human-fixture", "--json")
+        # Rebinding identical source still requires fresh gates and approval.
+        bind()
+        cli("goal", "complete", "--run-id", created["run_id"], "--human-confirmed",
+            "--confirmed-by", "human-fixture", "--json", refuse=True)
+        for typ in ["verify", "release"]:
+            cli("goal", "gate", "evaluate-tree", "--run-id", created["run_id"], "--type", typ,
+                "--by", "verify-fixture", "--json")
+        cli("goal", "complete", "--run-id", created["run_id"], "--human-confirmed",
+            "--confirmed-by", "human-fixture", "--json", refuse=True)
+        cli("goal", "approve-release", "--run-id", created["run_id"], "--approved-by", "human-fixture", "--json")
+        # New evidence for the same contract/candidate also invalidates approval.
+        cli("truth", "adopt", "--project", root, "--version", "v0.0.1", "--node", module,
+            "--by", "human-fixture", "--production-ref", "fixture-prod-refreshed",
+            "--supersedes", adoption["id"], "--json")
+        for typ in ["verify", "release"]:
+            cli("goal", "gate", "evaluate-tree", "--run-id", created["run_id"], "--type", typ,
+                "--by", "verify-fixture", "--json")
+        cli("goal", "complete", "--run-id", created["run_id"], "--human-confirmed",
+            "--confirmed-by", "human-fixture", "--json", refuse=True)
+        # Approvals are immutable within a generation. Explicitly begin a new
+        # generation before approving the replacement evidence.
+        bind()
+        for typ in ["verify", "release"]:
+            cli("goal", "gate", "evaluate-tree", "--run-id", created["run_id"], "--type", typ,
+                "--by", "verify-fixture", "--json")
+        cli("goal", "approve-release", "--run-id", created["run_id"], "--approved-by", "human-fixture", "--json")
         done = cli("goal", "complete", "--run-id", created["run_id"], "--human-confirmed",
                    "--confirmed-by", "human-fixture", "--json")
         assert done["status"] == "completed", done
+        bind(refuse=True)
         print(json.dumps({"result": "PASS", "scope": "tree-native create/status/admit + evidence gate/tick/approve/complete",
                           "package_created": False, "success": 1,
-                          "refusals": ["uncommitted", "stale-review", "record-tree-removed", "gate-without-coverage"],
+                          "refusals": ["uncommitted", "stale-review", "record-tree-removed", "gate-without-coverage",
+                                       "candidate-mismatch", "wrong-scope", "blank-scope-actor", "stale-gates",
+                                       "stale-approval-after-reeval", "same-source-rebind", "changed-evidence-approval", "completed-rebind"],
                           "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest()}))
 
 

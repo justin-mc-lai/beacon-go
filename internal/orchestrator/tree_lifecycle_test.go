@@ -168,8 +168,17 @@ func TestEvaluateTreeGateRejectsHashOnlyEvidence(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	contract, err := intenttree.BuildScopedContract(dir, "t1", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	scope, _ := contract.Hash()
+	candidate, err := intenttree.CaptureSourceHash(root)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if _, err := eng.InstallRunBinding(InstallBindingOptions{RunID: run.ID, NodeID: "t1",
-		ScopeHash: strings.Repeat("b", 64), ContractFingerprint: strings.Repeat("a", 64), By: "owner"}); err != nil {
+		ScopeHash: scope, ContractFingerprint: contract.Nodes[0].ContractFingerprint, CandidateSHA256: candidate, By: "owner"}); err != nil {
 		t.Fatal(err)
 	}
 	proof := filepath.Join(root, "proof.txt")
@@ -247,8 +256,17 @@ func TestEvaluateTreeGateConsumesAdoptionOnlyWhenUnchanged(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	contract, err := intenttree.BuildScopedContract(dir, "t1", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	scope, _ := contract.Hash()
+	candidate, err := intenttree.CaptureSourceHash(root)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if _, err := eng.InstallRunBinding(InstallBindingOptions{RunID: run.ID, NodeID: "t1",
-		ScopeHash: strings.Repeat("b", 64), ContractFingerprint: strings.Repeat("a", 64), By: "owner"}); err != nil {
+		ScopeHash: scope, ContractFingerprint: contract.Nodes[0].ContractFingerprint, CandidateSHA256: candidate, By: "owner"}); err != nil {
 		t.Fatal(err)
 	}
 	rec, err := eng.EvaluateTreeGate(run.ID, "verify", "host")
@@ -409,13 +427,22 @@ func TestEvaluateTreeGateConsumesCurrentRegression(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	contract, err := intenttree.BuildScopedContract(dir, "t1", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	scope, _ := contract.Hash()
+	candidate, err := intenttree.CaptureSourceHash(root)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if _, err := eng.InstallRunBinding(InstallBindingOptions{RunID: run.ID, NodeID: "t1",
-		ScopeHash: strings.Repeat("b", 64), ContractFingerprint: strings.Repeat("a", 64), By: "owner"}); err != nil {
+		ScopeHash: scope, ContractFingerprint: contract.Nodes[0].ContractFingerprint, CandidateSHA256: candidate, By: "owner"}); err != nil {
 		t.Fatal(err)
 	}
 	rec, err := eng.EvaluateTreeGate(run.ID, "verify", "host")
-	if err != nil || rec.Verdict != "pass" || !hasReason(rec.ReasonCodes, "current_regression_passed:t1") {
-		t.Fatalf("regression should satisfy verify: %+v %v", rec, err)
+	if err != nil || rec.Verdict != "blocked" || !hasReason(rec.ReasonCodes, "tree_leaf_unverified:t1") {
+		t.Fatalf("untrusted regression must not satisfy verify: %+v %v", rec, err)
 	}
 	// Tampering invalidates the regression artifact; the leaf must re-verify.
 	if err := os.WriteFile(hist, []byte("tampered\n"), 0o600); err != nil {

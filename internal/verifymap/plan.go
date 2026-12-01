@@ -44,59 +44,52 @@ type PlanDoc struct {
 
 // requiredMapFields is the map surface a host must fill for one leaf. Kept in
 // one place so the lint and the plan cannot disagree about the shape.
-var requiredMapFields = []string{
-	"purpose",
-	"entry_points",
-	"drive.steps",
-	"evidence.standards",
+var requiredMapFields = []struct {
+	name    string
+	present func(Entry) bool
+}{
+	{"purpose", func(e Entry) bool { return strings.TrimSpace(e.Purpose) != "" }},
+	{"entry_points", func(e Entry) bool { return len(e.EntryPoints) > 0 }},
+	{"drive.steps", func(e Entry) bool { return len(e.Drive.Steps) > 0 }},
+	{"evidence.standards", func(e Entry) bool { return len(e.Evidence.Standards) > 0 }},
 }
 
-const orderInstruction = "Drive the leaf live as a user, capture the action and the resulting state, then add the entry. " +
-	"A passing lint is coherence, not proof; source reading is not verification."
+const orderInstruction = "Write or review the static recipe against this leaf's contract, then record that entry. " +
+	"Live execution and evidence registration are separate; a passing lint is coherence, not proof."
 
 // Plan lists the leaves that still need work. A nil map is a valid input: it
 // means nothing has been mapped yet, and every touchpoint gets an order.
 func Plan(treeDir string, m *Map) (PlanDoc, error) {
-	idx, err := intenttree.ReadIndex(treeDir)
+	c, err := readContracts(treeDir)
 	if err != nil {
 		return PlanDoc{}, err
 	}
-	root, err := intenttree.ReadNode(treeDir, idx.RootID)
-	if err != nil {
-		return PlanDoc{}, err
-	}
-	current, err := intenttree.ContractFingerprint(root)
-	if err != nil {
-		return PlanDoc{}, err
-	}
+	idx := c.index
+	current := c.fingerprint(idx.RootID)
 	doc := PlanDoc{Schema: PlanSchema, TreeContractFingerprint: current, Orders: []WorkOrder{}}
 	if m != nil {
 		doc.MapDerivedFrom = m.DerivedFrom
 	}
 	covered := map[string]bool{}
+	fresh := map[string]bool{}
 	if m != nil {
+		counts := map[string]int{}
 		for _, entry := range m.Entries {
-			if strings.TrimSpace(entry.NodeID) != "" {
-				covered[entry.NodeID] = true
+			counts[entry.NodeID]++
+		}
+		for _, entry := range m.Entries {
+			ids, findings := c.coverage(entry)
+			kind := c.nodes[entry.NodeID].Kind
+			if counts[entry.NodeID] != 1 || (kind != intenttree.KindFeature && kind != intenttree.KindTouchpoint) || len(findings) != 0 || len(checkEntry(".", entry, "entry")) != 0 {
+				continue
+			}
+			for _, id := range ids {
+				covered[id] = true
+				if !c.stale(*m, entry) {
+					fresh[id] = true
+				}
 			}
 		}
-	}
-	stale := m != nil && m.DerivedFrom != current
-
-	children := map[string][]string{}
-	for _, e := range idx.Nodes {
-		children[e.ParentID] = append(children[e.ParentID], e.ID)
-	}
-	entries := map[string]bool{}
-	if m != nil {
-		for _, entry := range m.Entries {
-			entries[entry.NodeID] = true
-		}
-	}
-
-	byID := map[string]intenttree.IndexEntry{}
-	for _, e := range idx.Nodes {
-		byID[e.ID] = e
 	}
 	leaves := make([]intenttree.IndexEntry, 0, len(idx.Nodes))
 	for _, e := range idx.Nodes {
@@ -108,8 +101,7 @@ func Plan(treeDir string, m *Map) (PlanDoc, error) {
 	doc.Touchpoints = len(leaves)
 
 	for _, leaf := range leaves {
-		covers := coveredEntryOf(byID, children, entries, leaf.ID)
-		if covers != "" && !stale {
+		if fresh[leaf.ID] {
 			doc.CoveredTouchpoints++
 			continue
 		}
@@ -119,10 +111,12 @@ func Plan(treeDir string, m *Map) (PlanDoc, error) {
 		}
 		order := WorkOrder{
 			NodeID: leaf.ID, Kind: string(leaf.Kind), Title: leaf.Title, Path: leaf.Path,
-			RequiredFields: append([]string{}, requiredMapFields...),
-			Instruction:    orderInstruction,
+			Instruction: orderInstruction,
 		}
-		if covers != "" {
+		for _, field := range requiredMapFields {
+			order.RequiredFields = append(order.RequiredFields, field.name)
+		}
+		if covered[leaf.ID] {
 			order.Reason = OrderStaleEntry
 			doc.CoveredTouchpoints++
 		} else {
@@ -140,28 +134,26 @@ func Plan(treeDir string, m *Map) (PlanDoc, error) {
 	return doc, nil
 }
 
-// coveredEntryOf walks ancestors to find the entry that covers this leaf.
-// An entry on a feature covers its whole subtree, so editing one place keeps
-// the map small.
-func coveredEntryOf(byID map[string]intenttree.IndexEntry, _ map[string][]string, entries map[string]bool, id string) string {
-	for cur := id; cur != ""; {
-		if entries[cur] {
-			return cur
-		}
-		cur = byID[cur].ParentID
-	}
-	return ""
-}
-
 func planState(doc PlanDoc) string {
 	switch {
 	case doc.Touchpoints == 0:
 		return StateIncomplete
 	case len(doc.Orders) == 0:
 		return StateInSync
+	case hasStaleOrder(doc):
+		return StateStale
 	case doc.MapDerivedFrom != "" && doc.MapDerivedFrom != doc.TreeContractFingerprint:
 		return StateStale
 	default:
 		return StateIncomplete
 	}
+}
+
+func hasStaleOrder(doc PlanDoc) bool {
+	for _, o := range doc.Orders {
+		if o.Reason == OrderStaleEntry {
+			return true
+		}
+	}
+	return false
 }

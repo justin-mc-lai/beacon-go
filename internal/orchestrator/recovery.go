@@ -160,11 +160,20 @@ func (e *Engine) recoveryApproval(binding store.RunBinding) RecoveryApproval {
 	if err != nil {
 		return RecoveryApproval{}
 	}
+	eval, in, evalErr := e.evaluateTree(binding.RunID, "release")
+	identity := ""
+	var hashErr error
+	if evalErr == nil {
+		identity, hashErr = treeEvidenceIdentity(eval, in)
+	}
 	return RecoveryApproval{
 		Present: true, ApprovedBy: approval.ApprovedBy,
 		MatchesBinding: approval.Generation == binding.Generation &&
 			approval.ScopeHash == binding.ScopeHash &&
-			approval.CandidateSHA256 == binding.CandidateSHA256,
+			approval.CandidateSHA256 == binding.CandidateSHA256 &&
+			approval.ProjectVersionID == binding.ProjectVersionID &&
+			evalErr == nil && hashErr == nil && eval.Verdict == "pass" &&
+			approval.EvidenceSetHash != "" && approval.EvidenceSetHash == identity,
 	}
 }
 
@@ -178,18 +187,22 @@ func recoveryNext(view RunView, rec Recovery) RecoveryNext {
 		return false
 	}
 	switch {
+	case view.Status == "completed":
+		return RecoveryNext{Action: RecoveryNone, Reason: "run is already completed", SafeToRetry: true}
+	case rec.Evidence.Verdict != "pass":
+		reason := "leaf evidence is missing, stale or invalid; inspect prior execution before retrying side effects"
+		if len(rec.Evidence.ReasonCodes) > 0 {
+			reason = rec.Evidence.ReasonCodes[0]
+		}
+		return RecoveryNext{Action: RecoverySatisfyEvidence, Reason: reason}
 	case view.CurrentStage == StageRelease && pass("release") && rec.Approval.Present && rec.Approval.MatchesBinding:
 		return RecoveryNext{Action: RecoveryComplete, Reason: "release gate and approval still bind"}
 	case view.CurrentStage == StageRelease && pass("release"):
 		return RecoveryNext{Action: RecoveryWaitForHuman, Reason: "human release approval is required"}
-	case rec.Evidence.Verdict != "pass":
-		reason := "leaf evidence is missing, stale or invalid"
-		if len(rec.Evidence.ReasonCodes) > 0 {
-			reason = rec.Evidence.ReasonCodes[0]
-		}
-		return RecoveryNext{Action: RecoverySatisfyEvidence, Reason: reason, SafeToRetry: true}
 	case !pass("verify"):
 		return RecoveryNext{Action: RecoveryEvaluateGate, Reason: "evidence holds but no current verify gate", SafeToRetry: true}
+	case view.CurrentStage == StageRelease && !pass("release"):
+		return RecoveryNext{Action: RecoveryEvaluateGate, Reason: "release gate is missing or stale", SafeToRetry: true}
 	case view.CurrentStage == StageQA || view.CurrentStage == StageImplement:
 		return RecoveryNext{Action: RecoveryEvaluateGate, Reason: "advance needs the current gate", SafeToRetry: true}
 	default:

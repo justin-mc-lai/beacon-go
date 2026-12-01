@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"beacon-go/internal/intenttree"
 	"beacon-go/internal/orchestrator"
 	"beacon-go/internal/store"
 )
@@ -30,6 +31,12 @@ func TestGoalTreeGateAndApproveReleaseCLI(t *testing.T) {
 		t.Fatal(err)
 	}
 	st.Close()
+	if _, err := runCLI(t, "goal", "bind-candidate", "--run-id", run.ID, "--scope-hash", strings.Repeat("b", 64), "--by", "host", "--json"); err == nil {
+		t.Fatal("native candidate entry accepted an investigation run")
+	}
+	if out := mustRun(t, "goal", "bind-candidate", "--help"); !strings.Contains(out, "invalidating all prior gates and release approvals") {
+		t.Fatalf("candidate binding help omits invalidation contract: %s", out)
+	}
 
 	// record-tree is gone: a tree gate pass can only come from evaluate-tree
 	// replaying real leaf evidence, never from a host-attested flag set.
@@ -39,10 +46,10 @@ func TestGoalTreeGateAndApproveReleaseCLI(t *testing.T) {
 	if _, err := runCLI(t, "goal", "gate", "status-tree", "--run-id", run.ID, "--type", "verify", "--json"); err == nil {
 		t.Fatal("status-tree reported a gate that was never evaluated")
 	}
-	appr := parseDoc(t, mustRun(t, "goal", "approve-release", "--run-id", run.ID, "--approved-by", "human", "--json"))
-	if appr["approved_by"] != "human" || appr["generation"] != float64(1) {
-		t.Fatalf("approve-release: %v", appr)
+	if _, err := runCLI(t, "goal", "approve-release", "--run-id", run.ID, "--approved-by", "human", "--json"); err == nil {
+		t.Fatal("approved release without current evaluated gate")
 	}
+
 	// evaluate-tree is the only pass source, and it refuses a bad type and a
 	// run with no canonical tree.
 	if _, err := runCLI(t, "goal", "gate", "evaluate-tree", "--run-id", run.ID, "--type", "nope", "--by", "qa"); err == nil {
@@ -73,9 +80,17 @@ func TestGoalTreeGateEvaluateReplaysCaptureChain(t *testing.T) {
 		st.Close()
 		t.Fatal(err)
 	}
+	contract, err := intenttree.BuildScopedContract(intenttree.TreeDir(proj, "docs/beacon/v0.1.0"), "t1", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	scope, _ := contract.Hash()
+	candidate, err := intenttree.CaptureSourceHash(proj)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if _, err := eng.InstallRunBinding(orchestrator.InstallBindingOptions{
-		RunID: run.ID, NodeID: "t1", ScopeHash: strings.Repeat("b", 64),
-		ContractFingerprint: strings.Repeat("a", 64), By: "owner",
+		RunID: run.ID, NodeID: "t1", ScopeHash: scope, ContractFingerprint: contract.Nodes[0].ContractFingerprint, CandidateSHA256: candidate, By: "owner",
 	}); err != nil {
 		st.Close()
 		t.Fatal(err)

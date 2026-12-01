@@ -10,6 +10,41 @@ import (
 	"beacon-go/internal/orchestrator"
 )
 
+func newGoalBindCandidateCmd() *cobra.Command {
+	var runID, scopeHash, by string
+	var asJSON bool
+	c := &cobra.Command{
+		Use:   "bind-candidate",
+		Short: "Bind implemented source to an active native run; invalidate prior gates and approvals",
+		Long:  "After implementation, bind the current source before evaluating tree gates. Every call creates a new binding generation, invalidating all prior gates and release approvals. This does not verify evidence or approve release.",
+		Args:  cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			eng, closeFn, err := goalEngine("")
+			if err != nil {
+				return err
+			}
+			defer closeFn()
+			binding, err := eng.BindTreeCandidate(runID, scopeHash, by)
+			if err != nil {
+				return err
+			}
+			if asJSON {
+				return printJSON(cmd, binding)
+			}
+			fmt.Fprintf(cmd.OutOrStdout(), "candidate bound for %s generation=%d candidate=%s; prior gates and approvals invalidated\n", runID, binding.Generation, binding.CandidateSHA256)
+			return nil
+		},
+	}
+	c.Flags().StringVar(&runID, "run-id", "", "active native goal run id (required)")
+	c.Flags().StringVar(&scopeHash, "scope-hash", "", "expected frozen scope hash (required)")
+	c.Flags().StringVar(&by, "by", "", "binding actor (required)")
+	c.Flags().BoolVar(&asJSON, "json", false, "emit one JSON document")
+	for _, flag := range []string{"run-id", "scope-hash", "by"} {
+		_ = c.MarkFlagRequired(flag)
+	}
+	return c
+}
+
 // newGoalTreeGateStatusCmd reads the newest tree gate of a run/type.
 func newGoalTreeGateStatusCmd() *cobra.Command {
 	var runID, gateType string
@@ -78,7 +113,7 @@ func newGoalApproveReleaseCmd() *cobra.Command {
 	}
 	c.Flags().StringVar(&runID, "run-id", "", "goal run id (required)")
 	c.Flags().StringVar(&approvedBy, "approved-by", "", "approving human identity (required)")
-	c.Flags().StringVar(&evidenceSet, "evidence-set-hash", "", "hash of the accepted evidence set (optional)")
+	c.Flags().StringVar(&evidenceSet, "evidence-set-hash", "", "expected current evidence hash (optional; kernel computes and binds it)")
 	c.Flags().BoolVar(&asJSON, "json", false, "emit one JSON document")
 	_ = c.MarkFlagRequired("run-id")
 	_ = c.MarkFlagRequired("approved-by")

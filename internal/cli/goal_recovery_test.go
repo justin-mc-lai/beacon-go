@@ -3,9 +3,9 @@ package cli
 import (
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 
+	"beacon-go/internal/intenttree"
 	"beacon-go/internal/orchestrator"
 	"beacon-go/internal/store"
 )
@@ -30,9 +30,18 @@ func TestGoalRecoveryRereadsEvidenceAndStaysReadOnly(t *testing.T) {
 		st.Close()
 		t.Fatal(err)
 	}
+	contract, err := intenttree.BuildScopedContract(intenttree.TreeDir(proj, "docs/beacon/v0.1.0"), "t1", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	scope, _ := contract.Hash()
+	candidate, err := intenttree.CaptureSourceHash(proj)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if _, err := eng.InstallRunBinding(orchestrator.InstallBindingOptions{
-		RunID: run.ID, NodeID: "t1", ScopeHash: strings.Repeat("b", 64),
-		ContractFingerprint: strings.Repeat("a", 64), CandidateSHA256: strings.Repeat("c", 64), By: "owner",
+		RunID: run.ID, NodeID: "t1", ScopeHash: scope,
+		ContractFingerprint: contract.Nodes[0].ContractFingerprint, CandidateSHA256: candidate, By: "owner",
 	}); err != nil {
 		st.Close()
 		t.Fatal(err)
@@ -78,7 +87,7 @@ func TestGoalRecoveryRereadsEvidenceAndStaysReadOnly(t *testing.T) {
 	if ev := stale["evidence"].(map[string]any); ev["verdict"] != "blocked" {
 		t.Fatalf("stale evidence must not pass: %v", ev)
 	}
-	if next := stale["next"].(map[string]any); next["action"] != "satisfy_evidence" || next["safe_to_retry"] != true {
+	if next := stale["next"].(map[string]any); next["action"] != "satisfy_evidence" || next["safe_to_retry"] != false {
 		t.Fatalf("next after a source change: %v", next)
 	}
 }

@@ -158,11 +158,15 @@ func newVerifyMapRecordCmd() *cobra.Command {
 	var asJSON bool
 	c := &cobra.Command{
 		Use:   "record",
-		Short: "Validate one host entry, fold it into the map and re-derive it",
+		Short: "Validate one static recipe and stamp only that entry's contract source",
 		Long: "Validate a candidate entry against the canonical tree, replace the same\n" +
-			"node's existing entry, recompute derived_from from the current contract and\n" +
-			"re-lint the result. The kernel never authors the entry: wording, drive steps\n" +
-			"and proof come from the host. Nothing is written unless --out is given.",
+			"node's existing entry, and stamp only that entry's contract source. Feature\n" +
+			"entries require explicit covered_touchpoints. Retained entries keep their\n" +
+			"source and may remain stale. Legacy entries require explicit re-recording.\n" +
+			"Invalid or orphan merges are rejected without writing. Re-record legacy\n" +
+			"features with authored covered_touchpoints before retaining them.\n" +
+			"This records a static recipe, not a live run or proof. Nothing is written\n" +
+			"unless --out is given. No gate consumes this map.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			dir, projRoot, idx, err := resolveTreeRead(project, version, "verify map record")

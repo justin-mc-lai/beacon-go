@@ -44,12 +44,26 @@ reached, driven and proven. It is not a second requirement authority.
    One order per leaf with no entry, or whose entry predates the current contract.
    A missing map is a valid input; every leaf is then unplanned. The plan is a
    list, not a schedule: the host decides order and cost.
-2. Drive the leaf for real, then write one entry with `node_id`, a user-perspective
+2. Write one static recipe with `node_id`, a user-perspective
    `purpose`, entry points, drive steps that pair a command with the expected
-   result, the evidence standard, and gotchas.
+   result, nonblank evidence standards, and gotchas. Each entry point needs a
+   supported surface and nonblank path. Feature entries must list unique
+   `covered_touchpoints` that belong to that feature. They never cover other
+   leaves implicitly. A recipe is not evidence that a live drive ran.
 3. Fold it in: `beacon verify map record --project . --entry entry.json --out map.json`.
-   The kernel validates the entry, replaces the same node's entry, recomputes
-   `derived_from` from the current contract and re-lints. It never authors wording
+   The kernel validates the entry and replaces the same node's entry. It stamps
+   that entry's `derived_from` with its node identity, explicit coverage declaration,
+   and subtree and ancestor contracts. Coverage order is immaterial. The map's
+   `derived_from` identifies the whole tree. Lifecycle state does not change
+   either contract hash. Retained entries keep their source and can remain stale.
+   Version 1 entries require explicit re-recording. They are never silently
+   certified during conversion to version 2. Invalid or orphan merged maps are
+   rejected before writing, including when `--out` names the source file. Stale
+   and incomplete maps remain writable for incremental work. A legacy feature
+   without `covered_touchpoints` must first be explicitly re-recorded at that
+   feature with host-authored coverage; the error identifies the retained node.
+   No legacy recipe is silently dropped or given guessed coverage.
+   The kernel never authors wording
    and never writes without `--out`.
 4. Lint before trusting: `beacon verify map lint --project . --json`.
    Structural damage fails; coverage gaps and a stale `derived_from` are reported

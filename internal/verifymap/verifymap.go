@@ -8,20 +8,18 @@
 package verifymap
 
 import (
-	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
 	"sort"
 	"strings"
 
-	"beacon-go/internal/core"
 	"beacon-go/internal/intenttree"
 )
 
 // Schema is the map format. MapLintSchema stamps the report.
 const (
-	Schema         = "beacon-verify-map.v1"
+	Schema         = "beacon-verify-map.v2"
 	MapLintSchema  = "beacon-verify-map-lint.v1"
 	DefaultMapPath = "verifymap/map.json"
 )
@@ -89,13 +87,15 @@ type Evidence struct {
 
 // Entry is one node's verification projection.
 type Entry struct {
-	NodeID      string       `json:"node_id"`
-	Purpose     string       `json:"purpose"`
-	SubFeatures []SubFeature `json:"sub_features,omitempty"`
-	EntryPoints []EntryPoint `json:"entry_points,omitempty"`
-	Drive       Drive        `json:"drive"`
-	Evidence    Evidence     `json:"evidence,omitempty"`
-	Gotchas     []string     `json:"gotchas,omitempty"`
+	DerivedFrom        string       `json:"derived_from,omitempty"`
+	CoveredTouchpoints []string     `json:"covered_touchpoints,omitempty"`
+	NodeID             string       `json:"node_id"`
+	Purpose            string       `json:"purpose"`
+	SubFeatures        []SubFeature `json:"sub_features,omitempty"`
+	EntryPoints        []EntryPoint `json:"entry_points,omitempty"`
+	Drive              Drive        `json:"drive"`
+	Evidence           Evidence     `json:"evidence,omitempty"`
+	Gotchas            []string     `json:"gotchas,omitempty"`
 }
 
 // Map is the on-disk projection.
@@ -132,11 +132,9 @@ func Load(path string) (Map, error) {
 	if err != nil {
 		return Map{}, err
 	}
-	dec := json.NewDecoder(strings.NewReader(string(raw)))
-	dec.DisallowUnknownFields()
 	var m Map
-	if err := dec.Decode(&m); err != nil {
-		return Map{}, core.NewError(ReasonEntryInvalid, "verifymap.Load", err.Error())
+	if err := decodeStrict(raw, &m); err != nil {
+		return Map{}, err
 	}
 	return m, nil
 }
@@ -153,34 +151,29 @@ func Lint(projectRoot, treeDir string, m Map) (Report, error) {
 	add := func(code, node, detail string) {
 		rep.Findings = append(rep.Findings, Finding{Code: code, NodeID: node, Detail: detail})
 	}
-	if m.Schema != Schema {
+	if m.Schema != Schema && m.Schema != "beacon-verify-map.v1" {
 		add(ReasonSchemaUnknown, "", "want "+Schema+", got "+m.Schema)
 		rep.State = StateInvalid
 		return rep, nil
 	}
-	idx, err := intenttree.ReadIndex(treeDir)
+	c, err := readContracts(treeDir)
 	if err != nil {
 		return Report{}, err
 	}
-	root, err := intenttree.ReadNode(treeDir, idx.RootID)
-	if err != nil {
-		return Report{}, err
-	}
-	rep.Current, err = intenttree.ContractFingerprint(root)
-	if err != nil {
-		return Report{}, err
-	}
+	idx := c.index
+	rep.Current = c.fingerprint(idx.RootID)
 	byID := map[string]intenttree.IndexEntry{}
-	children := map[string][]string{}
 	touchpoints := map[string]bool{}
 	for _, e := range idx.Nodes {
 		byID[e.ID] = e
-		children[e.ParentID] = append(children[e.ParentID], e.ID)
 		if e.Kind == intenttree.KindTouchpoint && e.Status != intenttree.StatusDeprecated {
 			touchpoints[e.ID] = true
 		}
 	}
 	rep.Touchpoints = len(touchpoints)
+	if rep.Touchpoints == 0 {
+		add(ReasonCoverageMissing, "", "tree has no active touchpoints to map")
+	}
 
 	seen := map[string]bool{}
 	covered := map[string]bool{}
@@ -204,10 +197,19 @@ func Lint(projectRoot, treeDir string, m Map) (Report, error) {
 			add(ReasonKindInvalid, entry.NodeID, where+": entries cover feature or touchpoint, got "+string(node.Kind))
 			continue
 		}
-		for _, f := range checkEntry(projectRoot, entry, where) {
+		ids, findings := c.coverage(entry)
+		findings = append(findings, checkEntry(projectRoot, entry, where)...)
+		for _, f := range findings {
 			rep.Findings = append(rep.Findings, f)
 		}
-		markCovered(children, entry.NodeID, covered)
+		if len(findings) == 0 {
+			for _, id := range ids {
+				covered[id] = true
+			}
+		}
+		if c.stale(m, entry) {
+			add(ReasonDerivedStale, entry.NodeID, "entry contract source missing or changed; explicitly re-record this recipe (legacy entries are not certified)")
+		}
 	}
 
 	for id := range touchpoints {
@@ -221,7 +223,7 @@ func Lint(projectRoot, treeDir string, m Map) (Report, error) {
 			rep.Covered++
 		}
 	}
-	if m.DerivedFrom != rep.Current {
+	if m.Schema != Schema || m.DerivedFrom != rep.Current {
 		add(ReasonDerivedStale, "", "derived_from does not match the current tree contract fingerprint")
 	}
 	rep.State = stateOf(rep.Findings)
@@ -235,12 +237,25 @@ func checkEntry(projectRoot string, entry Entry, where string) []Finding {
 	add := func(code, node, detail string) {
 		out = append(out, Finding{Code: code, NodeID: node, Detail: detail})
 	}
-	if strings.TrimSpace(entry.Purpose) == "" {
-		add(ReasonEntryInvalid, entry.NodeID, where+": purpose is required")
+	for _, field := range requiredMapFields {
+		if !field.present(entry) {
+			code := ReasonEntryInvalid
+			if field.name == "drive.steps" {
+				code = ReasonStepInvalid
+			}
+			add(code, entry.NodeID, where+": "+field.name+" is required")
+		}
 	}
 	checkSubFeatures(entry, where, add)
-	if len(entry.Drive.Steps) == 0 {
-		add(ReasonStepInvalid, entry.NodeID, where+": drive needs at least one step")
+	for _, point := range entry.EntryPoints {
+		if strings.TrimSpace(point.Path) == "" || !oneOf(point.Surface, "ui", "cli", "api", "desktop", "mobile") {
+			add(ReasonEntryInvalid, entry.NodeID, where+": entry_points needs a supported surface and nonblank path")
+		}
+	}
+	for _, standard := range entry.Evidence.Standards {
+		if strings.TrimSpace(standard) == "" {
+			add(ReasonEntryInvalid, entry.NodeID, where+": evidence.standards must not be blank")
+		}
 	}
 	for j, step := range entry.Drive.Steps {
 		if strings.TrimSpace(step.Command) == "" || strings.TrimSpace(step.Expected) == "" {
@@ -248,6 +263,9 @@ func checkEntry(projectRoot string, entry Entry, where string) []Finding {
 		}
 	}
 	for j, art := range entry.Evidence.Artifacts {
+		if !oneOf(art.Kind, "screenshot", "aria", "stdout", "exit_code", "db_read") {
+			add(ReasonArtifactInvalid, entry.NodeID, where+": unsupported artifact kind")
+		}
 		if !validArtifactPath(projectRoot, art.Path) {
 			add(ReasonArtifactInvalid, entry.NodeID, fmt.Sprintf("%s.evidence.artifacts[%d]: %q must be a repo-relative path outside .beacon", where, j, art.Path))
 		}
@@ -292,14 +310,13 @@ func validArtifactPath(projectRoot, path string) bool {
 	return true
 }
 
-func markCovered(children map[string][]string, id string, covered map[string]bool) {
-	if covered[id] {
-		return
+func oneOf(value string, choices ...string) bool {
+	for _, choice := range choices {
+		if value == choice {
+			return true
+		}
 	}
-	covered[id] = true
-	for _, ch := range children[id] {
-		markCovered(children, ch, covered)
-	}
+	return false
 }
 
 // stateOf picks the most severe state. Structural damage outranks coverage,

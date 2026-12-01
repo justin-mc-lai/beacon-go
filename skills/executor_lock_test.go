@@ -2,6 +2,7 @@ package skills
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"testing"
 )
@@ -105,4 +106,127 @@ func hasLockChange(check LockCheck, reason string) bool {
 		}
 	}
 	return false
+}
+
+func TestExecutorLockCoversCheckoutFiles(t *testing.T) {
+	for _, name := range []string{"opencode/index.js", ".claude-plugin/plugin.json", "models.json", "LICENSE", "src/main.ts", "hooks.json", "node_modules/pkg/index.js", "__pycache__/runtime.pyc", ".cache/generated", ".turbo/runtime"} {
+		t.Run(name, func(t *testing.T) {
+			root := executorFixture(t, false)
+			writeFile(t, filepath.Join(root, name), "before")
+			lock, err := BuildExecutorLock(root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			writeFile(t, filepath.Join(root, name), "after")
+			check, err := VerifyExecutorLock(root, lock)
+			if err != nil || check.Match {
+				t.Fatalf("file edit escaped lock: %s check=%+v err=%v", name, check, err)
+			}
+		})
+	}
+}
+
+func TestExecutorLockRejectsLinksAndEmptyRoot(t *testing.T) {
+	if _, err := BuildExecutorLock(" "); err == nil {
+		t.Fatal("blank root accepted")
+	}
+	root := executorFixture(t, false)
+	target := filepath.Join(t.TempDir(), "target.md")
+	writeFile(t, target, "outside")
+	if err := os.Symlink(target, filepath.Join(root, "skills", "alpha", "linked.md")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := BuildExecutorLock(root); err == nil {
+		t.Fatal("symlink accepted by lock")
+	}
+	if rep := DetectExecutor(root); rep.Verdict == "ready" {
+		t.Fatal("symlink checkout reported ready")
+	}
+}
+
+func TestExecutorLockBoundaryCases(t *testing.T) {
+	root := executorFixture(t, false)
+	lock, err := BuildExecutorLock(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, alias := range []string{filepath.Join(root, "."), root + string(filepath.Separator)} {
+		check, err := VerifyExecutorLock(alias, lock)
+		if err != nil || !check.Match {
+			t.Fatalf("alias drift: %+v %v", check, err)
+		}
+	}
+	if out, err := exec.Command("git", "init", root).CombinedOutput(); err != nil {
+		t.Fatalf("git init: %s %v", out, err)
+	}
+	writeFile(t, filepath.Join(root, ".git/audit"), "ignored")
+	check, err := VerifyExecutorLock(root, lock)
+	if err != nil || !check.Match {
+		t.Fatalf("cache drift: %+v %v", check, err)
+	}
+	path := filepath.Join(t.TempDir(), "lock.json")
+	for _, body := range []string{`{}`, `{"schema":"unknown"}`, `{"schema":"beacon-executor-lock.v2"} {}`, `{"schema":"beacon-executor-lock.v2","extra":1}`} {
+		writeFile(t, path, body)
+		if _, err := LoadExecutorLock(path); err == nil {
+			t.Fatalf("invalid lock accepted: %s", body)
+		}
+	}
+	writeFile(t, filepath.Join(root, "skills/alpha/SKILL.md"), "[escape](../../../outside.md)")
+	if rep := DetectExecutor(root); rep.Verdict == "ready" {
+		t.Fatal("outside reference reported ready")
+	}
+}
+
+func TestExecutorLockRejectsLinkedRootAndSurface(t *testing.T) {
+	for _, directory := range []bool{false, true} {
+		t.Run(map[bool]string{false: "file", true: "directory"}[directory], func(t *testing.T) {
+			root := executorFixture(t, false)
+			target := filepath.Join(t.TempDir(), "target")
+			if directory {
+				if err := os.Mkdir(target, 0o755); err != nil {
+					t.Fatal(err)
+				}
+			} else {
+				writeFile(t, target, "body")
+			}
+			if err := os.Symlink(target, filepath.Join(root, "linked")); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := BuildExecutorLock(root); err == nil {
+				t.Fatal("link accepted")
+			}
+		})
+	}
+	root := executorFixture(t, false)
+	alias := filepath.Join(t.TempDir(), "alias")
+	if err := os.Symlink(root, alias); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := BuildExecutorLock(alias); err == nil {
+		t.Fatal("linked root accepted")
+	}
+}
+
+func TestExecutorLockIncludesCheckoutOutsidePlugin(t *testing.T) {
+	checkout := executorFixture(t, false)
+	// A local repository proves that a nested plugin cannot omit repository entrypoints.
+	for _, args := range [][]string{{"init", checkout}, {"-C", checkout, "add", "."}} {
+		if out, err := exec.Command("git", args...).CombinedOutput(); err != nil {
+			t.Fatalf("git fixture: %s %v", out, err)
+		}
+	}
+	plugin := filepath.Join(checkout, "plugins/pstack")
+	writeFile(t, filepath.Join(plugin, "skills/a/SKILL.md"), "skill")
+	lock, err := BuildExecutorLock(plugin)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, filepath.Join(checkout, "opencode/index.js"), "changed entrypoint")
+	check, err := VerifyExecutorLock(plugin, lock)
+	if err != nil || check.Match {
+		t.Fatalf("repository entrypoint escaped: %+v %v", check, err)
+	}
+	if len(lock.Licenses) != 1 {
+		t.Fatalf("repository license omitted: %+v", lock)
+	}
 }

@@ -82,6 +82,132 @@ func nativeRunFixture(t *testing.T) (string, string, string, orchestrator.TreeRu
 	return root, ids[0], "authorization.json", auth
 }
 
+func TestTreeNativeRunHostToolRecords(t *testing.T) {
+	for _, tool := range []string{"functions.task", "functions.subagent"} {
+		for _, scenario := range []string{
+			"valid", "request-task-present", "unknown-tool", "empty-tool", "blank-tool", "padded-tool",
+			"launch-tool-mismatch", "request-tool-mismatch", "response-tool-mismatch",
+			"launch-task", "request-task", "response-task", "empty-response-task",
+			"launch-parent", "request-parent", "response-parent", "empty-call", "blank-call", "response-call",
+			"launch-scope", "request-scope", "response-scope", "output-path", "output-hash", "response-output",
+		} {
+			t.Run(tool+"/"+scenario, func(t *testing.T) {
+				root, snapshot, authorization, auth := nativeRunFixture(t)
+				read := func(ref orchestrator.TreeRunFile, value any) {
+					raw, err := os.ReadFile(filepath.Join(root, ref.Path))
+					if err != nil {
+						t.Fatal(err)
+					}
+					if err := json.Unmarshal(raw, value); err != nil {
+						t.Fatal(err)
+					}
+				}
+				write := func(ref *orchestrator.TreeRunFile, value any) {
+					raw, err := json.Marshal(value)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if err := os.WriteFile(filepath.Join(root, ref.Path), raw, 0600); err != nil {
+						t.Fatal(err)
+					}
+					hash := sha256.Sum256(raw)
+					ref.SHA256 = hex.EncodeToString(hash[:])
+				}
+				var execution orchestrator.TreeRunAttestation
+				read(auth.ExecutionRecord, &execution)
+				launch := execution.Launch
+				var request, response orchestrator.TreeHostToolRecord
+				read(launch.Request, &request)
+				read(launch.Result, &response)
+				launch.Tool, request.Tool, response.Tool = tool, tool, tool
+				otherTool := "functions.subagent"
+				if tool == otherTool {
+					otherTool = "functions.task"
+				}
+				switch scenario {
+				case "request-task-present":
+					request.TaskID = response.TaskID
+				case "unknown-tool":
+					launch.Tool, request.Tool, response.Tool = "functions.other", "functions.other", "functions.other"
+				case "empty-tool":
+					launch.Tool, request.Tool, response.Tool = "", "", ""
+				case "blank-tool":
+					launch.Tool, request.Tool, response.Tool = " \t", " \t", " \t"
+				case "padded-tool":
+					launch.Tool, request.Tool, response.Tool = " "+tool, " "+tool, " "+tool
+				case "launch-tool-mismatch":
+					launch.Tool = otherTool
+				case "request-tool-mismatch":
+					request.Tool = otherTool
+				case "response-tool-mismatch":
+					response.Tool = otherTool
+				case "launch-task":
+					launch.TaskID = "other-session"
+				case "request-task":
+					request.TaskID = "other-session"
+				case "response-task":
+					response.TaskID = "other-session"
+				case "empty-response-task":
+					response.TaskID = ""
+				case "launch-parent":
+					launch.ParentExecution = "other-parent"
+				case "request-parent":
+					request.ParentExecution = "other-parent"
+				case "response-parent":
+					response.ParentExecution = "other-parent"
+				case "empty-call":
+					request.CallID, response.CallID = "", ""
+				case "blank-call":
+					request.CallID, response.CallID = " \t", " \t"
+				case "response-call":
+					response.CallID = "other-call"
+				case "launch-scope":
+					launch.RequestScopeHash = strings.Repeat("f", 64)
+				case "request-scope":
+					request.ScopeHash = strings.Repeat("f", 64)
+				case "response-scope":
+					response.ScopeHash = strings.Repeat("f", 64)
+				case "output-path":
+					launch.Output.Path = "./" + auth.Review.Path
+				case "output-hash":
+					launch.Output.SHA256 = strings.Repeat("f", 64)
+				case "response-output":
+					response.OutputSHA256 = strings.Repeat("f", 64)
+				}
+				write(&launch.Request, request)
+				write(&launch.Result, response)
+				write(&auth.ExecutionRecord, execution)
+				write(&orchestrator.TreeRunFile{Path: authorization}, auth)
+				out, err := runCLI(t, "goal", "run", "--project", root, "--version", "v0.1.0", "--node", "m", "--snapshot", snapshot, "--authorization", authorization, "--executor-id", "maker", "--json")
+				valid := scenario == "valid" || scenario == "request-task-present"
+				if valid {
+					if err != nil {
+						t.Fatalf("valid %s host records rejected: %s %v", tool, out, err)
+					}
+					if runID, ok := parseDoc(t, out)["run_id"].(string); !ok || runID == "" {
+						t.Fatalf("created run missing ID: %s", out)
+					}
+				} else if err == nil || !strings.Contains(out+err.Error(), "tree_run_binding_invalid") {
+					t.Fatalf("tampered host records must fail binding validation: %s %v", out, err)
+				}
+				st, err := store.Open(storePathFromEnv(t))
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer st.Close()
+				var count int
+				want := 0
+				if valid {
+					want = 1
+				}
+				if err := st.DB().QueryRow(`SELECT count(*) FROM runs`).Scan(&count); err != nil || count != want {
+					t.Fatalf("persisted runs: got %d, want %d: %v", count, want, err)
+				}
+			})
+		}
+	}
+}
+
 func TestTreeNativeRunCreatesAdmitsWithoutPackage(t *testing.T) {
 	root, snapshot, authorization, _ := nativeRunFixture(t)
 	out := mustRun(t, "goal", "run", "--project", root, "--version", "v0.1.0", "--node", "m", "--snapshot", snapshot, "--authorization", authorization, "--executor-id", "maker", "--json")

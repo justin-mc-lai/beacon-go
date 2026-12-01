@@ -14,11 +14,9 @@ import (
 	"beacon-go/internal/core"
 )
 
-// RegressionSchema is the canonical current-regression sidecar. It records that
-// an unchanged requirement contract was re-checked by running a current
-// regression (not a development Red/Green). It never changes Node.Status and
-// never creates capture/QA evidence; a gate may consume it only while the
-// node's ContractFingerprint still matches.
+// RegressionSchema identifies an audit-only regression declaration. Artifact
+// hashes preserve recorded bytes, not proof of execution. Gates require full
+// capture delivery or explicit unchanged production adoption instead.
 const RegressionSchema = "beacon-current-regression-v1"
 
 type RegressionRecord struct {

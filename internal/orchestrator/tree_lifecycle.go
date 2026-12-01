@@ -1,14 +1,13 @@
 package orchestrator
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"database/sql"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"os"
-	"path/filepath"
 	"sort"
 	"strings"
 
@@ -137,10 +136,35 @@ func (e *Engine) treeGatePasses(runID, gateType string) (bool, string) {
 	if gate.Verdict != "pass" {
 		return false, "tree_" + gateType + "_gate_blocked"
 	}
-	if gate.BindingGeneration != binding.Generation || gate.ScopeHash != binding.ScopeHash || gate.CandidateSHA256 != binding.CandidateSHA256 {
+	if gate.ProjectVersionID != binding.ProjectVersionID || gate.BindingGeneration != binding.Generation || gate.ScopeHash != binding.ScopeHash || gate.CandidateSHA256 != binding.CandidateSHA256 {
 		return false, "tree_" + gateType + "_gate_stale"
 	}
-	return true, ""
+	eval, in, err := e.evaluateTree(runID, gateType)
+	if err != nil || eval.Verdict != "pass" {
+		return false, "tree_" + gateType + "_gate_stale"
+	}
+	identity, err := treeEvidenceIdentity(eval, in)
+	if err != nil {
+		return false, "tree_gate_error"
+	}
+	events, err := e.store.ListEventsByRun(runID)
+	if err != nil {
+		return false, "tree_gate_error"
+	}
+	for _, event := range events {
+		if event.EventType != "tree_gate_evaluated" {
+			continue
+		}
+		var receipt treeGateReceipt
+		if json.Unmarshal(event.Payload, &receipt) == nil && receipt.EvidenceHash == identity {
+			stored, _ := json.Marshal(gate)
+			recorded, _ := json.Marshal(receipt.Gate)
+			if bytes.Equal(stored, recorded) {
+				return true, ""
+			}
+		}
+	}
+	return false, "tree_" + gateType + "_gate_untrusted"
 }
 
 func (e *Engine) treeStagePlan(stage string) []StagePlanEntry {
@@ -293,10 +317,24 @@ func (e *Engine) RecordReleaseApproval(opts RecordReleaseApprovalOptions) (store
 	if err != nil {
 		return store.ReleaseApproval{}, core.NewError("tree_binding_required", "goal.RecordReleaseApproval", "install a binding before approving release")
 	}
+	if ok, reason := e.treeGatePasses(opts.RunID, "release"); !ok {
+		return store.ReleaseApproval{}, core.NewError(reason, "goal.RecordReleaseApproval", "current evaluated release gate required")
+	}
+	eval, in, err := e.evaluateTree(opts.RunID, "release")
+	if err != nil {
+		return store.ReleaseApproval{}, err
+	}
+	identity, err := treeEvidenceIdentity(eval, in)
+	if err != nil {
+		return store.ReleaseApproval{}, err
+	}
+	if opts.EvidenceSetHash != "" && opts.EvidenceSetHash != identity {
+		return store.ReleaseApproval{}, core.NewError("tree_release_approval_mismatch", "goal.RecordReleaseApproval", "evidence set differs from current evaluation")
+	}
 	return e.store.ReleaseApprovals().Insert(store.ReleaseApproval{
 		RunID: opts.RunID, Generation: binding.Generation, ProjectVersionID: binding.ProjectVersionID,
 		ScopeHash: binding.ScopeHash, CandidateSHA256: binding.CandidateSHA256,
-		EvidenceSetHash: opts.EvidenceSetHash, ApprovedBy: opts.ApprovedBy,
+		EvidenceSetHash: identity, ApprovedBy: opts.ApprovedBy,
 	})
 }
 
@@ -333,7 +371,7 @@ func (e *Engine) CompleteTreeRun(runID, approvedBy string) (RunView, error) {
 		return RunView{}, err
 	}
 	if approval.Generation != binding.Generation || approval.ScopeHash != binding.ScopeHash ||
-		approval.CandidateSHA256 != binding.CandidateSHA256 || approval.ApprovedBy != strings.TrimSpace(approvedBy) {
+		approval.CandidateSHA256 != binding.CandidateSHA256 || approval.ApprovedBy != strings.TrimSpace(approvedBy) || !e.recoveryApproval(binding).MatchesBinding {
 		return RunView{}, core.NewError("tree_release_approval_mismatch", "goal.CompleteTreeRun", "approval does not match the current binding/candidate/approver")
 	}
 	if err := e.store.Runs().UpdateStatus(runID, core.RunClosed); err != nil {
@@ -357,7 +395,7 @@ func (e *Engine) LatestTreeGate(runID, gateType string) (store.TreeGateRecord, e
 // TreeLeafEvidence is one leaf's classification inside a scope evaluation.
 type TreeLeafEvidence struct {
 	NodeID   string `json:"node_id"`
-	Category string `json:"category"` // baseline | regression | current
+	Category string `json:"category"` // baseline | current
 	Reason   string `json:"reason,omitempty"`
 }
 
@@ -378,6 +416,62 @@ type treeEvalInputs struct {
 	root    string
 	dir     string
 	idx     intenttree.Index
+}
+
+type treeGateReceipt struct {
+	Gate         store.TreeGateRecord `json:"gate"`
+	EvidenceHash string               `json:"evidence_hash"`
+}
+
+func treeEvidenceIdentity(eval TreeEval, in treeEvalInputs) (string, error) {
+	// Include complete scoped node/evidence state, not just the pass verdict.
+	contract, err := intenttree.BuildScopedContract(in.dir, in.binding.NodeID, "")
+	if err != nil {
+		return "", err
+	}
+	nodes := []intenttree.Node{}
+	for _, member := range contract.Nodes {
+		n, err := intenttree.ReadNode(in.dir, member.ID)
+		if err != nil {
+			return "", err
+		}
+		nodes = append(nodes, n)
+	}
+	adoptions, err := intenttree.ActiveAdoptionCoverage(in.dir)
+	if err != nil {
+		return "", err
+	}
+	scopedAdoptions := map[string]intenttree.AdoptionMember{}
+	for _, member := range contract.Nodes {
+		if adoption, ok := adoptions[member.ID]; ok {
+			scopedAdoptions[member.ID] = adoption
+		}
+	}
+	adoptionRecords, err := intenttree.ListAdoptions(in.dir)
+	if err != nil {
+		return "", err
+	}
+	var scopedRecords []intenttree.AdoptionRecord
+	for _, record := range adoptionRecords {
+		for _, member := range record.Members {
+			if _, ok := scopedAdoptions[member.ID]; ok {
+				scopedRecords = append(scopedRecords, record)
+				break
+			}
+		}
+	}
+	raw, err := json.Marshal(struct {
+		Eval            TreeEval
+		Binding         store.RunBinding
+		Nodes           []intenttree.Node
+		Adoption        map[string]intenttree.AdoptionMember
+		AdoptionRecords []intenttree.AdoptionRecord
+	}{eval, in.binding, nodes, scopedAdoptions, scopedRecords})
+	if err != nil {
+		return "", err
+	}
+	sum := sha256.Sum256(raw)
+	return hex.EncodeToString(sum[:]), nil
 }
 
 func (e *Engine) treeEvalInputs(runID, op string) (treeEvalInputs, error) {
@@ -419,27 +513,47 @@ func (e *Engine) EvaluateTreeGate(runID, gateType, by string) (store.TreeGateRec
 	if err != nil {
 		return store.TreeGateRecord{}, err
 	}
-	return e.store.Gates().RecordTree(store.TreeGateRecord{
-		RunID: runID, GateType: gateType, Verdict: eval.Verdict, ReasonCodes: eval.ReasonCodes,
-		ProjectVersionID: in.binding.ProjectVersionID, ScopeHash: in.binding.ScopeHash,
-		CandidateSHA256: in.binding.CandidateSHA256, BindingGeneration: in.binding.Generation,
+	var recorded store.TreeGateRecord
+	identity := ""
+	if eval.Verdict == "pass" {
+		identity, err = treeEvidenceIdentity(eval, in)
+		if err != nil {
+			return recorded, err
+		}
+	}
+	err = e.store.WithTx(func(tx *store.Tx) error {
+		var err error
+		recorded, err = tx.Gates().RecordTree(store.TreeGateRecord{
+			RunID: runID, GateType: gateType, Verdict: eval.Verdict, ReasonCodes: eval.ReasonCodes,
+			ProjectVersionID: in.binding.ProjectVersionID, ScopeHash: in.binding.ScopeHash,
+			CandidateSHA256: in.binding.CandidateSHA256, BindingGeneration: in.binding.Generation,
+		})
+		if err != nil {
+			return err
+		}
+		payload, err := json.Marshal(treeGateReceipt{Gate: recorded, EvidenceHash: identity})
+		if err != nil {
+			return err
+		}
+		_, err = tx.AppendEvent(store.LifecycleEvent{RunID: sql.NullString{String: runID, Valid: true}, EventType: "tree_gate_evaluated", Payload: payload})
+		return err
 	})
+	return recorded, err
 }
 
-// evaluateTree classifies every leaf in the bound scope. A leaf counts only
-// when it is verified or delivered AND its recorded evidence artifact still
-// matches its hash. `release` additionally requires a passing `verify` gate.
+// evaluateTree classifies every leaf through evaluateLeafEvidence, including
+// adoption baselines and current verified evidence. `release` additionally
+// requires a passing `verify` gate.
 // It records nothing, so a read-only caller can ask the same question.
 func (e *Engine) evaluateTree(runID, gateType string) (TreeEval, treeEvalInputs, error) {
+	if gateType != "verify" && gateType != "release" {
+		return TreeEval{}, treeEvalInputs{}, core.NewError("tree_gate_invalid", "goal.EvaluateTreeGate", "verify or release gate required")
+	}
 	in, err := e.treeEvalInputs(runID, "goal.EvaluateTreeGate")
 	if err != nil {
 		return TreeEval{}, treeEvalInputs{}, err
 	}
 	coverage, err := intenttree.ActiveAdoptionCoverage(in.dir)
-	if err != nil {
-		return TreeEval{}, treeEvalInputs{}, err
-	}
-	regressions, err := intenttree.ActiveRegressionCoverage(in.dir)
 	if err != nil {
 		return TreeEval{}, treeEvalInputs{}, err
 	}
@@ -451,8 +565,30 @@ func (e *Engine) evaluateTree(runID, gateType string) (TreeEval, treeEvalInputs,
 	}
 	eval := TreeEval{RunID: runID, GateType: gateType, Leaves: []TreeLeafEvidence{}}
 	var reasons []string
+	source, sourceErr := intenttree.CaptureSourceHash(in.root)
+	if sourceErr != nil || in.binding.CandidateSHA256 == "" || source != in.binding.CandidateSHA256 {
+		reasons = append(reasons, "tree_candidate_mismatch")
+	}
+	contract, contractErr := intenttree.BuildScopedContract(in.dir, in.binding.NodeID, "")
+	contractHash, _ := contract.Hash()
+	n, nodeErr := intenttree.ReadNode(in.dir, in.binding.NodeID)
+	fp, _ := intenttree.ContractFingerprint(n)
+	scopeHash := contractHash
+	if !metadataInvestigation(in.run.Metadata) {
+		var native treeRunBinding
+		if json.Unmarshal(in.run.Metadata, &native) == nil {
+			scope, err := intenttree.ResolveFrozenScope(in.dir, native.Version, in.binding.NodeID, native.Scope.BaselineSnapshot)
+			if err != nil {
+				contractErr = err
+			} else {
+				scopeHash = scope.ScopeHash
+			}
+		}
+	}
+	if contractErr != nil || nodeErr != nil || fp != in.binding.ContractFingerprint || scopeHash != in.binding.ScopeHash || (in.binding.ScopeContractHash != "" && in.binding.ScopeContractHash != contractHash) {
+		reasons = append(reasons, "tree_binding_contract_mismatch")
+	}
 	var baseline []string
-	var regression []string
 	leaves := 0
 	var walk func(string) error
 	walk = func(id string) error {
@@ -466,7 +602,7 @@ func (e *Engine) evaluateTree(runID, gateType string) (TreeEval, treeEvalInputs,
 		}
 		if en.Kind == intenttree.KindTouchpoint {
 			leaves++
-			category, err := e.evaluateLeafEvidence(in.root, in.dir, id, coverage, regressions)
+			category, err := e.evaluateLeafEvidence(in.root, in.dir, id, coverage)
 			if err != nil {
 				reasons = append(reasons, err.Error())
 				eval.Leaves = append(eval.Leaves, TreeLeafEvidence{NodeID: id, Reason: err.Error()})
@@ -478,8 +614,6 @@ func (e *Engine) evaluateTree(runID, gateType string) (TreeEval, treeEvalInputs,
 				switch category {
 				case "baseline":
 					baseline = append(baseline, id)
-				case "regression":
-					regression = append(regression, id)
 				}
 				eval.Leaves = append(eval.Leaves, leaf)
 			}
@@ -522,25 +656,18 @@ func (e *Engine) evaluateTree(runID, gateType string) (TreeEval, treeEvalInputs,
 			reasons = append(reasons, "baseline_accepted:"+id)
 		}
 	}
-	if eval.Verdict == "pass" && len(regression) > 0 {
-		sort.Strings(regression)
-		for _, id := range regression {
-			reasons = append(reasons, "current_regression_passed:"+id)
-		}
-	}
 	eval.ReasonCodes = reasons
 	return eval, in, nil
 }
 
 // evaluateLeafEvidence classifies how one leaf satisfies a tree gate:
 //   - "baseline": active production adoption with an unchanged contract
-//   - "regression": active current-regression evidence with an unchanged
-//     contract and still-matching artifact hash
 //   - "": full current verification (verified/delivered + ValidateVerifiedDelivery
 //     replaying the capture-delivery receipt)
 //
-// A changed contract invalidates both baseline and regression.
-func (e *Engine) evaluateLeafEvidence(projectRoot, dir, nodeID string, coverage map[string]intenttree.AdoptionMember, regressions map[string]intenttree.RegressionRecord) (string, error) {
+// Regression sidecars are audit records, not trusted execution receipts.
+// A changed contract invalidates the production baseline.
+func (e *Engine) evaluateLeafEvidence(projectRoot, dir, nodeID string, coverage map[string]intenttree.AdoptionMember) (string, error) {
 	n, err := intenttree.ReadNode(dir, nodeID)
 	if err != nil {
 		return "", errors.New("tree_leaf_unreadable:" + nodeID)
@@ -549,11 +676,6 @@ func (e *Engine) evaluateLeafEvidence(projectRoot, dir, nodeID string, coverage 
 	if m, ok := coverage[nodeID]; ok && cfErr == nil && cf == m.ContractFingerprint {
 		return "baseline", nil // unchanged production behaviour
 	}
-	if rec, ok := regressions[nodeID]; ok && cfErr == nil && cf == rec.ContractFingerprint {
-		if ok, herr := regressionArtifactValid(projectRoot, rec); herr == nil && ok {
-			return "regression", nil
-		}
-	}
 	if n.Status != intenttree.StatusVerified && n.Status != intenttree.StatusDelivered {
 		return "", errors.New("tree_leaf_unverified:" + nodeID)
 	}
@@ -561,18 +683,4 @@ func (e *Engine) evaluateLeafEvidence(projectRoot, dir, nodeID string, coverage 
 		return "", errors.New("tree_leaf_evidence_invalid:" + nodeID)
 	}
 	return "", nil
-}
-
-// regressionArtifactValid re-hashes the recorded regression artifact.
-func regressionArtifactValid(projectRoot string, rec intenttree.RegressionRecord) (bool, error) {
-	path := rec.ArtifactPath
-	if !filepath.IsAbs(path) {
-		path = filepath.Join(projectRoot, filepath.FromSlash(path))
-	}
-	raw, err := os.ReadFile(path)
-	if err != nil {
-		return false, err
-	}
-	sum := sha256.Sum256(raw)
-	return hex.EncodeToString(sum[:]) == rec.ArtifactSHA256, nil
 }

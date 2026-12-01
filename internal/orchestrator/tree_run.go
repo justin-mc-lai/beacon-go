@@ -231,7 +231,7 @@ func (e *Engine) readTreeRunAuthorization(root, dir string, ref TreeRunFile, sco
 		}
 		if i == 1 {
 			launch := record.Launch
-			if launch == nil || launch.Tool != "functions.task" || launch.TaskID != auth.ReviewerExecution || launch.ParentExecution != auth.MakerExecution || launch.RequestScopeHash != scope.ScopeHash || launch.Output.SHA256 != auth.Review.SHA256 || launch.Output.Path != auth.Review.Path {
+			if launch == nil || (launch.Tool != "functions.task" && launch.Tool != "functions.subagent") || launch.TaskID != auth.ReviewerExecution || launch.ParentExecution != auth.MakerExecution || launch.RequestScopeHash != scope.ScopeHash || launch.Output.SHA256 != auth.Review.SHA256 || launch.Output.Path != auth.Review.Path {
 				return auth, treeRunError("host launch/return evidence must bind actual reviewer task and review output")
 			}
 			var request, response TreeHostToolRecord
@@ -307,6 +307,10 @@ func (e *Engine) CreateTreeRun(opts TreeRunOptions) (store.Run, error) {
 	if err != nil {
 		return store.Run{}, err
 	}
+	candidate, err := intenttree.CaptureSourceHash(root)
+	if err != nil {
+		return store.Run{}, err
+	}
 	var run store.Run
 	err = e.store.WithTx(func(tx *store.Tx) error {
 		var err error
@@ -324,7 +328,7 @@ func (e *Engine) CreateTreeRun(opts TreeRunOptions) (store.Run, error) {
 	// the stage machine and gates have a current binding to attach to.
 	if _, err := e.store.InstallRunBinding(store.RunBinding{
 		RunID: run.ID, NodeID: scope.NodeID, ScopeHash: scope.ScopeHash,
-		ContractFingerprint: scope.ContractFingerprint, AuthorizedBy: opts.By,
+		ContractFingerprint: scope.ContractFingerprint, CandidateSHA256: candidate, AuthorizedBy: opts.By,
 	}); err != nil {
 		_ = e.store.Runs().UpdateStatus(run.ID, core.RunFailed)
 		return store.Run{}, err

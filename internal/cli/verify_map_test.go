@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"beacon-go/internal/intenttree"
+	"beacon-go/internal/verifymap"
 )
 
 type verifyMapFixture struct {
@@ -33,19 +33,16 @@ func newVerifyMapFixture(t *testing.T) verifyMapFixture {
 		"verification": map[string]any{"type": "test", "spec": "go test ./... -run TestAccept"},
 	})
 	dir := filepath.Join(proj, "docs", "beacon", "v0.1.0", "tree")
-	n, err := intenttree.ReadNode(dir, root)
+	doc, err := verifymap.Plan(dir, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	fp, err := intenttree.ContractFingerprint(n)
-	if err != nil {
-		t.Fatal(err)
-	}
+	fp := doc.TreeContractFingerprint
 	return verifyMapFixture{proj: proj, dir: dir, root: root, feature: feature, leaf: leaf, fingerprint: fp}
 }
 
 func (f verifyMapFixture) entry() map[string]any {
-	return map[string]any{
+	entry := map[string]any{
 		"node_id": f.leaf,
 		"purpose": "An empty message is rejected before it reaches the store.",
 		"sub_features": []any{
@@ -65,12 +62,27 @@ func (f verifyMapFixture) entry() map[string]any {
 		},
 		"gotchas": []any{"the seed body is shared with the accept case"},
 	}
+	raw, _ := json.Marshal(entry)
+	var typed verifymap.Entry
+	_ = json.Unmarshal(raw, &typed)
+	result, err := verifymap.Record(f.proj, f.dir, nil, typed)
+	if err != nil {
+		panic(err)
+	}
+	entry["derived_from"] = result.Map.Entries[0].DerivedFrom
+	return entry
+
 }
 
 func (f verifyMapFixture) write(t *testing.T, entries []any, derivedFrom string) string {
 	t.Helper()
+	if derivedFrom != f.fingerprint {
+		for _, e := range entries {
+			e.(map[string]any)["derived_from"] = derivedFrom
+		}
+	}
 	raw, err := json.Marshal(map[string]any{
-		"schema": "beacon-verify-map.v1", "version": "v0.1.0",
+		"schema": "beacon-verify-map.v2", "version": "v0.1.0",
 		"derived_from": derivedFrom, "entries": entries,
 	})
 	if err != nil {
@@ -100,7 +112,7 @@ func TestVerifyMapLintStates(t *testing.T) {
 	broken := f.entry()
 	broken["drive"] = map[string]any{"steps": []any{map[string]any{"command": "go test", "expected": ""}}}
 	absolute := f.entry()
-	absolute["evidence"] = map[string]any{"artifacts": []any{map[string]any{"kind": "stdout", "path": "/tmp/x.log"}}}
+	absolute["evidence"] = map[string]any{"standards": []string{"capture output"}, "artifacts": []any{map[string]any{"kind": "stdout", "path": "/tmp/x.log"}}}
 	runtime := f.entry()
 	runtime["evidence"] = map[string]any{"artifacts": []any{map[string]any{"kind": "stdout", "path": ".beacon/x.log"}}}
 	blank := f.entry()
@@ -156,7 +168,7 @@ func TestVerifyMapLintStrictAndDefaultPath(t *testing.T) {
 		t.Fatal(err)
 	}
 	raw, err := json.Marshal(map[string]any{
-		"schema": "beacon-verify-map.v1", "version": "v0.1.0",
+		"schema": "beacon-verify-map.v2", "version": "v0.1.0",
 		"derived_from": f.fingerprint, "entries": []any{f.entry()},
 	})
 	if err != nil {
@@ -177,7 +189,7 @@ func TestVerifyMapLintStrictAndDefaultPath(t *testing.T) {
 func TestVerifyMapLoadRejectsUnknownFields(t *testing.T) {
 	f := newVerifyMapFixture(t)
 	raw, err := json.Marshal(map[string]any{
-		"schema": "beacon-verify-map.v1", "derived_from": f.fingerprint,
+		"schema": "beacon-verify-map.v2", "derived_from": f.fingerprint,
 		"entries": []any{}, "extra": true,
 	})
 	if err != nil {
@@ -234,7 +246,7 @@ func TestVerifyMapRecordRefusesBadEntries(t *testing.T) {
 	blank := f.entry()
 	blank["purpose"] = " "
 	absolute := f.entry()
-	absolute["evidence"] = map[string]any{"artifacts": []any{map[string]any{"kind": "stdout", "path": "../escape.log"}}}
+	absolute["evidence"] = map[string]any{"standards": []string{"capture output"}, "artifacts": []any{map[string]any{"kind": "stdout", "path": "../escape.log"}}}
 	unknown := f.entry()
 	unknown["notes"] = "not part of the schema"
 	missingNode := f.entry()
@@ -341,6 +353,15 @@ func TestVerifyMapPlanCoversAndGoesStale(t *testing.T) {
 	// A feature-level entry covers its subtree without repeating each leaf.
 	featureEntry := f.entry()
 	featureEntry["node_id"] = f.feature
+	featureEntry["covered_touchpoints"] = []string{f.leaf}
+	raw, _ := json.Marshal(featureEntry)
+	var typed verifymap.Entry
+	_ = json.Unmarshal(raw, &typed)
+	res, err := verifymap.Record(f.proj, f.dir, nil, typed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	featureEntry["derived_from"] = res.Map.Entries[0].DerivedFrom
 	covered := parseDoc(t, mustRun(t, "verify", "map", "plan", "--project", f.proj,
 		"--map", f.write(t, []any{featureEntry}, f.fingerprint), "--json"))
 	if covered["covered_touchpoints"] != float64(1) || len(ordersOf(covered)) != 0 {
