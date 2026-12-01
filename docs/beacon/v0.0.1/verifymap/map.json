@@ -682,6 +682,652 @@
       "gotchas": [
         "阻塞场景下未执行的 TC 显示 :blocked，不是缺项"
       ]
+    },
+    {
+      "derived_from": "189262e6996933e1eab62b03b5e737d6e22c18473c833a169d4550d24a8427c0",
+      "node_id": "n_3670106f522e",
+      "purpose": "truth 未冻结时模块准入命令非零退出，首个 reason code 就是 freeze_ack_required。",
+      "sub_features": [
+        {
+          "id": "nonzero",
+          "statement": "未冻结时命令失败"
+        },
+        {
+          "id": "reason",
+          "statement": "reason code 明确指认冻结缺失"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon gate evaluate"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "未冻结时拒绝",
+            "command": "go test ./internal/cli -run '^TestGateEvaluateBlockedExitsNonZeroWithJSON$' -count=1",
+            "expected": "ok beacon-go/internal/cli，headline code 为 freeze_ack_required"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "脚本必须看 reason code，不只看退出码"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/module-admission-gate.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "退出码非零时 JSON 仍然输出"
+      ]
+    },
+    {
+      "derived_from": "ef997ea7a07d439f63eef94900f673053b34dcc8a3806717152c9100e9cc0169",
+      "node_id": "n_8fe4e4482eee",
+      "purpose": "多模块计划以 pool 模式展开，satellites 数量等于模块数量。",
+      "sub_features": [
+        {
+          "id": "pool",
+          "statement": "parallel_plan 为 pool 模式"
+        },
+        {
+          "id": "satellites",
+          "statement": "satellites 数等于 module 数"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon goal module run"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "模块并列展开",
+            "command": "go test ./internal/cli -run '^TestGoalModuleRunExpandsFeatureRuns$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "计划里的并列不等于真的并行执行"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/cross-module-parallel.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "satellites 少一个说明有模块没展开"
+      ]
+    },
+    {
+      "derived_from": "004a0996e88dc06c58a4421948ef7790e7f8077ad3357d94f9f4af945adadbba",
+      "node_id": "n_5d6dde8f4e1a",
+      "purpose": "同一模块内第二个 run 在第一个 stage 完成前保持 pending。",
+      "sub_features": [
+        {
+          "id": "ordering",
+          "statement": "模块内串行"
+        },
+        {
+          "id": "pending",
+          "statement": "未轮到的 run 显示 pending"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon goal module run"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "模块内顺序",
+            "command": "go test ./internal/cli -run '^TestGoalModuleRunExpandsFeatureRuns$' -count=1",
+            "expected": "ok beacon-go/internal/cli，第二个 run 为 pending"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "pending 是计划态，不是已完成"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/intra-module-order.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "pending 的 run 不能 tick 推进"
+      ]
+    },
+    {
+      "derived_from": "08c0b34463e3c6b13afb33e9562db5eef2b610b4039e51b56a752cc8a3d9ba0d",
+      "node_id": "n_adda25ea8f26",
+      "purpose": "模块运行命令输出 N 个 run id，且每个 run 的 FeatureID 都属于该模块。",
+      "sub_features": [
+        {
+          "id": "run-ids",
+          "statement": "输出每个叶子一个 run id"
+        },
+        {
+          "id": "ownership",
+          "statement": "FeatureID 属于该模块"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon goal module run"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "展开为叶子 run",
+            "command": "go test ./internal/cli -run '^TestGoalModuleRunExpandsFeatureRuns$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "run 的归属要能追到叶子"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/module-run-cmd.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "跨模块的 FeatureID 出现在结果里即为错"
+      ]
+    },
+    {
+      "derived_from": "621d7f106b71bbd3b8bc7f926975940be55b9c17fb27b9ac56cb94503c3ec1cb",
+      "node_id": "n_17162700446e",
+      "purpose": "树视图渲染出 Gate 判定区，逐条列出 gate、判定与 reason code，未评估时给出明确原因码。",
+      "sub_features": [
+        {
+          "id": "panel",
+          "statement": "页面含 gate 判定区"
+        },
+        {
+          "id": "unrecorded",
+          "statement": "未评估时显示 reason code 而不是空白"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon truth tree --format html"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "渲染含判定区的静态页",
+            "command": "go test ./internal/cli -run '^TestTreeHTMLRendersGateVerdicts$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "页面内容必须来自真实判定记录，不是模板占位"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/gate-panel.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "未评估显示 core.ReasonGateNoResult，不是空白"
+      ]
+    },
+    {
+      "derived_from": "585da1a3ca567feb0ac26b2c87d867a41fe8381c43f7c858b7bff48c53e805e7",
+      "node_id": "n_bd880ecae011",
+      "purpose": "验收点与测试用例的绑定既出现在渲染结果里，也能通过 HTTP 绑定入口写回并更新 canonical 指纹。",
+      "sub_features": [
+        {
+          "id": "attrs",
+          "statement": "渲染出 data-bind-ac / data-bind-testcase 属性"
+        },
+        {
+          "id": "writeback",
+          "statement": "HTTP 绑定入口把 TestCase 写回指定 AC"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon tree serve"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "渲染绑定属性",
+            "command": "go test ./internal/intenttree -run '^TestRenderHTMLTreeBindsTestCaseRowsToAC$' -count=1",
+            "expected": "ok beacon-go/internal/intenttree"
+          },
+          {
+            "action": "HTTP 写回往返",
+            "command": "go test ./internal/cli -run '^TestTreeBindingHTTPRoundTrip$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "绑定要能追到具体 AC 和测试用例"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/tc-bind-click.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "属性只用于渲染；真实写回走 HTTP 绑定入口"
+      ]
+    },
+    {
+      "derived_from": "8362442247f89d3458eea4596e7cbc29f9c6fee02d3302c341c8c202dc2b74be",
+      "node_id": "n_86e6a7a520c7",
+      "purpose": "治理规则追加不进入需求漂移报告，只有 canonical 规范正文变化才被列出。",
+      "sub_features": [
+        {
+          "id": "governance-ignored",
+          "statement": "治理追加不改变报告"
+        },
+        {
+          "id": "numbered",
+          "statement": "第二条规范反转只定位第二项"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon plan drift"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "AGENTS.md 与规范对齐",
+            "command": "go test ./internal/cli -run '^TestPlanDriftAgentsMD' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "报告必须能逐项定位，不能整文件判 changed"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/agents-md-drift.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "生产构建失败是前置阻断，不能冒充行为 Red"
+      ]
+    },
+    {
+      "derived_from": "5d0b042b06a6330b28d598b7cc7f61b1ed740107daa44e3728dbd9abcc763283",
+      "node_id": "n_a9b167dac971",
+      "purpose": "重复冻结已冻结节点是幂等成功，只有 draft 或 change_pending 可以进入冻结。",
+      "sub_features": [
+        {
+          "id": "idempotent",
+          "statement": "重复冻结返回 already_frozen 且状态保持"
+        },
+        {
+          "id": "draft-only",
+          "statement": "非 draft/change_pending 拒绝冻结"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon truth node freeze"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "重复冻结幂等",
+            "command": "go test ./internal/cli -run '^TestTruthCLIChain$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          },
+          {
+            "action": "冻结守卫拒绝",
+            "command": "go test ./internal/cli -run '^TestFreezeGuards$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "幂等成功不等于重新计算了正文"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/freeze-gate.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "重复冻结是成功语义，不是错误"
+      ]
+    },
+    {
+      "derived_from": "893a3f02416015d326461790ce9d3f77c0596f14e52d350aacee8010b47d16af",
+      "node_id": "n_97cff751330d",
+      "purpose": "对 draft 节点执行废弃后状态变为 deprecated 并留下 change 记录，正文仍可追溯。",
+      "sub_features": [
+        {
+          "id": "status",
+          "statement": "状态变 deprecated"
+        },
+        {
+          "id": "record",
+          "statement": "生成 change 记录并保留正文"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon change deprecate"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "废弃并留痕",
+            "command": "go test ./internal/cli -run '^TestNodeDeprecateRecordsChangeAndRetainsBody$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "正文必须仍可读，废弃不等于删除"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/node-deprecate.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "只对 draft 节点生效，且不级联子节点"
+      ]
+    },
+    {
+      "derived_from": "65f36825893bdb7f24e3769a4db353bbb7c64a9f30aaa1331b143f6ada9fe97c",
+      "node_id": "n_a7c847346c2c",
+      "purpose": "改动节点正文后，需求级漂移报告把该节点列为 changed，未改动节点不出现。",
+      "sub_features": [
+        {
+          "id": "classify",
+          "statement": "按节点分类 added/changed/removed"
+        },
+        {
+          "id": "scope",
+          "statement": "未改动节点不出现在报告里"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon plan drift"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "节点级漂移分类",
+            "command": "go test ./internal/cli -run '^TestPlanDriftClassifiesAddedAndRemoved$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "漂移比的是正文语义，不是重算字段"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/tree-drift-cmd.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "AC 是目标态：beacon plan drift --node \u003cid\u003e 尚未落地，当前只能证明节点级分类"
+      ]
+    },
+    {
+      "derived_from": "5bfa4365789b5d1d5b93f205a3b32738cd24e10cd5f580fff130e29cd2cafbf4",
+      "node_id": "n_3923dab82f8c",
+      "purpose": "bump 之后新版本 manifest 成为 current，旧行保留为历史。",
+      "sub_features": [
+        {
+          "id": "current",
+          "statement": "新 manifest 标为 current"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon projects bump"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "bump 生成新 current",
+            "command": "go test ./internal/cli -run '^TestProjectsBumpPatch$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "manifest 是版本层的事实，不是需求真相"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/project-bump-manifest.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "manifest 非法时 bump 拒绝，不写半份文件"
+      ]
+    },
+    {
+      "derived_from": "5b136778a2a68316a5290201449f21af56f395d72171793aba14973d2c74dc7f",
+      "node_id": "n_40642d4f01bd",
+      "purpose": "manifest 的 runtime 字段与二进制版本一致，由构建版本写入而非手填。",
+      "sub_features": [
+        {
+          "id": "written",
+          "statement": "runtime 来自 buildversion"
+        },
+        {
+          "id": "match",
+          "statement": "与二进制版本相等"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon projects bump"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "runtime 与构建版本一致",
+            "command": "go test ./internal/orchestrator -run '^TestVersionManifestRuntimeMatchesBuildVersion$' -count=1",
+            "expected": "ok beacon-go/internal/orchestrator"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "手改 manifest 会立刻与二进制不一致"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/manifest-runtime-match.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "runtime 一致不证明需求已交付"
+      ]
+    },
+    {
+      "derived_from": "769d031ade8f614adb6cf9ecb48dbe200cebab40eee37cd2cb6a54c0bd732d72",
+      "node_id": "n_5a276e5230e8",
+      "purpose": "节点 id 由 versionID 命名空间化，五类前缀各自区分，同 versionID 可重现。",
+      "sub_features": [
+        {
+          "id": "namespaced",
+          "statement": "nroot_/n_/nmod_/nfeat_/tmig_ 五类前缀"
+        },
+        {
+          "id": "deterministic",
+          "statement": "同 versionID 可重现，不同 versionID 不同"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon plan init"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "五类前缀覆盖",
+            "command": "go test ./internal/intenttree -run '^TestShortIDNamespacedByVersionID$' -count=1",
+            "expected": "ok beacon-go/internal/intenttree"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "id 是对内容的命名空间化，不是随机数"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/shortid-prefix.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "历史 node ID 不重键"
+      ]
+    },
+    {
+      "derived_from": "9a5fda20b5ac25e6bdef19c518d727ff3592175d482515612e4709fb435ec140",
+      "node_id": "n_dbd725546f3a",
+      "purpose": "版本一致性脚本通过，且 tag、release notes、CHANGELOG 的版本等于代码里的 Version 常量。",
+      "sub_features": [
+        {
+          "id": "script",
+          "statement": "一致性脚本通过"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "bash scripts/check_version_consistency.sh"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "steps": [
+          {
+            "action": "版本一致性",
+            "command": "bash scripts/check_version_consistency.sh",
+            "expected": "version-consistency: ok"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "一致性证明的是对齐，不是已发布"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/version-consistency.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "脚本失败通常是字面量漂移，不要改脚本迁就"
+      ]
     }
   ]
 }
