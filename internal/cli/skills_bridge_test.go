@@ -58,7 +58,7 @@ func TestSkillsBridgeJSONLockDriftFails(t *testing.T) {
 
 func TestSkillsBridgeReportsExecutorWithoutInstalling(t *testing.T) {
 	root := executorBridgeFixture(t)
-	doc := parseDoc(t, mustRun(t, "skills", "bridge", "--executor-root", root, "--json"))
+	doc := parseDoc(t, mustRun(t, "skills", "bridge", "--host", "claude", "--executor-root", root, "--json"))
 	if doc["schema"] != "beacon-host-bridge.v1" {
 		t.Fatalf("schema: %v", doc)
 	}
@@ -87,11 +87,11 @@ func TestSkillsBridgeReportsExecutorWithoutInstalling(t *testing.T) {
 func TestSkillsBridgeFailsClosedWhenStrict(t *testing.T) {
 	out := filepath.Join(t.TempDir(), "bridge.md")
 	// No --executor-root: the kernel reports absent instead of guessing a path.
-	if _, err := runCLI(t, "skills", "bridge", "--strict", "--executor-root", ""); err == nil ||
-		!strings.Contains(err.Error(), "bridge_executor_absent") {
+	if _, err := runCLI(t, "skills", "bridge", "--host", "claude", "--strict", "--executor-root", ""); err == nil ||
+		!strings.Contains(err.Error(), "bridge is absent") {
 		t.Fatalf("strict absent bridge: %v", err)
 	}
-	mustRun(t, "skills", "bridge", "--executor-root", executorBridgeFixture(t), "--write", "--out", out)
+	mustRun(t, "skills", "bridge", "--host", "claude", "--executor-root", executorBridgeFixture(t), "--write", "--out", out)
 	raw, err := os.ReadFile(out)
 	if err != nil {
 		t.Fatal(err)
