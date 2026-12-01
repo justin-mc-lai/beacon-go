@@ -204,22 +204,8 @@ func Lint(projectRoot, treeDir string, m Map) (Report, error) {
 			add(ReasonKindInvalid, entry.NodeID, where+": entries cover feature or touchpoint, got "+string(node.Kind))
 			continue
 		}
-		if strings.TrimSpace(entry.Purpose) == "" {
-			add(ReasonEntryInvalid, entry.NodeID, where+": purpose is required")
-		}
-		checkSubFeatures(entry, where, add)
-		if len(entry.Drive.Steps) == 0 {
-			add(ReasonStepInvalid, entry.NodeID, where+": drive needs at least one step")
-		}
-		for j, step := range entry.Drive.Steps {
-			if strings.TrimSpace(step.Command) == "" || strings.TrimSpace(step.Expected) == "" {
-				add(ReasonStepInvalid, entry.NodeID, fmt.Sprintf("%s.drive.steps[%d]: command and expected are required", where, j))
-			}
-		}
-		for j, art := range entry.Evidence.Artifacts {
-			if !validArtifactPath(projectRoot, art.Path) {
-				add(ReasonArtifactInvalid, entry.NodeID, fmt.Sprintf("%s.evidence.artifacts[%d]: %q must be a repo-relative path outside .beacon", where, j, art.Path))
-			}
+		for _, f := range checkEntry(projectRoot, entry, where) {
+			rep.Findings = append(rep.Findings, f)
 		}
 		markCovered(children, entry.NodeID, covered)
 	}
@@ -240,6 +226,33 @@ func Lint(projectRoot, treeDir string, m Map) (Report, error) {
 	}
 	rep.State = stateOf(rep.Findings)
 	return rep, nil
+}
+
+// checkEntry validates one entry's own shape. Node identity and kind are the
+// caller's job; this is the part that must hold for every recorded entry.
+func checkEntry(projectRoot string, entry Entry, where string) []Finding {
+	var out []Finding
+	add := func(code, node, detail string) {
+		out = append(out, Finding{Code: code, NodeID: node, Detail: detail})
+	}
+	if strings.TrimSpace(entry.Purpose) == "" {
+		add(ReasonEntryInvalid, entry.NodeID, where+": purpose is required")
+	}
+	checkSubFeatures(entry, where, add)
+	if len(entry.Drive.Steps) == 0 {
+		add(ReasonStepInvalid, entry.NodeID, where+": drive needs at least one step")
+	}
+	for j, step := range entry.Drive.Steps {
+		if strings.TrimSpace(step.Command) == "" || strings.TrimSpace(step.Expected) == "" {
+			add(ReasonStepInvalid, entry.NodeID, fmt.Sprintf("%s.drive.steps[%d]: command and expected are required", where, j))
+		}
+	}
+	for j, art := range entry.Evidence.Artifacts {
+		if !validArtifactPath(projectRoot, art.Path) {
+			add(ReasonArtifactInvalid, entry.NodeID, fmt.Sprintf("%s.evidence.artifacts[%d]: %q must be a repo-relative path outside .beacon", where, j, art.Path))
+		}
+	}
+	return out
 }
 
 func checkSubFeatures(entry Entry, where string, add func(code, node, detail string)) {

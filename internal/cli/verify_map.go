@@ -19,7 +19,7 @@ func newVerifyMapCmd() *cobra.Command {
 		Use:   "map",
 		Short: "Verification-map projection: lint a map against the canonical tree",
 	}
-	c.AddCommand(newVerifyMapLintCmd(), newVerifyMapPlanCmd())
+	c.AddCommand(newVerifyMapLintCmd(), newVerifyMapPlanCmd(), newVerifyMapRecordCmd())
 	return c
 }
 
@@ -150,6 +150,77 @@ func newVerifyMapLintCmd() *cobra.Command {
 	c.Flags().StringVar(&mapPath, "map", "", "map file (default <version>/verifymap/map.json)")
 	c.Flags().BoolVar(&strict, "strict", false, "fail on any state other than in_sync")
 	c.Flags().BoolVar(&asJSON, "json", false, "emit one JSON document")
+	return c
+}
+
+func newVerifyMapRecordCmd() *cobra.Command {
+	var project, version, mapPath, entryPath, outPath string
+	var asJSON bool
+	c := &cobra.Command{
+		Use:   "record",
+		Short: "Validate one host entry, fold it into the map and re-derive it",
+		Long: "Validate a candidate entry against the canonical tree, replace the same\n" +
+			"node's existing entry, recompute derived_from from the current contract and\n" +
+			"re-lint the result. The kernel never authors the entry: wording, drive steps\n" +
+			"and proof come from the host. Nothing is written unless --out is given.",
+		Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			dir, projRoot, idx, err := resolveTreeRead(project, version, "verify map record")
+			if err != nil {
+				return err
+			}
+			entry, err := verifymap.LoadEntry(entryPath)
+			if err != nil {
+				return err
+			}
+			path := mapPath
+			var current *verifymap.Map
+			if path == "" {
+				path = verifymap.Path(projRoot, idx.Version)
+			}
+			if m, lerr := verifymap.Load(path); lerr == nil {
+				current = &m
+			} else if mapPath != "" || !os.IsNotExist(lerr) {
+				return fail(verifymap.ReasonEntryInvalid, "verify map record", lerr.Error()+" ("+path+")")
+			}
+			res, err := verifymap.Record(projRoot, dir, current, entry)
+			if err != nil {
+				return err
+			}
+			if outPath != "" {
+				raw, merr := json.MarshalIndent(res.Map, "", "  ")
+				if merr != nil {
+					return merr
+				}
+				if err := os.WriteFile(outPath, append(raw, '\n'), 0o644); err != nil {
+					return err
+				}
+			}
+			if asJSON {
+				return printJSON(cmd, res)
+			}
+			out := cmd.OutOrStdout()
+			fmt.Fprintf(out, "verify map record: %s (%d entries, %d/%d touchpoints covered)\n",
+				res.Report.State, len(res.Map.Entries), res.Report.Covered, res.Report.Touchpoints)
+			fmt.Fprintf(out, "derived_from: %s\n", shortHash(res.Map.DerivedFrom))
+			for _, f := range res.Report.Findings {
+				fmt.Fprintf(out, "  %s %s\n", f.Code, f.Detail)
+			}
+			if outPath != "" {
+				fmt.Fprintf(out, "wrote %s\n", outPath)
+			} else {
+				fmt.Fprintln(out, "no file written; pass --out <map.json> to persist")
+			}
+			return nil
+		},
+	}
+	c.Flags().StringVar(&project, "project", ".", "project root")
+	c.Flags().StringVar(&version, "version", "", "docs version (default: current)")
+	c.Flags().StringVar(&entryPath, "entry", "", "candidate entry JSON (required)")
+	c.Flags().StringVar(&mapPath, "map", "", "existing map file (default <version>/verifymap/map.json)")
+	c.Flags().StringVar(&outPath, "out", "", "write the folded map here")
+	c.Flags().BoolVar(&asJSON, "json", false, "emit one JSON document")
+	_ = c.MarkFlagRequired("entry")
 	return c
 }
 

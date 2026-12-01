@@ -40,22 +40,26 @@ Rules: scores are health checks, not verdicts; qa never rewrites truth to pass.
 A verification map is a derived projection of the tree: how each feature is
 reached, driven and proven. It is not a second requirement authority.
 
-1. Produce one entry per feature or touchpoint, with `node_id`, a user-perspective
-   `purpose`, entry points, drive steps that pair a command with the expected
-   result, the evidence standard, and gotchas.
-2. Lint it before trusting it: `beacon verify map lint --project . --json`.
-   Structural damage fails; coverage gaps and a stale `derived_from` are reported
-   as state. Add `--strict` in CI.
-3. Ask what still needs work: `beacon verify map plan --project . --out orders.json`.
+1. Ask what still needs work: `beacon verify map plan --project . --out orders.json`.
    One order per leaf with no entry, or whose entry predates the current contract.
    A missing map is a valid input; every leaf is then unplanned. The plan is a
    list, not a schedule: the host decides order and cost.
-4. Fix drift by classification: the app changed and the map is stale (update the
+2. Drive the leaf for real, then write one entry with `node_id`, a user-perspective
+   `purpose`, entry points, drive steps that pair a command with the expected
+   result, the evidence standard, and gotchas.
+3. Fold it in: `beacon verify map record --project . --entry entry.json --out map.json`.
+   The kernel validates the entry, replaces the same node's entry, recomputes
+   `derived_from` from the current contract and re-lints. It never authors wording
+   and never writes without `--out`.
+4. Lint before trusting: `beacon verify map lint --project . --json`.
+   Structural damage fails; coverage gaps and a stale `derived_from` are reported
+   as state. Add `--strict` in CI.
+5. Fix drift by classification: the app changed and the map is stale (update the
    map), the harness cannot drive a working feature (fix the driver), the app is
    broken (report it, do not weaken the step), or the requirement changed (go
    through `beacon change request`).
-5. Linting and planning never write, freeze, verify or pass a gate. A host-run
-   drive is what produces proof; these commands only say the recipe is coherent.
+6. None of these commands freeze, verify or pass a gate. A host-run drive is what
+   produces proof; the map commands only say the recipe is coherent.
 
 ## Route examples
 

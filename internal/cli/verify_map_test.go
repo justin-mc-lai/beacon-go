@@ -192,6 +192,93 @@ func TestVerifyMapLoadRejectsUnknownFields(t *testing.T) {
 	}
 }
 
+func TestVerifyMapRecordFoldsAndRederives(t *testing.T) {
+	f := newVerifyMapFixture(t)
+	entryPath := filepath.Join(t.TempDir(), "entry.json")
+	raw, err := json.Marshal(f.entry())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(entryPath, raw, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	// A stale map must not survive the fold: derived_from is recomputed.
+	stale := f.write(t, []any{}, strings.Repeat("3", 64))
+	out := filepath.Join(t.TempDir(), "map.json")
+	doc := parseDoc(t, mustRun(t, "verify", "map", "record", "--project", f.proj,
+		"--map", stale, "--entry", entryPath, "--out", out, "--json"))
+	folded := doc["map"].(map[string]any)
+	if folded["derived_from"] != f.fingerprint {
+		t.Fatalf("derived_from was not re-derived: %v", folded)
+	}
+	if len(folded["entries"].([]any)) != 1 {
+		t.Fatalf("entry not folded in: %v", folded)
+	}
+	if doc["report"].(map[string]any)["state"] != "in_sync" {
+		t.Fatalf("folded map should lint in_sync: %v", doc["report"])
+	}
+	// The written map is the artifact a host keeps; it must lint clean.
+	if got := parseDoc(t, mustRun(t, "verify", "map", "lint", "--project", f.proj, "--map", out, "--json")); got["state"] != "in_sync" {
+		t.Fatalf("written map does not lint: %v", got)
+	}
+	// Recording the same node again replaces instead of duplicating.
+	again := parseDoc(t, mustRun(t, "verify", "map", "record", "--project", f.proj,
+		"--map", out, "--entry", entryPath, "--json"))
+	if n := len(again["map"].(map[string]any)["entries"].([]any)); n != 1 {
+		t.Fatalf("record duplicated the entry: %d", n)
+	}
+}
+
+func TestVerifyMapRecordRefusesBadEntries(t *testing.T) {
+	f := newVerifyMapFixture(t)
+	blank := f.entry()
+	blank["purpose"] = " "
+	absolute := f.entry()
+	absolute["evidence"] = map[string]any{"artifacts": []any{map[string]any{"kind": "stdout", "path": "../escape.log"}}}
+	unknown := f.entry()
+	unknown["notes"] = "not part of the schema"
+	missingNode := f.entry()
+	missingNode["node_id"] = "n_missing"
+	wrongKind := f.entry()
+	wrongKind["node_id"] = f.root
+
+	cases := []struct {
+		name string
+		body any
+		code string
+	}{
+		{"blank-purpose", blank, "verify_map_entry_invalid"},
+		{"escaping-artifact", absolute, "verify_map_artifact_invalid"},
+		{"unknown-field", unknown, "verify_map_entry_invalid"},
+		{"missing-node", missingNode, "verify_map_node_missing"},
+		{"wrong-kind", wrongKind, "verify_map_kind_invalid"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			p := filepath.Join(t.TempDir(), "entry.json")
+			raw, err := json.Marshal(tc.body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(p, raw, 0o644); err != nil {
+				t.Fatal(err)
+			}
+			out := filepath.Join(t.TempDir(), "map.json")
+			if _, err := runCLI(t, "verify", "map", "record", "--project", f.proj, "--entry", p, "--out", out); err == nil ||
+				!strings.Contains(err.Error(), tc.code) {
+				t.Fatalf("want %s, got %v", tc.code, err)
+			}
+			if _, err := os.Stat(out); !os.IsNotExist(err) {
+				t.Fatal("a refused entry still wrote a map")
+			}
+		})
+	}
+	// Valid input without --out stays in memory.
+	if _, err := os.Stat(filepath.Join(f.proj, "docs/beacon/v0.1.0/verifymap/map.json")); !os.IsNotExist(err) {
+		t.Fatal("record wrote the default map without --out")
+	}
+}
+
 func findingsContain(doc map[string]any, code string) bool {
 	raw, _ := doc["findings"].([]any)
 	for _, item := range raw {
