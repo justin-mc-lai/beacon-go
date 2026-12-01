@@ -1,9 +1,10 @@
 {
-  "schema": "beacon-verify-map.v1",
+  "schema": "beacon-verify-map.v2",
   "version": "v0.0.1",
-  "derived_from": "9e4735f368e17daa4b254978e092be66e9f30ce5476bec046435c8144d4079ff",
+  "derived_from": "7c146650831121dcb1b19c761c11ab27119f2e4d4559aa44efb3e7443d728bd7",
   "entries": [
     {
+      "derived_from": "165e5c79269465187e34ca2aa2c756975dbc9b1174f7f008d822c8caf9921341",
       "node_id": "n_673d03783f60",
       "purpose": "已登记的验收工件被篡改后，重算哈希不再匹配，qa 相关判定报 stale 而不是沿用旧通过。",
       "sub_features": [
@@ -65,6 +66,7 @@
       ]
     },
     {
+      "derived_from": "7ff392f4964c5a8435e73e467dab3e568d97b226e0fcfb1d73910493bbc58ad9",
       "node_id": "n_799afe679d02",
       "purpose": "业务状态机缺少 illegal slot 覆盖时，完整性检查报未覆盖，而不是默认合法。",
       "sub_features": [
@@ -113,6 +115,7 @@
       ]
     },
     {
+      "derived_from": "0eae7ecd33bd8a623e3222679db591867323cc4d23c8b43840f55e4444614c3e",
       "node_id": "n_5eaf5288ed83",
       "purpose": "implement capture 绑定叶子与 AC 后，真实启动被测命令并记录规范 cwd、argv、退出码与日志，调用者无法覆盖采集字段。",
       "sub_features": [
@@ -173,6 +176,7 @@
       ]
     },
     {
+      "derived_from": "ad3c4682f7b42ae76081c6b93d72c371357a47ef0b4d7bae4478a97e15e6bcf2",
       "node_id": "n_d8063fefcf41",
       "purpose": "Green 必须显式引用 Red 的 capture ID，且节点、AC、合同、命令、测试集合与 maker 全部一致才配对核销。",
       "sub_features": [
@@ -232,6 +236,7 @@
       ]
     },
     {
+      "derived_from": "0417d22374b80e7096754d5239e922d364f325192a1f253588f7957173d9fc46",
       "node_id": "n_54606a05e1b6",
       "purpose": "verified、rollup、delivered 与 verify/release 门禁共用同一份配对校验，非法迁移既不推进节点也不产生成功登记。",
       "sub_features": [
@@ -278,6 +283,304 @@
       },
       "gotchas": [
         "legacy E2E 不能充作新链验收"
+      ]
+    },
+    {
+      "derived_from": "a84ec4e293967d4190c91515063d11c99e9acabe9a907e1989f38183ac32ba17",
+      "node_id": "n_ec5052dd2cc5",
+      "purpose": "独立回执必须绑定节点、需求指纹与最终 Green 候选，自审或错误绑定被拒。",
+      "sub_features": [
+        {
+          "id": "receipt-binding",
+          "statement": "回执绑定节点、需求指纹、候选与 capture 引用。"
+        },
+        {
+          "id": "self-review-refused",
+          "statement": "reviewer 与 maker 相同即拒绝。"
+        },
+        {
+          "id": "stale-refused",
+          "statement": "候选或内容变化后旧回执失效。"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon verify leaf --artifact \u003creceipt\u003e"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "preconditions": [
+          "存在已配对的 Red/Green capture"
+        ],
+        "steps": [
+          {
+            "action": "自审与过期回执都被拒",
+            "command": "go test ./internal/orchestrator -run '^TestSDDReviewRejectsSelfAndStaleContent$' -count=1",
+            "expected": "ok beacon-go/internal/orchestrator"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "拒绝路径真跑，不读代码判断"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/blind-review.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "身份字符串校验不等于真实身份认证；上下文隔离由宿主另行举证"
+      ]
+    },
+    {
+      "derived_from": "c7d63a5125bd70cea5bebf119e681eabc76a788c761929ca6545f86b4348eadf",
+      "node_id": "n_ea9234b5e82c",
+      "purpose": "复杂解析与结构校验交给确定性脚本，脚本真实返回退出码与结论层级，不编造 flag。",
+      "sub_features": [
+        {
+          "id": "structure-script",
+          "statement": "结构完整性由脚本判定，输出真实退出码。"
+        },
+        {
+          "id": "no-fabricated-flags",
+          "statement": "调用前读取真实 help/API，不拼不存在的参数。"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "bash scripts/check_self_tree.sh"
+        }
+      ],
+      "drive": {
+        "harness": "bash",
+        "preconditions": [
+          "仓库内存在 docs/beacon/v0.0.1/tree"
+        ],
+        "steps": [
+          {
+            "action": "跑结构完整性脚本",
+            "command": "bash scripts/check_self_tree.sh --version v0.0.1",
+            "expected": "self-tree: PASS，且声明 canonical unchanged"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "脚本只声明结构检查通过，不声明行为已验收"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/deterministic-tools.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "结构 PASS 不等于真实行为已验收"
+      ]
+    },
+    {
+      "derived_from": "b10c8c2409cc5b7bc96dc910b2380f933994cd94da6a6de689813b39a078ff74",
+      "node_id": "n_6ee4eee57ba1",
+      "purpose": "必需检查未执行、非零、超时或取消都阻塞完成声明，且阻塞时仍输出可诊断结论。",
+      "sub_features": [
+        {
+          "id": "blocked-nonzero",
+          "statement": "门禁不通过时命令非零退出。"
+        },
+        {
+          "id": "diagnosable",
+          "statement": "非零退出同时给出结构化结论，便于定位缺项。"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon gate evaluate"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "preconditions": [
+          "存在未满足的必需检查"
+        ],
+        "steps": [
+          {
+            "action": "阻塞时退出码与 JSON 同时成立",
+            "command": "go test ./internal/cli -run '^TestGateEvaluateBlockedExitsNonZeroWithJSON$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "同时观察退出码和输出，只看其一会误判"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/evidence-gate.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "阻塞时仍打印 JSON，脚本必须同时检查退出码"
+      ]
+    },
+    {
+      "derived_from": "b0f0358ace1986adb3690281214796986c27895f1a15bd334c0c9f1d2c67c02c",
+      "node_id": "n_a3b9d2c7f296",
+      "purpose": "tasks/DAG 是任务定义，运行回执才是执行事实；进度展示是派生视图，不是第二本账。",
+      "sub_features": [
+        {
+          "id": "derived-progress",
+          "statement": "任务状态从规范叶子与回执派生，不手工维护。"
+        },
+        {
+          "id": "missing-refused",
+          "statement": "缺回执、候选过期或未核销都阻塞完成。"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon goal status"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "preconditions": [
+          "存在带任务与叶子的范围"
+        ],
+        "steps": [
+          {
+            "action": "任务状态由规范叶子派生",
+            "command": "go test ./internal/orchestrator -run '^TestScopeTaskStatusDerivedFromCanonicalLeaves$' -count=1",
+            "expected": "ok beacon-go/internal/orchestrator"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "派生结论要能追到源记录"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/external-ledger.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "手动勾选 tasks 不算核销"
+      ]
+    },
+    {
+      "derived_from": "548ecdb2ea2415b4316b7d96b3b4dd3b22776b23c88583dd7afcf92c7e1d2123",
+      "node_id": "n_a11841bbc44c",
+      "purpose": "七项 skill 文本合同各自声明完成定义、输入输出、边界、AC 与任务依赖，确认前不写产品代码。",
+      "sub_features": [
+        {
+          "id": "contract-per-skill",
+          "statement": "每个 skill 都带同一份合同段落。"
+        },
+        {
+          "id": "atomic-step",
+          "statement": "一次推进一个原子任务，不自动提交。"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon skills show \u003cid\u003e"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "preconditions": [
+          "skills 目录随二进制分发"
+        ],
+        "steps": [
+          {
+            "action": "每项 skill 都携带合同",
+            "command": "go test ./skills -run '^TestEverySkillCarriesTheContract$' -count=1",
+            "expected": "ok beacon-go/skills"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "文本合同是声明，不是行为证明"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/plan-first.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "未实现工具权限拦截时不得声称已硬阻断写入"
+      ]
+    },
+    {
+      "derived_from": "d2e22bb6e745630b79e53df4a38bed1e8cff7241426bc4c22f1291b4d0786194",
+      "node_id": "n_a78ea52722a0",
+      "purpose": "同一测试集合与命令先给出预期失败再通过；测试 hash 变化或反序一律拒绝核销。",
+      "sub_features": [
+        {
+          "id": "red-before-green",
+          "statement": "Red 必须是断言失败，不是编译或环境失败。"
+        },
+        {
+          "id": "pair-integrity",
+          "statement": "测试 hash 或命令变化即配对失效。"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon implement capture"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "preconditions": [
+          "工作区可运行 go test"
+        ],
+        "steps": [
+          {
+            "action": "改动已声明测试后重试被拒",
+            "command": "go test ./internal/cli -run '^TestCapturePairRejectsChangedTestsAndStaleLogs$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "零测试与全部 skip 都不能当 Red"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/red-green.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "零测试与全部 skip 不算 Red；不适用 TDD 需明确合同"
       ]
     }
   ]
