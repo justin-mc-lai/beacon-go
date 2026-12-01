@@ -35,6 +35,24 @@ stays a blocker; a human waiver must be recorded explicitly.
 
 Rules: scores are health checks, not verdicts; qa never rewrites truth to pass.
 
+## Verification map (verify map)
+
+A verification map is a derived projection of the tree: how each feature is
+reached, driven and proven. It is not a second requirement authority.
+
+1. Produce one entry per feature or touchpoint, with `node_id`, a user-perspective
+   `purpose`, entry points, drive steps that pair a command with the expected
+   result, the evidence standard, and gotchas.
+2. Lint it before trusting it: `beacon verify map lint --project . --json`.
+   Structural damage fails; coverage gaps and a stale `derived_from` are reported
+   as state. Add `--strict` in CI.
+3. Fix drift by classification: the app changed and the map is stale (update the
+   map), the harness cannot drive a working feature (fix the driver), the app is
+   broken (report it, do not weaken the step), or the requirement changed (go
+   through `beacon change request`).
+4. Linting never writes, freezes, verifies or passes a gate. A host-run drive is
+   what produces proof; the lint only says the recipe is coherent.
+
 ## Route examples
 
 Three worked routes; open the file before acting (examples are not

@@ -32,9 +32,9 @@ func newVerifyCmd() *cobra.Command {
 		newGateStatusCmd(), newGateEvaluateFixedCmd("qa"), newGoalPlannerReviewCmd(),
 		newQAScoreCmd(), newQAScoreHistoryCmd(), newQAAutoTestCmd(),
 		newQAStrategyCmd(), newQAAgentScoreCmd(), newQAAgentEvalCmd(),
-		newQAVerifyHarnessCmd(),
+		newQAVerifyHarnessCmd(), newVerifyMapCmd(),
 	)
-	hideAllBut(c, "audit", "leaf", "rollup", "status", "evaluate")
+	hideAllBut(c, "audit", "leaf", "rollup", "status", "evaluate", "map")
 	return c
 }
 
