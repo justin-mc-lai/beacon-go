@@ -2,12 +2,9 @@
 # Verification-map guard (read-only).
 #
 # The map is a derived projection, so this checks only that it still describes
-# this tree: structural damage or an entry pointing at a node that no longer
-# exists fails the build. Coverage gaps are printed and allowed, because a
-# partially mapped project is a legitimate in-flight state.
-#
-# A missing map is also a failure here: for this repository the map is
-# committed state, like a lockfile.
+# this tree. Coverage is now complete, so the guard runs strict: a new leaf, a
+# reworded requirement or a deleted entry fails until its recipe is re-recorded.
+# When it fails, `beacon verify map plan` lists exactly what is missing.
 set -euo pipefail
 
 VERSION="v0.0.1"
@@ -36,7 +33,12 @@ if [ ! -f "$MAP" ]; then
   exit 1
 fi
 
-"$BEACON" verify map lint --project "$ROOT" --version "$VERSION"
+if ! "$BEACON" verify map lint --project "$ROOT" --version "$VERSION" --strict; then
+  echo "verification-map: incomplete or stale; the outstanding work is:" >&2
+  "$BEACON" verify map plan --project "$ROOT" --version "$VERSION" >&2 || true
+  echo "re-record with: beacon verify map record --entry <entry.json> --out <map.json>" >&2
+  exit 1
+fi
 # The plan must stay a valid document even while leaves are unplanned.
 "$BEACON" verify map plan --project "$ROOT" --version "$VERSION" --json >/dev/null
 echo "verification-map: ok ($VERSION)"
