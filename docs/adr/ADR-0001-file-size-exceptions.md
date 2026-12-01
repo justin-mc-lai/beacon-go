@@ -48,6 +48,19 @@ would broaden the change beyond the tested SDD cutover.
 | `internal/orchestrator/version_manifest.go` | 637 | Existing immutable delivery-line manifest lifecycle; outside the SDD runtime cutover. |
 | `internal/orchestrator/delivery_paradigm.go` | 688 | Existing conformance evidence composition; this repair changes its coverage source/default, not its workflow shape. |
 
+### Review 2026-12-02
+
+Four files crossed the ceiling while the static requirement map and the
+recovery view landed. None is a dumping ground; each is one rendering or one
+lifecycle unit whose parts are read together.
+
+| File | Lines | Why one unit |
+|---|---:|---|
+| `internal/orchestrator/tree_lifecycle.go` | 686 | Tree-run lifecycle: stage machine, scoped evaluation, recovery projection and completion. `evaluateTree` and the gate that records its verdict must be read together, or the two can silently disagree about which leaf counts. |
+| `internal/cli/tree.go` | 551 | The plan/truth tree command constructors plus the HTML render branch. The branch, the two output paths it writes and the flags that select them are one contract; splitting moves the branch away from the flags that shape it. |
+| `internal/intenttree/render_html.go` | 504 | The detail-tree template: markup, inline CSS and the panel script share one DOM vocabulary (`data-panel`, `data-node`). Separating them makes a selector reference invisible at the point of use. |
+| `internal/reqmap/render.go` | 504 | The map index template, same family and same reason as the detail template above. |
+
 ## Consequences
 
 - Splitting any of these is still welcome; it must first prove the result is
