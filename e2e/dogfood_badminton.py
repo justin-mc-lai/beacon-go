@@ -258,12 +258,16 @@ snaps = run("truth", "snapshot", "list", "--project", str(PROJ), "--json")["snap
 assert len(snaps) >= 2, snaps
 run("truth", "tree", "--project", str(PROJ), "--snapshot", "latest", "--json")
 html = run("plan", "tree", "--project", str(PROJ), "--format", "html", doc=False)
-html_path = pathlib.Path(html.split()[1])
-assert "index.html" in html and html_path.exists(), html
+# Rendering now writes two static pages: the map index and the detail tree.
+paths = [line.split()[1] for line in html.splitlines() if line.startswith("wrote ")]
+assert "index.html" in html and paths and all(pathlib.Path(p).exists() for p in paths), html
 # A non-self project must get the same reading template, not a
 # project-specific one-off.
-rendered = html_path.read_text()
+detail = next(p for p in paths if p.endswith("-tree.html"))
+rendered = pathlib.Path(detail).read_text()
 assert "需求工作台" in rendered and "data-panel" in rendered, "dogfood did not get the unified HTML template"
+map_page = pathlib.Path(next(p for p in paths if p.endswith("index.html"))).read_text()
+assert "需求地图" in map_page, "dogfood did not get the requirement map index"
 
 # Evidence hash re-check against the node-scope registration.
 listed = run("goal", "artifacts", "list", "--project", str(PROJ), "--scope-kind", "node",
