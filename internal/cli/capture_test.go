@@ -174,7 +174,7 @@ func TestBehavior(t *testing.T){
 }
 
 func TestCaptureRejectsDuplicateAliasAndEmptyTests(t *testing.T) {
-	for _, files := range [][]string{nil, {"behavior_test.go", "./behavior_test.go"}, {"../outside_test.go"}} {
+	for _, files := range [][]string{nil, {"behavior_test.go", "./behavior_test.go"}, {"../outside_test.go"}, {"behavior.go"}} {
 		proj := captureFixture(t, []string{"go", "test", "."})
 		// Change via the governed draft path before freeze, not by editing JSON.
 		mustRun(t, "change", "request", "--project", proj, "--node", "t1", "--base-fingerprint", captureNodeFingerprint(t, proj), "--summary", "fixture tests", "--by", "fixture")
@@ -204,6 +204,41 @@ func captureNodeFingerprint(t *testing.T, proj string) string {
 		t.Fatal(err)
 	}
 	return n.Fingerprint
+}
+
+func captureContractFingerprint(t *testing.T, proj string) string {
+	t.Helper()
+	n, err := intenttree.ReadNode(filepath.Join(proj, "docs/beacon/v0.1.0/tree"), "t1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	fp, err := intenttree.ContractFingerprint(n)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return fp
+}
+
+// #46: a package test file added after freeze is outside the requirement
+// contract, so capturing again must not force change/refreeze.
+func TestCaptureAllowsUnrelatedPackageTestWithoutRefreeze(t *testing.T) {
+	proj := captureFixture(t, []string{"go", "test", ".", "-run", "^TestBehavior$"})
+	before := captureContractFingerprint(t, proj)
+	extra := filepath.Join(proj, "extra_test.go")
+	if err := os.WriteFile(extra, []byte("package capturefixture\n\nimport \"testing\"\n\nfunc TestUnrelated(t *testing.T) {}\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	out, err := runCLI(t, captureArgs(proj, "red")...)
+	if err != nil {
+		t.Fatalf("unrelated test forced a requirement change: %v\n%s", err, out)
+	}
+	red := parseDoc(t, out)
+	if red["status"] != "accepted" {
+		t.Fatalf("red not accepted: %v", red)
+	}
+	if after := captureContractFingerprint(t, proj); after != before {
+		t.Fatalf("requirement contract changed: %s -> %s", before, after)
+	}
 }
 
 func TestCaptureRejectsZeroSkipAndEnvironmentFailure(t *testing.T) {

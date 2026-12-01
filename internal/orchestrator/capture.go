@@ -118,27 +118,28 @@ func normalizeCaptureCommand(spec CaptureCommand) ([]string, []string, error) {
 	return args, packages, nil
 }
 
+// captureCheckPackages verifies the declared test files against the package's
+// real test set. The declared files are the frozen test *selection*, not a
+// snapshot of every test file in the package: a file added later must not force
+// a requirement change (#46). A declared file that vanished, or that never
+// belonged to the package, still fails.
 func captureCheckPackages(ctx context.Context, root string, packages, files []string, timeout time.Duration, observed *intenttree.CapturePreflight) error {
 	discovered, err := discoverCaptureTests(ctx, root, packages, timeout, observed)
 	if err != nil {
 		return err
 	}
-	expected := map[string]bool{}
+	inPackage := map[string]bool{}
 	for _, file := range discovered {
-		expected[filepath.Join(root, file)] = true
-	}
-	if len(expected) != len(files) {
-		return captureError("capture_test_files_invalid", "test_files must cover every selected package test file")
+		inPackage[filepath.Join(root, file)] = true
 	}
 	for _, file := range files {
 		p, err := captureFile(root, file)
 		if err != nil {
 			return err
 		}
-		if !expected[p] {
+		if !inPackage[p] {
 			return captureError("capture_test_files_invalid", file)
 		}
-		delete(expected, p)
 	}
 	return nil
 }
