@@ -33,3 +33,10 @@ split without installing or renaming anything: the executor's version, commit,
 licenses and real skill/agent/hook surfaces, plus the thin project rule that
 keeps beacon as the requirement baseline and the executor as the driver.
 An unset executor root is reported as absent, never guessed.
+
+`--lock executor.lock.json` pins that checkout the way a lockfile pins a
+dependency: version, commit, licenses, surface counts and a content hash over
+every skill/agent/hook/playbook file. `--check-lock` recomputes it and fails on
+any drift. Install and upgrade still belong to the upstream's own installer;
+beacon never vendors, copies or rewrites the tree, so an upgrade is a visible
+diff in the lock instead of a silent change in behaviour.

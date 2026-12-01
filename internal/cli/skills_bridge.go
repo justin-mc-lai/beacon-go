@@ -15,7 +15,7 @@ import (
 )
 
 func newSkillsBridgeCmd() *cobra.Command {
-	var host, executorRoot, outPath string
+	var host, executorRoot, outPath, lockPath, checkLockPath string
 	var write, strict, asJSON bool
 	c := &cobra.Command{
 		Use:   "bridge",
@@ -37,6 +37,39 @@ func newSkillsBridgeCmd() *cobra.Command {
 			rep, err := skills.DetectBridge(host, "", executorRoot)
 			if err != nil {
 				return fail(core.ReasonSkillInstallHostUnknown, "skills bridge", err.Error())
+			}
+			if checkLockPath != "" {
+				lock, lerr := skills.LoadExecutorLock(checkLockPath)
+				if lerr != nil {
+					return fail(skills.LockAbsent, "skills bridge", lerr.Error())
+				}
+				check, cerr := skills.VerifyExecutorLock(executorRoot, lock)
+				if cerr != nil {
+					return fail(skills.LockAbsent, "skills bridge", cerr.Error())
+				}
+				if asJSON {
+					return printJSON(cmd, check)
+				}
+				printLockCheck(cmd, check)
+				if !check.Match {
+					return fail(skills.LockContentChanged, "skills bridge", "executor does not match the lock")
+				}
+				return nil
+			}
+			if lockPath != "" {
+				lock, lerr := skills.BuildExecutorLock(executorRoot)
+				if lerr != nil {
+					return fail(skills.ReasonBridgeExecutorAbsent, "skills bridge", lerr.Error())
+				}
+				if werr := skills.WriteExecutorLock(lockPath, lock); werr != nil {
+					return werr
+				}
+				fmt.Fprintf(cmd.OutOrStdout(), "wrote %s (version=%s commit=%s content=%s)\n",
+					lockPath, dash(lock.Version), shortHash(lock.Commit), shortHash(lock.ContentSHA256))
+				if asJSON {
+					return printJSON(cmd, lock)
+				}
+				return nil
 			}
 			if write {
 				p := outPath
@@ -72,9 +105,24 @@ func newSkillsBridgeCmd() *cobra.Command {
 	c.Flags().StringVar(&executorRoot, "executor-root", "", "installed executor checkout to inspect (never guessed)")
 	c.Flags().BoolVar(&write, "write", false, "write the thin bridge rule under .beacon/bridge/<host>.md")
 	c.Flags().StringVar(&outPath, "out", "", "bridge rule path (default .beacon/bridge/<host>.md)")
+	c.Flags().StringVar(&lockPath, "lock", "", "pin the executor into this lock file (composer.lock style)")
+	c.Flags().StringVar(&checkLockPath, "check-lock", "", "fail when the executor no longer matches this lock file")
 	c.Flags().BoolVar(&strict, "strict", false, "fail when the bridge is not ready")
 	c.Flags().BoolVar(&asJSON, "json", false, "emit one JSON document")
 	return c
+}
+
+func printLockCheck(cmd *cobra.Command, check skills.LockCheck) {
+	out := cmd.OutOrStdout()
+	state := "match"
+	if !check.Match {
+		state = "drift"
+	}
+	fmt.Fprintf(out, "executor lock: %s (version=%s commit=%s)\n",
+		state, dash(check.Installed.Version), shortHash(check.Installed.Commit))
+	for _, change := range check.Changes {
+		fmt.Fprintf(out, "  %-16s %s\n", change.Reason, change.Detail)
+	}
 }
 
 func printBridge(cmd *cobra.Command, rep skills.BridgeReport) {
