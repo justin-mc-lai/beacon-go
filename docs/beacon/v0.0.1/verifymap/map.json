@@ -4,6 +4,109 @@
   "derived_from": "9e4735f368e17daa4b254978e092be66e9f30ce5476bec046435c8144d4079ff",
   "entries": [
     {
+      "node_id": "n_673d03783f60",
+      "purpose": "已登记的验收工件被篡改后，重算哈希不再匹配，qa 相关判定报 stale 而不是沿用旧通过。",
+      "sub_features": [
+        {
+          "id": "hash-recheck",
+          "statement": "每次判定重算已登记工件哈希，不信任缓存值。"
+        },
+        {
+          "id": "stale-reported",
+          "statement": "哈希不匹配时报告 stale，绝不降级成通过。"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon verify harness / gate evaluate"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "preconditions": [
+          "已登记一条 capture 或 qa 工件",
+          "磁盘上改一个字节即可构造篡改"
+        ],
+        "steps": [
+          {
+            "action": "让已登记工件过期后重算",
+            "command": "go test ./internal/orchestrator -run '^TestCaptureSDDLedgerExecutedAndStale$' -count=1",
+            "expected": "ok beacon-go/internal/orchestrator，stale 被识别"
+          },
+          {
+            "action": "跑严格交付守卫的完整链",
+            "command": "go test ./e2e/portableacceptance -run '^TestPortableStrictDeliveryGuard$' -count=1",
+            "expected": "ok beacon-go/e2e/portableacceptance"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "证明必须来自篡改后的真实重算，不是读代码推断",
+          "报告 stale 时附上被改的工件路径"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/evidence-hash-check.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "当前没有单测直接断言 qa_execution_stale 字面值，靠 stale 检测与严格交付守卫两条链合并证明；补一条字面断言会更硬"
+      ]
+    },
+    {
+      "node_id": "n_799afe679d02",
+      "purpose": "业务状态机缺少 illegal slot 覆盖时，完整性检查报未覆盖，而不是默认合法。",
+      "sub_features": [
+        {
+          "id": "illegal-required",
+          "statement": "feature 的 FSM 必须声明并覆盖非法迁移。"
+        },
+        {
+          "id": "uncovered-reason",
+          "statement": "缺失时完整性判定报 uncovered 原因码。"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon gate integrity"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "preconditions": [
+          "存在带 domain_fsm 的 feature 节点"
+        ],
+        "steps": [
+          {
+            "action": "跑完整性检查的缺失覆盖用例",
+            "command": "go test ./internal/cli -run '^TestFSMNegativeCoverageIntegrityCLI$' -count=1",
+            "expected": "ok beacon-go/internal/cli，缺失覆盖被报出"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "拒绝路径必须真跑，不能只看提示文案"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/fsm-illegal-coverage.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "integrity 默认是 audit 语义，不等于发布前置"
+      ]
+    },
+    {
       "node_id": "n_5eaf5288ed83",
       "purpose": "implement capture 绑定叶子与 AC 后，真实启动被测命令并记录规范 cwd、argv、退出码与日志，调用者无法覆盖采集字段。",
       "sub_features": [
