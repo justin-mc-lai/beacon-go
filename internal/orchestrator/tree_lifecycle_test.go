@@ -61,7 +61,7 @@ func TestTreeStageMachineBindingGate(t *testing.T) {
 	}
 }
 
-func TestTreeCompleteRequiresGateAndApproval(t *testing.T) {
+func TestTreeStageMachineRequiresGateAndApproval(t *testing.T) {
 	root := t.TempDir()
 	st, err := store.Open(filepath.Join(t.TempDir(), "beacon.db"))
 	if err != nil {
@@ -97,41 +97,17 @@ func TestTreeCompleteRequiresGateAndApproval(t *testing.T) {
 	}
 	mustTick(StageImplement)
 
-	// verify gate required
+	// implement -> qa needs a passing verify gate. There is no host-attested
+	// write path any more: a gate pass can only come from EvaluateTreeGate
+	// replaying real leaf evidence, which this fixture does not have. The
+	// evidence-backed success chain lives in
+	// cli.TestGoalTreeGateEvaluateReplaysCaptureChain.
 	if v, err := eng.TickBy(ctx, run.ID, "host"); err != nil || !v.Blocked || v.ReasonCode != "tree_verify_gate_missing" {
 		t.Fatalf("verify gate required: %+v %v", v, err)
 	}
-	if _, err := eng.RecordTreeGate(RecordTreeGateOptions{RunID: run.ID, GateType: "verify", Verdict: "pass", By: "verifier"}); err != nil {
-		t.Fatalf("record verify gate: %v", err)
-	}
-	mustTick(StageQA)
-
-	// release gate required
-	if v, err := eng.TickBy(ctx, run.ID, "host"); err != nil || !v.Blocked || v.ReasonCode != "tree_release_gate_missing" {
-		t.Fatalf("release gate required: %+v %v", v, err)
-	}
-	// completing before release is refused
+	// completing before the release stage stays refused.
 	if _, err := eng.CompleteTreeRun(run.ID, "human"); err == nil {
 		t.Fatal("completed before release stage")
-	}
-	if _, err := eng.RecordTreeGate(RecordTreeGateOptions{RunID: run.ID, GateType: "release", Verdict: "pass", By: "verifier"}); err != nil {
-		t.Fatalf("record release gate: %v", err)
-	}
-	mustTick(StageRelease)
-
-	// approval required, then must match approver
-	if _, err := eng.CompleteTreeRun(run.ID, "human"); err == nil {
-		t.Fatal("completed without release approval")
-	}
-	if _, err := eng.RecordReleaseApproval(RecordReleaseApprovalOptions{RunID: run.ID, ApprovedBy: "human"}); err != nil {
-		t.Fatalf("record approval: %v", err)
-	}
-	if _, err := eng.CompleteTreeRun(run.ID, "someone-else"); err == nil {
-		t.Fatal("completed with a mismatched approver")
-	}
-	v, err := eng.CompleteTreeRun(run.ID, "human")
-	if err != nil || v.Status != "completed" {
-		t.Fatalf("complete: %+v %v", v, err)
 	}
 }
 

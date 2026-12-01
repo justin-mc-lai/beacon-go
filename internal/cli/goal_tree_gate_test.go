@@ -31,22 +31,23 @@ func TestGoalTreeGateAndApproveReleaseCLI(t *testing.T) {
 	}
 	st.Close()
 
-	rec := parseDoc(t, mustRun(t, "goal", "gate", "record-tree", "--run-id", run.ID, "--type", "verify", "--verdict", "pass", "--by", "qa", "--json"))
-	if rec["gate_type"] != "verify" || rec["verdict"] != "pass" || rec["binding_generation"] != float64(1) {
-		t.Fatalf("record-tree: %v", rec)
+	// record-tree is gone: a tree gate pass can only come from evaluate-tree
+	// replaying real leaf evidence, never from a host-attested flag set.
+	if _, err := runCLI(t, "goal", "gate", "record-tree", "--run-id", run.ID, "--type", "verify", "--verdict", "pass", "--by", "qa"); err == nil {
+		t.Fatal("record-tree still wrote a host-attested verdict")
 	}
-	status := parseDoc(t, mustRun(t, "goal", "gate", "status-tree", "--run-id", run.ID, "--type", "verify", "--json"))
-	if status["verdict"] != "pass" {
-		t.Fatalf("status-tree: %v", status)
+	if _, err := runCLI(t, "goal", "gate", "status-tree", "--run-id", run.ID, "--type", "verify", "--json"); err == nil {
+		t.Fatal("status-tree reported a gate that was never evaluated")
 	}
 	appr := parseDoc(t, mustRun(t, "goal", "approve-release", "--run-id", run.ID, "--approved-by", "human", "--json"))
 	if appr["approved_by"] != "human" || appr["generation"] != float64(1) {
 		t.Fatalf("approve-release: %v", appr)
 	}
-	if _, err := runCLI(t, "goal", "gate", "record-tree", "--run-id", run.ID, "--type", "nope", "--verdict", "pass", "--by", "qa"); err == nil {
+	// evaluate-tree is the only pass source, and it refuses a bad type and a
+	// run with no canonical tree.
+	if _, err := runCLI(t, "goal", "gate", "evaluate-tree", "--run-id", run.ID, "--type", "nope", "--by", "qa"); err == nil {
 		t.Fatal("invalid gate type accepted")
 	}
-	// evaluate-tree is wired but must refuse when no canonical tree exists.
 	if _, err := runCLI(t, "goal", "gate", "evaluate-tree", "--run-id", run.ID, "--type", "verify", "--by", "qa"); err == nil {
 		t.Fatal("evaluate-tree accepted a run with no canonical tree")
 	}
@@ -84,5 +85,28 @@ func TestGoalTreeGateEvaluateReplaysCaptureChain(t *testing.T) {
 	out := parseDoc(t, mustRun(t, "goal", "gate", "evaluate-tree", "--run-id", run.ID, "--type", "verify", "--by", "qa", "--json"))
 	if out["verdict"] != "pass" {
 		t.Fatalf("full capture chain should pass the gate: %v", out)
+	}
+
+	// The evidence-backed chain must also carry the run to completion with no
+	// host-attested gate shortcut anywhere in the path.
+	tick := func(want string) {
+		t.Helper()
+		v := parseDoc(t, mustRun(t, "goal", "tick", "--run-id", run.ID, "--by", "host", "--json"))
+		if v["current_stage"] != want {
+			t.Fatalf("tick to %s: %v", want, v)
+		}
+	}
+	tick("truth")
+	tick("implement")
+	tick("qa")
+	rel := parseDoc(t, mustRun(t, "goal", "gate", "evaluate-tree", "--run-id", run.ID, "--type", "release", "--by", "qa", "--json"))
+	if rel["verdict"] != "pass" {
+		t.Fatalf("release gate should pass on the same evidence: %v", rel)
+	}
+	tick("release")
+	mustRun(t, "goal", "approve-release", "--run-id", run.ID, "--approved-by", "human", "--json")
+	done := parseDoc(t, mustRun(t, "goal", "complete", "--run-id", run.ID, "--human-confirmed", "--confirmed-by", "human", "--json"))
+	if done["status"] != "completed" {
+		t.Fatalf("complete: %v", done)
 	}
 }

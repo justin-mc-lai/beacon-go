@@ -117,21 +117,40 @@ def main():
         refused = cli("implement", "admit", "--run-id", created["run_id"], "--json", refuse=True)
         assert "tree_run_authorization_changed" in refused["reason_codes"]
 
-        # Full tree-native chain: gates -> tick -> approve -> complete.
-        cli("goal", "gate", "record-tree", "--run-id", created["run_id"], "--type", "verify",
-            "--verdict", "pass", "--by", "verify-fixture", "--json")
+        # Full tree-native chain: evidence-backed gates -> tick -> approve -> complete.
+        # There is no host-attested gate shortcut; a pass must come from
+        # evaluate-tree replaying real coverage.
+        removed = subprocess.run([str(binary), "goal", "gate", "record-tree", "--run-id", created["run_id"],
+                                  "--type", "verify", "--verdict", "pass", "--by", "verify-fixture"],
+                                 cwd=root, env=env, capture_output=True, text=True, timeout=60)
+        assert removed.returncode != 0, removed
+        help_text = subprocess.run([str(binary), "goal", "gate", "--help"], cwd=root, env=env,
+                                   capture_output=True, text=True, timeout=60).stdout
+        assert "record-tree" not in help_text, help_text
+        uncovered = cli("goal", "gate", "evaluate-tree", "--run-id", created["run_id"], "--type", "verify",
+                        "--by", "verify-fixture", "--json", refuse=True)
+        assert any(str(code).startswith("tree_leaf_unverified:") for code in uncovered["reason_codes"]), uncovered
+        # Production-adoption baseline: the frozen module subtree is the
+        # real, unchanged delivery surface.
+        cli("truth", "adopt", "--project", root, "--version", "v0.0.1", "--node", module,
+            "--by", "human-fixture", "--production-ref", "fixture-prod", "--json")
+        verified = cli("goal", "gate", "evaluate-tree", "--run-id", created["run_id"], "--type", "verify",
+                       "--by", "verify-fixture", "--json")
+        assert verified["verdict"] == "pass", verified
         step = cli("goal", "tick", "--run-id", created["run_id"], "--by", "fixture-maker", "--json")
         assert step["current_stage"] == "qa", step
-        cli("goal", "gate", "record-tree", "--run-id", created["run_id"], "--type", "release",
-            "--verdict", "pass", "--by", "verify-fixture", "--json")
+        released = cli("goal", "gate", "evaluate-tree", "--run-id", created["run_id"], "--type", "release",
+                       "--by", "verify-fixture", "--json")
+        assert released["verdict"] == "pass", released
         step = cli("goal", "tick", "--run-id", created["run_id"], "--by", "fixture-maker", "--json")
         assert step["current_stage"] == "release", step
         cli("goal", "approve-release", "--run-id", created["run_id"], "--approved-by", "human-fixture", "--json")
         done = cli("goal", "complete", "--run-id", created["run_id"], "--human-confirmed",
                    "--confirmed-by", "human-fixture", "--json")
         assert done["status"] == "completed", done
-        print(json.dumps({"result": "PASS", "scope": "tree-native create/status/admit + gate/tick/approve/complete",
-                          "package_created": False, "success": 1, "refusals": ["uncommitted", "verify-gate-pending", "stale-review"],
+        print(json.dumps({"result": "PASS", "scope": "tree-native create/status/admit + evidence gate/tick/approve/complete",
+                          "package_created": False, "success": 1,
+                          "refusals": ["uncommitted", "stale-review", "record-tree-removed", "gate-without-coverage"],
                           "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest()}))
 
 

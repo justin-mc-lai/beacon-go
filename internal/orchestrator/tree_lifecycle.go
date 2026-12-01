@@ -280,36 +280,6 @@ func (e *Engine) treeTick(ctx context.Context, run store.Run, by string) (RunVie
 	return advanced, nil
 }
 
-// RecordTreeGate records a host-attested tree gate verdict bound to the run's
-// current binding generation, scope and candidate. Full evidence evaluation
-// per leaf is a later stage; the kernel records the binding, not a fake pass.
-type RecordTreeGateOptions struct {
-	RunID       string
-	GateType    string // e.g. verify, release
-	Verdict     string // pass | blocked
-	ReasonCodes []string
-	By          string
-}
-
-func (e *Engine) RecordTreeGate(opts RecordTreeGateOptions) (store.TreeGateRecord, error) {
-	run, err := e.store.Runs().GetByID(opts.RunID)
-	if err != nil {
-		return store.TreeGateRecord{}, err
-	}
-	if run.Origin != "tree" {
-		return store.TreeGateRecord{}, core.NewError("tree_gate_invalid", "goal.RecordTreeGate", "only tree runs record tree gates")
-	}
-	binding, err := e.store.RunBindings().Current(opts.RunID)
-	if err != nil {
-		return store.TreeGateRecord{}, core.NewError("tree_binding_required", "goal.RecordTreeGate", "install a binding before recording a gate")
-	}
-	return e.store.Gates().RecordTree(store.TreeGateRecord{
-		RunID: opts.RunID, GateType: opts.GateType, Verdict: opts.Verdict, ReasonCodes: opts.ReasonCodes,
-		ProjectVersionID: binding.ProjectVersionID, ScopeHash: binding.ScopeHash,
-		CandidateSHA256: binding.CandidateSHA256, BindingGeneration: binding.Generation,
-	})
-}
-
 // RecordReleaseApproval records an immutable human release approval bound to
 // the run's current binding generation/scope/candidate.
 type RecordReleaseApprovalOptions struct {
