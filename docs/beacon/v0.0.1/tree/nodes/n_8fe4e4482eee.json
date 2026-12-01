@@ -5,7 +5,7 @@
   "intent": "不同 module 自动分配 worktree 并行",
   "parent_id": "n_030e377c5621",
   "path": "root/module-orchestration/module-scheduler/cross-module-parallel",
-  "status": "frozen",
+  "status": "verified",
   "acs": [
     {
       "id": "AC-001",
@@ -26,18 +26,18 @@
     "spec": "{\"schema\":\"beacon-capture-command.v1\",\"argv\":[\"go\",\"test\",\"./e2e/portableacceptance\",\"-run\",\"^TestPortableParallelPlan$\"],\"test_files\":[\"e2e/portableacceptance/portable_acceptance_test.go\"],\"required_tests\":[\"TestPortableParallelPlan\"]}"
   },
   "implementation": {
-    "by": "implement-host",
+    "by": "maker",
     "outcome": "done",
-    "artifact_path": ".beacon/artifacts/priority3/module-scheduler-evidence.txt",
-    "artifact_hash": "5ea33fb8007909d57926bb381a473233b3853d34064918e52f21467ed02630dd",
-    "at": "2026-11-27T07:10:23.910343Z"
+    "artifact_path": "/Users/hainagou-laikunqi/Developer/personal/beacon-go/docs/beacon/v0.0.1/evidence/n_8fe4e4482eee/implementation-note.txt",
+    "artifact_hash": "270785a3c0b2682bf17df4f2ca0fcf966c388a253eeada1610ccfd982d388eab",
+    "at": "2026-12-01T23:29:09.774807Z"
   },
   "verification_evidence": {
-    "artifact_id": "art_9ed115f10c764190ea30d52b",
-    "content_hash": "716f5fb68185fad71b639bd20a411dd24d9bc92f89565fd399099d1df412e4c4",
-    "by": "qa-independent",
-    "at": "2026-11-27T08:42:36.716856Z"
+    "artifact_id": "art_94d318da5d2dd0e836bc4fef",
+    "content_hash": "055e071ca68868dbf714fbdfa07f18c09d44e6bab043c37aae25653fba03cdf7",
+    "by": "qa",
+    "at": "2026-12-01T23:29:15.958749Z"
   },
-  "fingerprint": "6c18e5beec28585de360c9cd64112a96942f31c21436e227f18d584f6f27d3c2",
+  "fingerprint": "1976f2b257137fb0ed1600e9f3c7ff77c4ee13aca4f76ed9e048bfd9b7603bda",
   "fingerprint_alg": "tree-json-v1"
 }

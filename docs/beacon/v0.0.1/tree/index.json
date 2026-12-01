@@ -216,10 +216,10 @@
       "id": "n_3670106f522e",
       "parent_id": "n_f6f625e5f61b",
       "kind": "touchpoint",
-      "status": "frozen",
+      "status": "verified",
       "title": "module admission gate",
       "path": "root/module-orchestration/module-admission/module-admission-gate",
-      "fingerprint": "91408718bfd42b0ca37cb930f18b5f52346b2d482358c761bcccca53da0fd9f4",
+      "fingerprint": "2e3af96ed691b292c0808f67620adaf8a7354dd2930fda8b00a42403a6bd412e",
       "fingerprint_alg": "tree-json-v1"
     },
     {
@@ -236,10 +236,10 @@
       "id": "n_8fe4e4482eee",
       "parent_id": "n_030e377c5621",
       "kind": "touchpoint",
-      "status": "frozen",
+      "status": "verified",
       "title": "cross module parallel",
       "path": "root/module-orchestration/module-scheduler/cross-module-parallel",
-      "fingerprint": "6c18e5beec28585de360c9cd64112a96942f31c21436e227f18d584f6f27d3c2",
+      "fingerprint": "1976f2b257137fb0ed1600e9f3c7ff77c4ee13aca4f76ed9e048bfd9b7603bda",
       "fingerprint_alg": "tree-json-v1"
     },
     {
@@ -716,10 +716,10 @@
       "id": "n_17162700446e",
       "parent_id": "n_5a4abb5210d0",
       "kind": "touchpoint",
-      "status": "frozen",
+      "status": "verified",
       "title": "gate panel",
       "path": "root/tree-visual/gate-verdict-panel/gate-panel",
-      "fingerprint": "6920718d01e5d1261d7da5644a2d01ba35a848f5dc10bd59a5c3c0b57a70dff8",
+      "fingerprint": "06ab1d7c3de992312bba98ddb402007da49d35edb584b148d3e0a0aa053606b8",
       "fingerprint_alg": "tree-json-v1"
     },
     {

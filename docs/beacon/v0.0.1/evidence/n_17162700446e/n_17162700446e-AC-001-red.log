@@ -1,0 +1,9 @@
+{"Time":"2026-12-02T07:28:35.99299+08:00","Action":"start","Package":"beacon-go/e2e/portableacceptance"}
+{"Time":"2026-12-02T07:28:37.229862+08:00","Action":"run","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableTreeHTMLPanels"}
+{"Time":"2026-12-02T07:28:37.229903+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableTreeHTMLPanels","Output":"=== RUN   TestPortableTreeHTMLPanels\n","OutputType":"frame"}
+{"Time":"2026-12-02T07:28:48.997876+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableTreeHTMLPanels","Output":"    portable_acceptance_test.go:281: html missing \"Gate 判定\"\n","OutputType":"error"}
+{"Time":"2026-12-02T07:28:49.035247+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableTreeHTMLPanels","Output":"--- FAIL: TestPortableTreeHTMLPanels (11.81s)\n","OutputType":"frame"}
+{"Time":"2026-12-02T07:28:49.035262+08:00","Action":"fail","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableTreeHTMLPanels","Elapsed":11.81}
+{"Time":"2026-12-02T07:28:49.035299+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Output":"FAIL\n","OutputType":"frame"}
+{"Time":"2026-12-02T07:28:49.036816+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Output":"FAIL\tbeacon-go/e2e/portableacceptance\t13.044s\n","OutputType":"frame"}
+{"Time":"2026-12-02T07:28:49.036846+08:00","Action":"fail","Package":"beacon-go/e2e/portableacceptance","Elapsed":13.044}

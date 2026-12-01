@@ -1,0 +1,9 @@
+{"Time":"2026-12-02T07:29:10.833739+08:00","Action":"start","Package":"beacon-go/e2e/portableacceptance"}
+{"Time":"2026-12-02T07:29:12.384452+08:00","Action":"run","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableParallelPlan"}
+{"Time":"2026-12-02T07:29:12.384527+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableParallelPlan","Output":"=== RUN   TestPortableParallelPlan\n","OutputType":"frame"}
+{"Time":"2026-12-02T07:29:13.046542+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableParallelPlan","Output":"    portable_acceptance_test.go:252: second run is not pool-gated: map[feature_id:feat_301e32453891e600c1e6782a feature_node_id:n_030e377c5621 feature_slug:module-orchestration-module-scheduler module_node_id:n_5f7fcbdf0840 position:1 predecessor_run_id:run_1c9bb6f40e2050e76abfd7f3 run_id:run_90f8f3c34592ceabb689de62 state:running]\n","OutputType":"error"}
+{"Time":"2026-12-02T07:29:13.081553+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableParallelPlan","Output":"--- FAIL: TestPortableParallelPlan (0.70s)\n","OutputType":"frame"}
+{"Time":"2026-12-02T07:29:13.081575+08:00","Action":"fail","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableParallelPlan","Elapsed":0.7}
+{"Time":"2026-12-02T07:29:13.081588+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Output":"FAIL\n","OutputType":"frame"}
+{"Time":"2026-12-02T07:29:13.083024+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Output":"FAIL\tbeacon-go/e2e/portableacceptance\t2.249s\n","OutputType":"frame"}
+{"Time":"2026-12-02T07:29:13.083038+08:00","Action":"fail","Package":"beacon-go/e2e/portableacceptance","Elapsed":2.249}

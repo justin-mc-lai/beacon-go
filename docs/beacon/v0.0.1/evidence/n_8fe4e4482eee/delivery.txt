@@ -1,0 +1,14 @@
+# Verification evidence — cross module parallel
+
+- node: `n_8fe4e4482eee`
+- feature_node_id: `n_030e377c5621`
+- source_commit: `9b16ef1ff3abfae8987505ec036da0fa2487211e`
+- binary_sha256: `8515a586f21ca6bab2350d85a599049d41a05cd7a13bbf3f3d07fe2d719d5f49`
+- requirement_fingerprint: `fd525a3356844ee817fcdfd581e2d5876db42d06fed3f25b0d4e642588e3184c`
+- source_state: committed
+- registered_by: qa
+- registered_at: 2026-12-01T23:29:15Z
+
+---
+
+delivery_receipt: {"schema": "beacon-delivery.v1", "node_id": "n_8fe4e4482eee", "requirement_fingerprint": "fd525a3356844ee817fcdfd581e2d5876db42d06fed3f25b0d4e642588e3184c", "source_commit": "9b16ef1ff3abfae8987505ec036da0fa2487211e", "binary_sha256": "8515a586f21ca6bab2350d85a599049d41a05cd7a13bbf3f3d07fe2d719d5f49", "maker": "maker", "tasks": [{"ac_id": "AC-001", "status": "done", "red": {"capture_id": "art_b1d05bf3c84cca74d12fc55f", "command": ["go", "test", "-json", "-count=1", "./e2e/portableacceptance", "-run", "^TestPortableParallelPlan$"], "exit_code": 1, "started_at": "2026-12-01T23:29:09.983084Z", "finished_at": "2026-12-01T23:29:13.094416Z", "test_sha256": "e8a3095b2d3be6a21d0a4e94940792a4a6410bbefd8d5626e68cec835032b172", "log_path": "n_8fe4e4482eee-AC-001-red.log", "log_sha256": "a5f5faf809adf0f9a4a7d572bd4c06da845574b9bb6f878dd99d2fec2f77969b"}, "green": {"capture_id": "art_6b79ca5ccedf159872e857b2", "command": ["go", "test", "-json", "-count=1", "./e2e/portableacceptance", "-run", "^TestPortableParallelPlan$"], "exit_code": 0, "started_at": "2026-12-01T23:29:13.487408Z", "finished_at": "2026-12-01T23:29:15.377728Z", "test_sha256": "e8a3095b2d3be6a21d0a4e94940792a4a6410bbefd8d5626e68cec835032b172", "log_path": "n_8fe4e4482eee-AC-001-green.log", "log_sha256": "36aa7d55708288fa431d524e58b984325a7e81c09adc06f11b2782df9e9ff159"}}], "review": {"reviewer": "qa", "verdict": "pass", "open_findings": 0, "receipt_path": "review.json", "receipt_sha256": "db35ea18cdd8d233d024825a3e9bcaf4c34235e398dae873d94b63b19797b977"}}
