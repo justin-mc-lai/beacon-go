@@ -1,0 +1,175 @@
+{
+  "schema": "beacon-verify-map.v1",
+  "version": "v0.0.1",
+  "derived_from": "9e4735f368e17daa4b254978e092be66e9f30ce5476bec046435c8144d4079ff",
+  "entries": [
+    {
+      "node_id": "n_5eaf5288ed83",
+      "purpose": "implement capture 绑定叶子与 AC 后，真实启动被测命令并记录规范 cwd、argv、退出码与日志，调用者无法覆盖采集字段。",
+      "sub_features": [
+        {
+          "id": "capture-binding",
+          "statement": "显式绑定项目、版本、叶子、AC、阶段与调用者，缺一即拒。"
+        },
+        {
+          "id": "capture-real-process",
+          "statement": "直接启动真实进程，采集 cwd、argv、退出码与 stdio。"
+        },
+        {
+          "id": "capture-input-guard",
+          "statement": "运行前后重算合同与测试输入，变化即保存失败证据并非零退出。"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon implement capture"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "preconditions": [
+          "工作区没有未提交的树改动",
+          "叶子已冻结且 verification 指向 beacon-capture-command.v1"
+        ],
+        "steps": [
+          {
+            "action": "跑真实 Red/Green 采集链",
+            "command": "go test ./internal/cli -run '^TestCaptureRealProcessAndTestHash$' -count=1",
+            "expected": "ok beacon-go/internal/cli"
+          },
+          {
+            "action": "确认退出码与日志是真实进程产物",
+            "command": "go test ./internal/cli -run '^TestCaptureRealProcessAndTestHash$' -count=1 -v",
+            "expected": "TestCaptureRealProcessAndTestHash PASS，Red 退出码为 1"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "证明取自真实进程输出，不是构造的 JSON",
+          "记录动作与结果状态，不只截最终屏"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/red-green-capture-process.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "Red 必须是断言失败，不是编译或环境失败",
+        "全部 skip 与零测试都会被拒"
+      ]
+    },
+    {
+      "node_id": "n_d8063fefcf41",
+      "purpose": "Green 必须显式引用 Red 的 capture ID，且节点、AC、合同、命令、测试集合与 maker 全部一致才配对核销。",
+      "sub_features": [
+        {
+          "id": "pair-explicit-red",
+          "statement": "Green 显式引用 Red capture ID，不查隐式 latest。"
+        },
+        {
+          "id": "pair-scope-match",
+          "statement": "节点、AC、合同、命令、测试集与 maker 全一致才配对。"
+        },
+        {
+          "id": "pair-immutable",
+          "statement": "每次采集唯一目录，登记走既有 scoped artifact 入口，重试追加历史。"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon implement capture --phase green --red \u003ccapture-id\u003e"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "preconditions": [
+          "已有一条被接受的 Red capture"
+        ],
+        "steps": [
+          {
+            "action": "改动已声明测试后重试 Green",
+            "command": "go test ./internal/cli -run '^TestCapturePairRejectsChangedTestsAndStaleLogs$' -count=1",
+            "expected": "ok beacon-go/internal/cli，测试断言 capture_pair_invalid 被拒"
+          },
+          {
+            "action": "篡改 Red 日志后重试",
+            "command": "go test ./internal/cli -run '^TestCapturePairRejectsChangedTestsAndStaleLogs$' -count=1 -v",
+            "expected": "capture_stale 被拒，手填 artifact 被拒"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "拒绝路径必须真跑，不能只读代码判断",
+          "被拒时不得留下成功登记"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/red-green-pair.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "别名路径与相对路径会被规范化后判重",
+        "手填外 envelope 不能替代预留行"
+      ]
+    },
+    {
+      "node_id": "n_54606a05e1b6",
+      "purpose": "verified、rollup、delivered 与 verify/release 门禁共用同一份配对校验，非法迁移既不推进节点也不产生成功登记。",
+      "sub_features": [
+        {
+          "id": "transition-shared-guard",
+          "statement": "所有状态迁移走同一配对校验入口，CLI 与服务结论一致。"
+        },
+        {
+          "id": "transition-refuse-illegal",
+          "statement": "非法迁移被拒，保留失败尝试证据，不推进节点。"
+        }
+      ],
+      "entry_points": [
+        {
+          "surface": "cli",
+          "path": "beacon verify leaf / verify rollup / truth node deliver / goal gate evaluate-tree"
+        }
+      ],
+      "drive": {
+        "harness": "go test",
+        "preconditions": [
+          "存在一条完整且仍在有效期内的 Red/Green 配对"
+        ],
+        "steps": [
+          {
+            "action": "跑共享交付校验",
+            "command": "go test ./e2e/portableacceptance -run '^TestPortableStrictDeliveryGuard$' -count=1",
+            "expected": "ok beacon-go/e2e/portableacceptance"
+          }
+        ]
+      },
+      "evidence": {
+        "standards": [
+          "同一结论要能从 CLI 与内核服务两条路径得到",
+          "旧 v1 回执不得静默降级"
+        ],
+        "artifacts": [
+          {
+            "kind": "stdout",
+            "path": "artifacts/red-green-transition.log",
+            "required": true
+          }
+        ]
+      },
+      "gotchas": [
+        "legacy E2E 不能充作新链验收"
+      ]
+    }
+  ]
+}
