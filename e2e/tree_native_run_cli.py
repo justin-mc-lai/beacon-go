@@ -137,6 +137,13 @@ def main():
         verified = cli("goal", "gate", "evaluate-tree", "--run-id", created["run_id"], "--type", "verify",
                        "--by", "verify-fixture", "--json")
         assert verified["verdict"] == "pass", verified
+        # Recovery is read-only and must agree with the gate it did not record.
+        recovery = cli("goal", "recovery", "--run-id", created["run_id"], "--json")
+        assert recovery["schema"] == "beacon-goal-recovery.v1", recovery
+        assert recovery["evidence"]["verdict"] == "pass", recovery
+        assert recovery["next"]["action"] == "evaluate_gate", recovery
+        assert recovery["repo"]["known"] is True, recovery
+        assert recovery["approval"]["present"] is False, recovery
         step = cli("goal", "tick", "--run-id", created["run_id"], "--by", "fixture-maker", "--json")
         assert step["current_stage"] == "qa", step
         released = cli("goal", "gate", "evaluate-tree", "--run-id", created["run_id"], "--type", "release",

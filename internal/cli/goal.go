@@ -40,6 +40,7 @@ func newGoalCmd() *cobra.Command {
 		// (G-08) — the two P2 sub-surfaces that had no commands of
 		// their own.
 		newGoalEntryContractCmd(), newGoalResumePackCmd(),
+		newGoalRecoveryCmd(),
 		// P2b long-run care: driver (G-06), supervise + longrun-doctor
 		// (G-07), queue + consume-queue (G-09), self-heal (G-19),
 		// steer + todo (G-21).

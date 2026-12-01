@@ -354,53 +354,102 @@ func (e *Engine) LatestTreeGate(runID, gateType string) (store.TreeGateRecord, e
 	return e.store.Gates().LatestTree(runID, gateType)
 }
 
-// EvaluateTreeGate evaluates a tree gate from real leaf evidence in the run's
-// current binding scope, then records the verdict (pass/blocked) bound to the
-// binding generation/scope/candidate. A leaf counts only when it is verified
-// or delivered AND its recorded evidence artifact still matches its hash.
-// `release` additionally requires a current passing `verify` tree gate.
-func (e *Engine) EvaluateTreeGate(runID, gateType, by string) (store.TreeGateRecord, error) {
+// TreeLeafEvidence is one leaf's classification inside a scope evaluation.
+type TreeLeafEvidence struct {
+	NodeID   string `json:"node_id"`
+	Category string `json:"category"` // baseline | regression | current
+	Reason   string `json:"reason,omitempty"`
+}
+
+// TreeEval is a scope evaluation before it is recorded as a gate. Recording and
+// reporting share it so a recovery view can never disagree with the gate about
+// which leaf counts.
+type TreeEval struct {
+	RunID       string             `json:"run_id"`
+	GateType    string             `json:"gate_type"`
+	Verdict     string             `json:"verdict"`
+	ReasonCodes []string           `json:"reason_codes,omitempty"`
+	Leaves      []TreeLeafEvidence `json:"leaves"`
+}
+
+type treeEvalInputs struct {
+	run     store.Run
+	binding store.RunBinding
+	root    string
+	dir     string
+	idx     intenttree.Index
+}
+
+func (e *Engine) treeEvalInputs(runID, op string) (treeEvalInputs, error) {
 	run, err := e.store.Runs().GetByID(runID)
 	if err != nil {
-		return store.TreeGateRecord{}, err
+		return treeEvalInputs{}, err
 	}
 	if run.Origin != "tree" {
-		return store.TreeGateRecord{}, core.NewError("tree_gate_invalid", "goal.EvaluateTreeGate", "only tree runs evaluate tree gates")
+		return treeEvalInputs{}, core.NewError("tree_gate_invalid", op, "only tree runs evaluate tree gates")
 	}
 	binding, err := e.store.RunBindings().Current(runID)
 	if err != nil {
-		return store.TreeGateRecord{}, core.NewError("tree_binding_required", "goal.EvaluateTreeGate", "install a binding before evaluating a gate")
+		return treeEvalInputs{}, core.NewError("tree_binding_required", op, "install a binding before evaluating a gate")
 	}
 	ver, err := e.store.Projects().GetVersionByID(run.ProjectVersionID)
 	if err != nil {
-		return store.TreeGateRecord{}, err
+		return treeEvalInputs{}, err
 	}
 	proj, err := e.store.Projects().GetByID(ver.ProjectID)
 	if err != nil {
-		return store.TreeGateRecord{}, err
+		return treeEvalInputs{}, err
 	}
 	dir, err := intenttree.ResolveTreeLocation(proj.RootPath, ver.DocsRoot)
 	if err != nil {
-		return store.TreeGateRecord{}, err
+		return treeEvalInputs{}, err
 	}
 	idx, err := intenttree.ReadIndex(dir)
 	if err != nil {
-		return store.TreeGateRecord{}, err
+		return treeEvalInputs{}, err
 	}
-	coverage, err := intenttree.ActiveAdoptionCoverage(dir)
+	return treeEvalInputs{run: run, binding: binding, root: proj.RootPath, dir: dir, idx: idx}, nil
+}
+
+// EvaluateTreeGate evaluates a tree gate from real leaf evidence in the run's
+// current binding scope, then records the verdict (pass/blocked) bound to the
+// binding generation/scope/candidate.
+func (e *Engine) EvaluateTreeGate(runID, gateType, by string) (store.TreeGateRecord, error) {
+	eval, in, err := e.evaluateTree(runID, gateType)
 	if err != nil {
 		return store.TreeGateRecord{}, err
 	}
-	regressions, err := intenttree.ActiveRegressionCoverage(dir)
+	return e.store.Gates().RecordTree(store.TreeGateRecord{
+		RunID: runID, GateType: gateType, Verdict: eval.Verdict, ReasonCodes: eval.ReasonCodes,
+		ProjectVersionID: in.binding.ProjectVersionID, ScopeHash: in.binding.ScopeHash,
+		CandidateSHA256: in.binding.CandidateSHA256, BindingGeneration: in.binding.Generation,
+	})
+}
+
+// evaluateTree classifies every leaf in the bound scope. A leaf counts only
+// when it is verified or delivered AND its recorded evidence artifact still
+// matches its hash. `release` additionally requires a passing `verify` gate.
+// It records nothing, so a read-only caller can ask the same question.
+func (e *Engine) evaluateTree(runID, gateType string) (TreeEval, treeEvalInputs, error) {
+	in, err := e.treeEvalInputs(runID, "goal.EvaluateTreeGate")
 	if err != nil {
-		return store.TreeGateRecord{}, err
+		return TreeEval{}, treeEvalInputs{}, err
+	}
+	coverage, err := intenttree.ActiveAdoptionCoverage(in.dir)
+	if err != nil {
+		return TreeEval{}, treeEvalInputs{}, err
+	}
+	regressions, err := intenttree.ActiveRegressionCoverage(in.dir)
+	if err != nil {
+		return TreeEval{}, treeEvalInputs{}, err
 	}
 	children := map[string][]intenttree.IndexEntry{}
 	byID := map[string]intenttree.IndexEntry{}
-	for _, en := range idx.Nodes {
+	for _, en := range in.idx.Nodes {
 		children[en.ParentID] = append(children[en.ParentID], en)
 		byID[en.ID] = en
 	}
+	eval := TreeEval{RunID: runID, GateType: gateType, Leaves: []TreeLeafEvidence{}}
 	var reasons []string
 	var baseline []string
 	var regression []string
@@ -417,16 +466,22 @@ func (e *Engine) EvaluateTreeGate(runID, gateType, by string) (store.TreeGateRec
 		}
 		if en.Kind == intenttree.KindTouchpoint {
 			leaves++
-			category, err := e.evaluateLeafEvidence(proj.RootPath, dir, id, coverage, regressions)
+			category, err := e.evaluateLeafEvidence(in.root, in.dir, id, coverage, regressions)
 			if err != nil {
 				reasons = append(reasons, err.Error())
+				eval.Leaves = append(eval.Leaves, TreeLeafEvidence{NodeID: id, Reason: err.Error()})
 			} else {
+				leaf := TreeLeafEvidence{NodeID: id, Category: category}
+				if category == "" {
+					leaf.Category = "current"
+				}
 				switch category {
 				case "baseline":
 					baseline = append(baseline, id)
 				case "regression":
 					regression = append(regression, id)
 				}
+				eval.Leaves = append(eval.Leaves, leaf)
 			}
 		}
 		for _, ch := range children[id] {
@@ -436,8 +491,8 @@ func (e *Engine) EvaluateTreeGate(runID, gateType, by string) (store.TreeGateRec
 		}
 		return nil
 	}
-	if err := walk(binding.NodeID); err != nil {
-		return store.TreeGateRecord{}, err
+	if err := walk(in.binding.NodeID); err != nil {
+		return TreeEval{}, in, err
 	}
 	if leaves == 0 {
 		reasons = append(reasons, "tree_scope_no_leaf")
@@ -447,9 +502,9 @@ func (e *Engine) EvaluateTreeGate(runID, gateType, by string) (store.TreeGateRec
 			reasons = append(reasons, reason)
 		}
 	}
-	verdict := "pass"
+	eval.Verdict = "pass"
 	if len(reasons) > 0 {
-		verdict = "blocked"
+		eval.Verdict = "blocked"
 		// de-duplicate
 		seen := map[string]bool{}
 		uniq := reasons[:0]
@@ -461,23 +516,20 @@ func (e *Engine) EvaluateTreeGate(runID, gateType, by string) (store.TreeGateRec
 		}
 		reasons = uniq
 	}
-	if verdict == "pass" && len(baseline) > 0 {
+	if eval.Verdict == "pass" && len(baseline) > 0 {
 		sort.Strings(baseline)
 		for _, id := range baseline {
 			reasons = append(reasons, "baseline_accepted:"+id)
 		}
 	}
-	if verdict == "pass" && len(regression) > 0 {
+	if eval.Verdict == "pass" && len(regression) > 0 {
 		sort.Strings(regression)
 		for _, id := range regression {
 			reasons = append(reasons, "current_regression_passed:"+id)
 		}
 	}
-	return e.store.Gates().RecordTree(store.TreeGateRecord{
-		RunID: runID, GateType: gateType, Verdict: verdict, ReasonCodes: reasons,
-		ProjectVersionID: binding.ProjectVersionID, ScopeHash: binding.ScopeHash,
-		CandidateSHA256: binding.CandidateSHA256, BindingGeneration: binding.Generation,
-	})
+	eval.ReasonCodes = reasons
+	return eval, in, nil
 }
 
 // evaluateLeafEvidence classifies how one leaf satisfies a tree gate:

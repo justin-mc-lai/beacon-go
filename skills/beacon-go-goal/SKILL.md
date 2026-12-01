@@ -44,6 +44,10 @@ Use `goal` when the work will outlive one turn.
 7. 使用当前 run 的 `goal workflow check --run-id <id>` 读取 next/missing，
    宿主完成动作后再 `goal tick --run-id <id> --by <identity>`；
    文档状态、prepare 成功或文件存在都不能冒充阶段交付。
+8. 中断、换会话或换模型后先跑 `beacon goal recovery --run-id <id>`：它只读地
+   重组绑定的范围、节点当前合同、真实 git HEAD 与脏状态、哪些叶子证据仍成立、
+   已记录的门禁、人工批准，以及安全下一步。旧证据一变就显示待重验，不沿用旧 pass。
+   `goal recover` 是另一个命令，只负责在原因消除后清除阻塞。
 
 ## Load before acting
 
