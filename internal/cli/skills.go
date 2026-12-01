@@ -21,7 +21,7 @@ func newSkillsCmd() *cobra.Command {
 	}
 	c.AddCommand(newSkillsListCmd(), newSkillsShowCmd(), newSkillsReferencesCmd(),
 		newSkillsExamplesCmd(), newSkillsInstallCmd(), newSkillsHostsCmd(),
-		newSkillsVerifyCmd())
+		newSkillsVerifyCmd(), newSkillsBridgeCmd())
 	return c
 }
 

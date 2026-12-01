@@ -27,3 +27,9 @@ name the current skill set without carrying a stale version literal.
 `beacon-go-verify` includes `qa-code-review`, a host-side parallel reviewer
 protocol that registers an aggregate artifact without pretending the kernel
 ran the reviewers.
+
+`beacon skills bridge --executor-root <checkout>` reports the host/executor
+split without installing or renaming anything: the executor's version, commit,
+licenses and real skill/agent/hook surfaces, plus the thin project rule that
+keeps beacon as the requirement baseline and the executor as the driver.
+An unset executor root is reported as absent, never guessed.
