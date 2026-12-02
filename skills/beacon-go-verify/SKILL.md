@@ -12,6 +12,15 @@ description: Evidence-based verification and code review. Use for 验收, QA, ev
 4. Optional skill health: `beacon verify score <skill>` records only; it never edits the skill.
 5. Tampering is caught: every gate re-hashes registered artifacts and marks stale ones.
 
+## Independence strength
+
+A delivery receipt may carry `independence: declared|attested`; absent means
+`declared`. Both are claims. The kernel only observed that the reviewer identity
+string differs from the maker's, and it cannot authenticate a person, a session
+or a process. So `verified` means the evidence chain holds, never that an
+independent execution happened. Write `attested` only when something outside
+the string backs it, and say what that was.
+
 ## Parallel code review (qa-code-review)
 
 Use this mode for an inherited codebase or a large diff. The **host** fans out

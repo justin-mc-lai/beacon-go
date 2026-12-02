@@ -200,6 +200,9 @@ func ValidateCaptureDelivery(st *store.Store, root string, n Node, path string) 
 			}
 		}
 	}
+	if _, err := NormalizeIndependence(receipt.Independence); err != nil {
+		return err
+	}
 	canonicalRoot, err := filepath.EvalSymlinks(root)
 	if err != nil {
 		return err

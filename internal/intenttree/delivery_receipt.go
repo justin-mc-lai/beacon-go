@@ -12,17 +12,42 @@ import (
 	"beacon-go/internal/core"
 )
 
+// Independence values. The kernel can only observe that two identities were
+// typed differently, so the default is a declaration, never a proof.
+const (
+	IndependenceDeclared = "declared"
+	IndependenceAttested = "attested"
+)
+
+// NormalizeIndependence reads the receipt's independence claim. An absent field
+// is the historical case: distinct --by strings and nothing more.
+func NormalizeIndependence(value string) (string, error) {
+	switch strings.ToLower(strings.TrimSpace(value)) {
+	case "", IndependenceDeclared:
+		return IndependenceDeclared, nil
+	case IndependenceAttested:
+		return IndependenceAttested, nil
+	default:
+		return "", deliveryError("delivery_independence_invalid",
+			"independence must be declared or attested, got "+value)
+	}
+}
+
 // DeliveryReceipt is external execution evidence, not an authenticated agent identity.
 // Each task closes one canonical AC; the receipt cannot invent its own required set.
 type DeliveryReceipt struct {
-	Schema                 string          `json:"schema"`
-	NodeID                 string          `json:"node_id"`
-	RequirementFingerprint string          `json:"requirement_fingerprint"`
-	SourceCommit           string          `json:"source_commit"`
-	BinarySHA256           string          `json:"binary_sha256"`
-	Maker                  string          `json:"maker"`
-	Tasks                  []DeliveryTask  `json:"tasks"`
-	Review                 *DeliveryReview `json:"review"`
+	Schema                 string `json:"schema"`
+	NodeID                 string `json:"node_id"`
+	RequirementFingerprint string `json:"requirement_fingerprint"`
+	SourceCommit           string `json:"source_commit"`
+	BinarySHA256           string `json:"binary_sha256"`
+	Maker                  string `json:"maker"`
+	// Independence says how the reviewer was shown to be distinct. "declared"
+	// means only that the identity string differs; the kernel cannot
+	// authenticate a person or a session.
+	Independence string          `json:"independence,omitempty"`
+	Tasks        []DeliveryTask  `json:"tasks"`
+	Review       *DeliveryReview `json:"review"`
 }
 
 type DeliveryTask struct {
@@ -130,6 +155,9 @@ func ValidateDeliveryReceipt(n Node, meta EvidenceMeta, path string, raw []byte)
 	if receipt.Schema != "beacon-delivery.v1" || receipt.NodeID != n.ID || receipt.RequirementFingerprint != meta.RequirementFingerprint || receipt.SourceCommit != meta.SourceCommit || receipt.BinarySHA256 != meta.BinarySHA256 {
 		return deliveryError("delivery_receipt_binding", "schema/node/requirement/source/binary differs")
 	}
+	if _, err := NormalizeIndependence(receipt.Independence); err != nil {
+		return err
+	}
 	if strings.TrimSpace(receipt.Maker) == "" || n.Implementation == nil || receipt.Maker != strings.TrimSpace(n.Implementation.By) {
 		return deliveryError("delivery_maker_mismatch", "receipt maker must match implementation")
 	}
@@ -202,6 +230,27 @@ func ValidateDeliveryReceipt(n Node, meta EvidenceMeta, path string, raw []byte)
 		return deliveryError("delivery_review_invalid", "review content, candidate binding or timestamp differs")
 	}
 	return nil
+}
+
+// ReceiptIndependence reports the independence claim of one committed evidence
+// file. A file without the field is the historical case and reports declared.
+func ReceiptIndependence(path string) (string, error) {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return "", err
+	}
+	for _, line := range strings.Split(string(raw), "\n") {
+		key, value, ok := strings.Cut(strings.TrimSpace(line), ":")
+		if !ok || key != "delivery_receipt" {
+			continue
+		}
+		var receipt DeliveryReceipt
+		if err := json.Unmarshal([]byte(strings.TrimSpace(value)), &receipt); err != nil {
+			return "", deliveryError("delivery_receipt_invalid", err.Error())
+		}
+		return NormalizeIndependence(receipt.Independence)
+	}
+	return "", deliveryError("delivery_receipt_missing", "no delivery_receipt header")
 }
 
 func validateDeliveryRun(base string, run *DeliveryRun, green bool) (time.Time, error) {

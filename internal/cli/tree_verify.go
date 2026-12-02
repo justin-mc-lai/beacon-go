@@ -350,10 +350,16 @@ func newVerifyLeafCmd() *cobra.Command {
 				return err
 			}
 			_ = idx
-			if asJSON {
-				return printJSON(cmd, map[string]any{"verify": rep, "artifact": reg.Artifact})
+			independence, ierr := intenttree.ReceiptIndependence(artifact)
+			if ierr != nil {
+				independence = intenttree.IndependenceDeclared
 			}
-			_, err = cmd.OutOrStdout().Write([]byte("verified: " + rep.NodeID + " artifact " + reg.Artifact.ID + "\n"))
+			if asJSON {
+				return printJSON(cmd, map[string]any{"verify": rep, "artifact": reg.Artifact, "independence": independence})
+			}
+			_, err = fmt.Fprintf(cmd.OutOrStdout(),
+				"verified: %s artifact %s independence=%s (distinct identities only; not an authenticated execution)\n",
+				rep.NodeID, reg.Artifact.ID, independence)
 			return err
 		},
 	}

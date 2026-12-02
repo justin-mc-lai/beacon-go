@@ -32,6 +32,7 @@ func TestDeliveryReceiptCLIRefusals(t *testing.T) {
 		{"green_failed", "delivery_red_green_invalid", func(r *intenttree.DeliveryReceipt) { one := 1; r.Tasks[0].Green.ExitCode = &one }},
 		{"missing_exit", "delivery_red_green_invalid", func(r *intenttree.DeliveryReceipt) { r.Tasks[0].Green.ExitCode = nil }},
 		{"outside_log", "delivery_blob_outside", func(r *intenttree.DeliveryReceipt) { r.Tasks[0].Red.LogPath = "../outside.log" }},
+		{"bad_independence", "delivery_independence_invalid", func(r *intenttree.DeliveryReceipt) { r.Independence = "trust_me" }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			proj := treeTestEnv(t)
@@ -105,5 +106,49 @@ func TestDeliveryReceiptStaleBlocksRollupAndDelivery(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), "delivery_blob_stale") {
 			t.Fatalf("%v: %v", args, err)
 		}
+	}
+}
+
+// The kernel can only compare the two identity strings, so a receipt that
+// names no independence is reported as declared, never as proven.
+func TestVerifyLeafReportsDeclaredIndependence(t *testing.T) {
+	for _, tc := range []struct {
+		name, value, want string
+	}{
+		{"absent", "", intenttree.IndependenceDeclared},
+		{"attested", "attested", intenttree.IndependenceAttested},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			proj := captureFixture(t, []string{"go", "test", ".", "-run", "^TestBehavior$"})
+			impl := filepath.Join(proj, "impl.txt")
+			if err := os.WriteFile(impl, []byte("impl evidence\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			mustRun(t, "implement", "report", "--project", proj, "--node", "t1", "--by", "dev", "--artifact", impl)
+			p := writeCapturedEvidence(t, proj, "t1")
+			if tc.value != "" {
+				raw, err := os.ReadFile(p)
+				if err != nil {
+					t.Fatal(err)
+				}
+				parts := strings.SplitN(string(raw), "delivery_receipt: ", 2)
+				var r intenttree.DeliveryReceipt
+				if err := json.Unmarshal([]byte(parts[1]), &r); err != nil {
+					t.Fatal(err)
+				}
+				r.Independence = tc.value
+				body, err := json.Marshal(r)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(p, []byte(parts[0]+"delivery_receipt: "+string(body)+"\n"), 0o600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			doc := parseDoc(t, mustRun(t, "verify", "leaf", "--project", proj, "--node", "t1", "--by", "qa", "--artifact", p, "--json"))
+			if doc["independence"] != tc.want {
+				t.Fatalf("independence = %v, want %s", doc["independence"], tc.want)
+			}
+		})
 	}
 }
