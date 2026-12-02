@@ -449,7 +449,7 @@ func TestPortableStrictDeliveryContract(t *testing.T) {
 		t.Fatal(err)
 	}
 	write(t, filepath.Join(project, "go.mod"), "module beacon-go\n\ngo 1.23\n")
-	command := exec.Command("go", "test", "./skills", "-run", "^TestStrictDelivery$", "-count=1")
+	command := exec.Command("go", "test", "./skills", "-run", "^TestStrictDelivery", "-count=1")
 	command.Dir = project
 	output, err := command.CombinedOutput()
 	if err != nil {
