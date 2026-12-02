@@ -1,0 +1,10 @@
+{
+  "artifact": "/Users/hainagou-laikunqi/Developer/personal/beacon-go/docs/beacon/v0.0.1/evidence/n_5d6dde8f4e1a/implementation-note.txt",
+  "artifact_hash": "77f47d554f8d5a7ad4f07413a83b8e82e97af5029c81f3e71b5a7d6c91d8f325",
+  "at": "2026-12-02T01:01:49.054771Z",
+  "by": "maker",
+  "node_id": "n_5d6dde8f4e1a",
+  "outcome": "done",
+  "reason_code": "",
+  "type": "implementation_done"
+}

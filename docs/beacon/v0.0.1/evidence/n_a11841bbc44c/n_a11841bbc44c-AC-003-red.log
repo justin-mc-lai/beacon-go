@@ -1,0 +1,14 @@
+{"Time":"2026-12-02T09:00:33.515475+08:00","Action":"start","Package":"beacon-go/e2e/portableacceptance"}
+{"Time":"2026-12-02T09:00:34.129206+08:00","Action":"run","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableStrictDeliveryContract"}
+{"Time":"2026-12-02T09:00:34.129267+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableStrictDeliveryContract","Output":"=== RUN   TestPortableStrictDeliveryContract\n","OutputType":"frame"}
+{"Time":"2026-12-02T09:00:34.749979+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableStrictDeliveryContract","Output":"    portable_acceptance_test.go:456: strict delivery contract: exit status 1\n","OutputType":"error"}
+{"Time":"2026-12-02T09:00:34.750009+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableStrictDeliveryContract","Output":"        --- FAIL: TestStrictDeliverySixControls (0.00s)\n","OutputType":"error-continue"}
+{"Time":"2026-12-02T09:00:34.750012+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableStrictDeliveryContract","Output":"            strict_delivery_test.go:51: strict delivery contract missing \"## 1. Plan-First\"\n","OutputType":"error-continue"}
+{"Time":"2026-12-02T09:00:34.750015+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableStrictDeliveryContract","Output":"        FAIL\n","OutputType":"error-continue"}
+{"Time":"2026-12-02T09:00:34.750028+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableStrictDeliveryContract","Output":"        FAIL\tbeacon-go/skills\t0.404s\n","OutputType":"error-continue"}
+{"Time":"2026-12-02T09:00:34.750031+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableStrictDeliveryContract","Output":"        FAIL\n","OutputType":"error-continue"}
+{"Time":"2026-12-02T09:00:34.757443+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableStrictDeliveryContract","Output":"--- FAIL: TestPortableStrictDeliveryContract (0.63s)\n","OutputType":"frame"}
+{"Time":"2026-12-02T09:00:34.757457+08:00","Action":"fail","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableStrictDeliveryContract","Elapsed":0.63}
+{"Time":"2026-12-02T09:00:34.757472+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Output":"FAIL\n","OutputType":"frame"}
+{"Time":"2026-12-02T09:00:34.758835+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Output":"FAIL\tbeacon-go/e2e/portableacceptance\t1.243s\n","OutputType":"frame"}
+{"Time":"2026-12-02T09:00:34.758846+08:00","Action":"fail","Package":"beacon-go/e2e/portableacceptance","Elapsed":1.2429999999999999}

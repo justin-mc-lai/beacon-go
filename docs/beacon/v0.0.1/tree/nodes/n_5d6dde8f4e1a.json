@@ -5,7 +5,7 @@
   "intent": "同模块 feature 按声明顺序串行",
   "parent_id": "n_030e377c5621",
   "path": "root/module-orchestration/module-scheduler/intra-module-order",
-  "status": "frozen",
+  "status": "verified",
   "acs": [
     {
       "id": "AC-001",
@@ -26,18 +26,18 @@
     "spec": "{\"schema\":\"beacon-capture-command.v1\",\"argv\":[\"go\",\"test\",\"./e2e/portableacceptance\",\"-run\",\"^TestPortableModuleRun$\"],\"test_files\":[\"e2e/portableacceptance/portable_acceptance_test.go\"],\"required_tests\":[\"TestPortableModuleRun\"]}"
   },
   "implementation": {
-    "by": "implement-host",
+    "by": "maker",
     "outcome": "done",
-    "artifact_path": ".beacon/artifacts/priority3/module-scheduler-evidence.txt",
-    "artifact_hash": "5ea33fb8007909d57926bb381a473233b3853d34064918e52f21467ed02630dd",
-    "at": "2026-11-27T07:10:23.92081Z"
+    "artifact_path": "/Users/hainagou-laikunqi/Developer/personal/beacon-go/docs/beacon/v0.0.1/evidence/n_5d6dde8f4e1a/implementation-note.txt",
+    "artifact_hash": "77f47d554f8d5a7ad4f07413a83b8e82e97af5029c81f3e71b5a7d6c91d8f325",
+    "at": "2026-12-02T01:01:49.054771Z"
   },
   "verification_evidence": {
-    "artifact_id": "art_20babeba1c4a74fba2dedfbf",
-    "content_hash": "295a76e7a61a9fc7a8e5b7c1d40401260118de1b4ed449bc7b384007934233f2",
-    "by": "qa-independent",
-    "at": "2026-11-27T08:42:36.939085Z"
+    "artifact_id": "art_d98a55feb44e78098637aabb",
+    "content_hash": "a39987e39b32bb4b06dbf1ca5fd0d8605304166e055ddee5ab9603cf30f18d1c",
+    "by": "qa",
+    "at": "2026-12-02T01:02:15.907596Z"
   },
-  "fingerprint": "be12a5f2b53e23875b07b68cfb1c4a633a2655dae1f85a9eb89231e4ea08e2f2",
+  "fingerprint": "429e8063f60e6b5d2f4447516d986b4e3a02425a1e006e927d8b8a1ac976b5b4",
   "fingerprint_alg": "tree-json-v1"
 }

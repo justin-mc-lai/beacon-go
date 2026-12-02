@@ -1,0 +1,9 @@
+{"Time":"2026-12-02T08:57:48.003701+08:00","Action":"start","Package":"beacon-go/e2e/portableacceptance"}
+{"Time":"2026-12-02T08:57:50.200657+08:00","Action":"run","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableTreeHTMLPanels"}
+{"Time":"2026-12-02T08:57:50.20076+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableTreeHTMLPanels","Output":"=== RUN   TestPortableTreeHTMLPanels\n","OutputType":"frame"}
+{"Time":"2026-12-02T08:58:02.128394+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableTreeHTMLPanels","Output":"    portable_acceptance_test.go:290: detail tree missing \"需求工作台\"\n","OutputType":"error"}
+{"Time":"2026-12-02T08:58:02.16608+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableTreeHTMLPanels","Output":"--- FAIL: TestPortableTreeHTMLPanels (11.97s)\n","OutputType":"frame"}
+{"Time":"2026-12-02T08:58:02.166095+08:00","Action":"fail","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableTreeHTMLPanels","Elapsed":11.97}
+{"Time":"2026-12-02T08:58:02.166483+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Output":"FAIL\n","OutputType":"frame"}
+{"Time":"2026-12-02T08:58:02.167607+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Output":"FAIL\tbeacon-go/e2e/portableacceptance\t14.163s\n","OutputType":"frame"}
+{"Time":"2026-12-02T08:58:02.16762+08:00","Action":"fail","Package":"beacon-go/e2e/portableacceptance","Elapsed":14.164}

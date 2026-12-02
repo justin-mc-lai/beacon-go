@@ -5,7 +5,7 @@
   "intent": "确定性进程采集读取真实测试输入和运行结果。",
   "parent_id": "n_4bdf0311e438",
   "path": "root/acceptance-binding/red-green-capture/capture-process",
-  "status": "frozen",
+  "status": "verified",
   "acs": [
     {
       "id": "AC-001",
@@ -69,6 +69,19 @@
     "type": "test",
     "spec": "{\"schema\":\"beacon-capture-command.v1\",\"argv\":[\"go\",\"test\",\"./e2e/portableacceptance\",\"-run\",\"^TestPortableStrictDeliveryGuard$\"],\"test_files\":[\"e2e/portableacceptance/portable_acceptance_test.go\"],\"required_tests\":[\"TestPortableStrictDeliveryGuard\"]}"
   },
-  "fingerprint": "a4859e47504a4765748fcccc1dfb68322c681150c23c0b172cd2854b6f781592",
+  "implementation": {
+    "by": "maker",
+    "outcome": "done",
+    "artifact_path": "/Users/hainagou-laikunqi/Developer/personal/beacon-go/docs/beacon/v0.0.1/evidence/n_5eaf5288ed83/implementation-note.txt",
+    "artifact_hash": "87f8d7ac0e89c26ed2413e7ab1754d51c84897626420e287d7de4adf0a4e0565",
+    "at": "2026-12-02T01:01:17.257772Z"
+  },
+  "verification_evidence": {
+    "artifact_id": "art_8064d0ccfcce620daf0742e6",
+    "content_hash": "2769dc25570d54ffd49cdf757afaa11e13e8ff20d26231ec511a8275072539dc",
+    "by": "qa",
+    "at": "2026-12-02T01:01:39.34345Z"
+  },
+  "fingerprint": "2adddccb60e5074f67d857561fc902770155c5248daa158dfb8bcac6aab57295",
   "fingerprint_alg": "tree-json-v1"
 }

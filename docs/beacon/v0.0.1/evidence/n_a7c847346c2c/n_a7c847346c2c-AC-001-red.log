@@ -1,0 +1,9 @@
+{"Time":"2026-12-02T08:58:46.930808+08:00","Action":"start","Package":"beacon-go/e2e/portableacceptance"}
+{"Time":"2026-12-02T08:58:48.769113+08:00","Action":"run","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableTreeDrift"}
+{"Time":"2026-12-02T08:58:48.769234+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableTreeDrift","Output":"=== RUN   TestPortableTreeDrift\n","OutputType":"frame"}
+{"Time":"2026-12-02T08:58:49.507364+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableTreeDrift","Output":"    portable_acceptance_test.go:203: drift did not locate edited body: before=[] after=[]\n","OutputType":"error"}
+{"Time":"2026-12-02T08:58:49.541345+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableTreeDrift","Output":"--- FAIL: TestPortableTreeDrift (0.77s)\n","OutputType":"frame"}
+{"Time":"2026-12-02T08:58:49.541364+08:00","Action":"fail","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableTreeDrift","Elapsed":0.77}
+{"Time":"2026-12-02T08:58:49.54162+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Output":"FAIL\n","OutputType":"frame"}
+{"Time":"2026-12-02T08:58:49.542827+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Output":"FAIL\tbeacon-go/e2e/portableacceptance\t2.611s\n","OutputType":"frame"}
+{"Time":"2026-12-02T08:58:49.542844+08:00","Action":"fail","Package":"beacon-go/e2e/portableacceptance","Elapsed":2.612}

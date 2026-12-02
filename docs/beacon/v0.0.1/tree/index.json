@@ -66,10 +66,10 @@
       "id": "n_5eaf5288ed83",
       "parent_id": "n_4bdf0311e438",
       "kind": "touchpoint",
-      "status": "frozen",
+      "status": "verified",
       "title": "capture process",
       "path": "root/acceptance-binding/red-green-capture/capture-process",
-      "fingerprint": "a4859e47504a4765748fcccc1dfb68322c681150c23c0b172cd2854b6f781592",
+      "fingerprint": "2adddccb60e5074f67d857561fc902770155c5248daa158dfb8bcac6aab57295",
       "fingerprint_alg": "tree-json-v1"
     },
     {
@@ -116,10 +116,10 @@
       "id": "n_ea9234b5e82c",
       "parent_id": "n_9e4515fdf99c",
       "kind": "touchpoint",
-      "status": "frozen",
+      "status": "verified",
       "title": "deterministic tools",
       "path": "root/acceptance-binding/strict-delivery-contract/deterministic-tools",
-      "fingerprint": "71e9495dbcff6408d8a444d47e813f9c9b87df9fcf547d611d3f4585eae35143",
+      "fingerprint": "d86a6009d1e99f7d146844d0745f3f3797cd0dfdef8090cc8f9dc3ca310bbf22",
       "fingerprint_alg": "tree-json-v1"
     },
     {
@@ -146,10 +146,10 @@
       "id": "n_a11841bbc44c",
       "parent_id": "n_9e4515fdf99c",
       "kind": "touchpoint",
-      "status": "frozen",
+      "status": "verified",
       "title": "plan first",
       "path": "root/acceptance-binding/strict-delivery-contract/plan-first",
-      "fingerprint": "58c2284116072ef315b80c72304926accfb0c2b71f5fe98f6114889b00172953",
+      "fingerprint": "0e6196dcd6102152d0c9d4c34c2ec7b4298e9189314f915003fc9c2b358b5e84",
       "fingerprint_alg": "tree-json-v1"
     },
     {
@@ -246,10 +246,10 @@
       "id": "n_5d6dde8f4e1a",
       "parent_id": "n_030e377c5621",
       "kind": "touchpoint",
-      "status": "frozen",
+      "status": "verified",
       "title": "intra module order",
       "path": "root/module-orchestration/module-scheduler/intra-module-order",
-      "fingerprint": "be12a5f2b53e23875b07b68cfb1c4a633a2655dae1f85a9eb89231e4ea08e2f2",
+      "fingerprint": "429e8063f60e6b5d2f4447516d986b4e3a02425a1e006e927d8b8a1ac976b5b4",
       "fingerprint_alg": "tree-json-v1"
     },
     {
@@ -736,10 +736,10 @@
       "id": "n_bd880ecae011",
       "parent_id": "n_39e50c0e0da2",
       "kind": "touchpoint",
-      "status": "frozen",
+      "status": "verified",
       "title": "testcase bind click",
       "path": "root/tree-visual/interactive-acceptance-binding/tc-bind-click",
-      "fingerprint": "1ab6fc64b8e76c1f6bbe14cb6b32f5e7c51043f51718ff5ec1ece0181dc7221d",
+      "fingerprint": "911a7e8c6fda6f51281c54d08fd04f15bb88b40efea648b9b5111c94d7709d80",
       "fingerprint_alg": "tree-json-v1"
     },
     {
@@ -817,10 +817,10 @@
       "id": "n_a7c847346c2c",
       "parent_id": "n_679cb763d41a",
       "kind": "touchpoint",
-      "status": "frozen",
+      "status": "verified",
       "title": "tree drift command",
       "path": "root/truth-binding/requirement-level-drift/tree-drift-cmd",
-      "fingerprint": "4f5b9ce5b54abc3a32c14a29b5d438ae7a3343a06cad6ccab3ff4438d0523c64",
+      "fingerprint": "9d27b74466cec98358b92738c0ed5f57181719db321dccd4559fa581a5468b75",
       "fingerprint_alg": "tree-json-v1"
     },
     {

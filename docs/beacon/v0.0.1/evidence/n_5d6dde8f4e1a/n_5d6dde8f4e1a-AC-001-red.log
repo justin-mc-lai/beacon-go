@@ -1,0 +1,9 @@
+{"Time":"2026-12-02T09:02:10.832321+08:00","Action":"start","Package":"beacon-go/e2e/portableacceptance"}
+{"Time":"2026-12-02T09:02:12.543944+08:00","Action":"run","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableModuleRun"}
+{"Time":"2026-12-02T09:02:12.544016+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableModuleRun","Output":"=== RUN   TestPortableModuleRun\n","OutputType":"frame"}
+{"Time":"2026-12-02T09:02:13.239262+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableModuleRun","Output":"    portable_acceptance_test.go:212: module run count: 1 1\n","OutputType":"error"}
+{"Time":"2026-12-02T09:02:13.273057+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableModuleRun","Output":"--- FAIL: TestPortableModuleRun (0.73s)\n","OutputType":"frame"}
+{"Time":"2026-12-02T09:02:13.273073+08:00","Action":"fail","Package":"beacon-go/e2e/portableacceptance","Test":"TestPortableModuleRun","Elapsed":0.73}
+{"Time":"2026-12-02T09:02:13.274199+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Output":"FAIL\n","OutputType":"frame"}
+{"Time":"2026-12-02T09:02:13.274527+08:00","Action":"output","Package":"beacon-go/e2e/portableacceptance","Output":"FAIL\tbeacon-go/e2e/portableacceptance\t2.442s\n","OutputType":"frame"}
+{"Time":"2026-12-02T09:02:13.274534+08:00","Action":"fail","Package":"beacon-go/e2e/portableacceptance","Elapsed":2.442}

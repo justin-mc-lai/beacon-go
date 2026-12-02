@@ -5,7 +5,7 @@
   "intent": "通过真实脚本与 CLI 执行而非生成文本模拟复杂操作。",
   "parent_id": "n_9e4515fdf99c",
   "path": "root/acceptance-binding/strict-delivery-contract/deterministic-tools",
-  "status": "frozen",
+  "status": "verified",
   "acs": [
     {
       "id": "AC-001",
@@ -47,6 +47,19 @@
     "type": "test",
     "spec": "{\"schema\":\"beacon-capture-command.v1\",\"argv\":[\"go\",\"test\",\"./e2e/portableacceptance\",\"-run\",\"^TestPortableStrictDeliveryContract$\"],\"test_files\":[\"e2e/portableacceptance/portable_acceptance_test.go\"],\"required_tests\":[\"TestPortableStrictDeliveryContract\"]}"
   },
-  "fingerprint": "71e9495dbcff6408d8a444d47e813f9c9b87df9fcf547d611d3f4585eae35143",
+  "implementation": {
+    "by": "maker",
+    "outcome": "done",
+    "artifact_path": "/Users/hainagou-laikunqi/Developer/personal/beacon-go/docs/beacon/v0.0.1/evidence/n_ea9234b5e82c/implementation-note.txt",
+    "artifact_hash": "f1ac9f9cbcd3dec421a3bfc100a6766956cc7c176df8261f167b3de39761dc38",
+    "at": "2026-12-02T01:00:53.618951Z"
+  },
+  "verification_evidence": {
+    "artifact_id": "art_ebe9a65abc0c5f541cf9ddf0",
+    "content_hash": "73b343aa0e32e0db8a2f838712b8962e967baf93eb3ab11a0dde909304e010ac",
+    "by": "qa",
+    "at": "2026-12-02T01:01:09.053613Z"
+  },
+  "fingerprint": "d86a6009d1e99f7d146844d0745f3f3797cd0dfdef8090cc8f9dc3ca310bbf22",
   "fingerprint_alg": "tree-json-v1"
 }

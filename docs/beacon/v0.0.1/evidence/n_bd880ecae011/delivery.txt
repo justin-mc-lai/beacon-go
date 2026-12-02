@@ -1,0 +1,14 @@
+# Verification evidence — testcase bind click
+
+- node: `n_bd880ecae011`
+- feature_node_id: `n_39e50c0e0da2`
+- source_commit: `7bac85011c5caf5d42869c3e773fa5d26bdca17b`
+- binary_sha256: `8515a586f21ca6bab2350d85a599049d41a05cd7a13bbf3f3d07fe2d719d5f49`
+- requirement_fingerprint: `37d0d9479e32e717d806bc9d7dacd841f740966aa430b49eff3379c591aa0b36`
+- source_state: committed
+- registered_by: qa
+- registered_at: 2026-12-02T00:58:16Z
+
+---
+
+delivery_receipt: {"schema": "beacon-delivery.v1", "node_id": "n_bd880ecae011", "requirement_fingerprint": "37d0d9479e32e717d806bc9d7dacd841f740966aa430b49eff3379c591aa0b36", "source_commit": "7bac85011c5caf5d42869c3e773fa5d26bdca17b", "binary_sha256": "8515a586f21ca6bab2350d85a599049d41a05cd7a13bbf3f3d07fe2d719d5f49", "maker": "maker", "tasks": [{"ac_id": "AC-001", "status": "done", "red": {"capture_id": "art_efc4c2b977356eb911c292ca", "command": ["go", "test", "-json", "-count=1", "./e2e/portableacceptance", "-run", "^TestPortableTreeHTMLPanels$"], "exit_code": 1, "started_at": "2026-12-02T00:57:46.951508Z", "finished_at": "2026-12-02T00:58:02.179115Z", "test_sha256": "e8a3095b2d3be6a21d0a4e94940792a4a6410bbefd8d5626e68cec835032b172", "log_path": "n_bd880ecae011-AC-001-red.log", "log_sha256": "e518926a2281ee28a7f65f3cbbbce3a2be32516a0b93721faa9adf237ef94832"}, "green": {"capture_id": "art_db0adeac128a7417af2e9468", "command": ["go", "test", "-json", "-count=1", "./e2e/portableacceptance", "-run", "^TestPortableTreeHTMLPanels$"], "exit_code": 0, "started_at": "2026-12-02T00:58:02.713136Z", "finished_at": "2026-12-02T00:58:16.343473Z", "test_sha256": "e8a3095b2d3be6a21d0a4e94940792a4a6410bbefd8d5626e68cec835032b172", "log_path": "n_bd880ecae011-AC-001-green.log", "log_sha256": "48b641b5fee065c363c71548adb0c9405b977c0719f0dade3c03607f33fa4ba2"}}], "review": {"reviewer": "qa", "verdict": "pass", "open_findings": 0, "receipt_path": "review.json", "receipt_sha256": "19140aa80fb7e2c4e2ecc38906de0a95a84918fdaa2cc04845973b8750a66b22"}}

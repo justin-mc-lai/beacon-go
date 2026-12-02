@@ -5,7 +5,7 @@
   "intent": "点击 TestCase 行完成 AC 绑定并写回树",
   "parent_id": "n_39e50c0e0da2",
   "path": "root/tree-visual/interactive-acceptance-binding/tc-bind-click",
-  "status": "frozen",
+  "status": "verified",
   "acs": [
     {
       "id": "AC-001",
@@ -26,12 +26,18 @@
     "spec": "{\"schema\":\"beacon-capture-command.v1\",\"argv\":[\"go\",\"test\",\"./e2e/portableacceptance\",\"-run\",\"^TestPortableTreeHTMLPanels$\"],\"test_files\":[\"e2e/portableacceptance/portable_acceptance_test.go\"],\"required_tests\":[\"TestPortableTreeHTMLPanels\"]}"
   },
   "implementation": {
-    "by": "ImplInteractiveBinding",
+    "by": "maker",
     "outcome": "done",
-    "artifact_path": ".beacon/artifacts/parallel/interactive-binding-evidence.txt",
-    "artifact_hash": "bd4e9ff4e6b077aff3b176613c612fb8b545c7a9646ddf618b2abca983211e1d",
-    "at": "2026-11-27T07:43:10.904606Z"
+    "artifact_path": "/Users/hainagou-laikunqi/Developer/personal/beacon-go/docs/beacon/v0.0.1/evidence/n_bd880ecae011/implementation-note.txt",
+    "artifact_hash": "b7ac3f9ccfcb86402f466e2c3a2c3a44cc6f16c40e0e2387dca4e8ecd4b885c6",
+    "at": "2026-12-02T00:57:46.503566Z"
   },
-  "fingerprint": "1ab6fc64b8e76c1f6bbe14cb6b32f5e7c51043f51718ff5ec1ece0181dc7221d",
+  "verification_evidence": {
+    "artifact_id": "art_2c7942c994480206eb4001ae",
+    "content_hash": "8375b895efd476f3b62f634ceedc5fa5291c6491b405bb836c47c4b431aeec5c",
+    "by": "qa",
+    "at": "2026-12-02T00:58:17.034585Z"
+  },
+  "fingerprint": "911a7e8c6fda6f51281c54d08fd04f15bb88b40efea648b9b5111c94d7709d80",
   "fingerprint_alg": "tree-json-v1"
 }
